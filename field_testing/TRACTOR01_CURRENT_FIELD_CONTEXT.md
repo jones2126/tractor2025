@@ -1,11 +1,23 @@
 # Tractor01 current field context
 
-Last updated: 2026-11-19
+Last updated: 2026-11-25 (candidate update; installed-state evidence remains November 19)
 
 This is durable operational context for assistants helping Al with Tractor01.
 Read it before proposing field commands. It records established facts and
 required command paths; it does not authorize motion, blades, firmware changes,
 service changes, or a mission.
+
+## November 25 Phase 1 candidate
+
+Not deployed. Pulling GitHub does not enable assisted control. Read
+`field_testing/sites/62_Collins_multi_boundary_20260915/mission_plans/20261125_PHASE1_HEADING_DRAFT_UNTESTED/README.md`.
+Temporary `/run` drop-ins preserve canonical services, the Heading RAM-write and
+readback hook, preflight and the boot recorder. No firmware upload is required.
+Agreed assisted policy is 0.5 m/s and 10 seconds, time only. Phase 1 requires
+RTK Fixed position; position assistance is Phase 2. Replay showed up to 19.43
+degrees disagreement: assisted Auto is held for accuracy review. The field
+package supports an observation-only Manual test first. Reboot removes the test
+drop-ins. Do not run the frozen private-logger launcher.
 
 ## Command-path rule
 

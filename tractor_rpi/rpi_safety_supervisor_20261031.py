@@ -19,6 +19,7 @@ from tractor_rpi.communications_degraded_guard_20261029 import (
     LocalSafetyHealth,
 )
 from tractor_rpi.rpi_command_lease_adapter_20261031 import RpiCommandLeaseAdapter
+from tractor_rpi.position_model import ASSISTED_LIMIT_S, ASSISTED_SPEED_MPS
 from tractor_rpi.rpi_command_lease_protocol_20261031 import (
     MAX_AUTO_SPEED_MPS,
     RpiCommandMode,
@@ -49,6 +50,8 @@ class SupervisorInputs:
     local_travel_m: float
     health: LocalSafetyHealth
     additional_local_faults: tuple[str, ...] = ()
+    phase1_enabled: bool = False
+    navigation: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -166,6 +169,22 @@ class RpiSafetySupervisor:
         if inputs.requested_mode == RpiCommandMode.PAUSE:
             return self._pause(SupervisorState.PAUSE, "operator requested Pause")
 
+        if inputs.phase1_enabled and inputs.requested_mode == RpiCommandMode.AUTO_MPS:
+            nav = inputs.navigation
+            valid = bool(nav and nav.get('supported') is True
+                         and nav.get('position_confirmed') is True
+                         and nav.get('position_assisted') is False
+                         and isinstance(nav.get('monotonic_s'), (int, float))
+                         and 0 <= inputs.now_monotonic_s-nav['monotonic_s'] <= .25)
+            if valid and nav.get('heading_assisted'):
+                since = nav.get('assisted_since')
+                valid = (isinstance(since, (int, float)) and not isinstance(since, bool)
+                         and math.isfinite(since)
+                         and 0 <= inputs.now_monotonic_s-since < ASSISTED_LIMIT_S)
+            if not valid:
+                self._pause_latched_reason = 'Phase 1 pose unavailable or assisted-heading 10 s limit'
+                return self._pause(SupervisorState.PAUSE_LATCHED, self._pause_latched_reason)
+
         required = (
             ALWAYS_REQUIRED_HEALTH
             if inputs.requested_mode == RpiCommandMode.MANUAL_PERCENT
@@ -226,7 +245,9 @@ class RpiSafetySupervisor:
         return SupervisorDecision(
             state=state,
             mode=RpiCommandMode.AUTO_MPS,
-            drive=inputs.pure_pursuit_speed_mps,
+            drive=(ASSISTED_SPEED_MPS if inputs.phase1_enabled
+                   and inputs.navigation and inputs.navigation.get('heading_assisted')
+                   and inputs.pure_pursuit_speed_mps > 0 else inputs.pure_pursuit_speed_mps),
             steering=inputs.pure_pursuit_steering,
             reason=guard.reason,
             guard=guard,

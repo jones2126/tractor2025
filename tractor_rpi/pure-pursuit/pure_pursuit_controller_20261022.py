@@ -293,9 +293,21 @@ class GPSReceiver:
                 return None
             pose = dict(self._latest)
             pose['age'] = time.time() - self._last_update
+            if getattr(self, 'phase1_supported_pose', False):
+                from tractor_rpi.position_model import read_navigation
+                nav = read_navigation(time.monotonic())
+                if nav is None:
+                    return None
+                pose.update(lat=nav['lat'], lon=nav['lon'],
+                            heading_rad=math.radians(90-nav['heading_deg']),
+                            heading_compass_deg=nav['heading_deg'],
+                            phase1_navigation=nav, age=time.monotonic()-nav['monotonic_s'])
             return pose
 
     def is_drivable(self, pose):
+        if getattr(self, 'phase1_supported_pose', False):
+            return (bool(pose and pose['phase1_navigation'].get('supported') is True),
+                    'Phase 1 producer pose support')
         if pose is None or pose['age'] > GPS_STALE_TIMEOUT_S:
             return False, "stale or no GPS"
         if pose['fatal_error']:
@@ -1164,6 +1176,8 @@ class PurePursuit:
                     delta, v = self.compute_steering(bx, by, bh)
                     steer_cmd = self.angle_to_normalized(delta)
                     speed_cmd = self.clamp_speed(v)
+                    if pose.get('phase1_navigation', {}).get('heading_assisted') and speed_cmd > 0:
+                        speed_cmd = 0.5
                     self.send_cmd_vel(speed_cmd, steer_cmd)
 
                     # Recover target lat/lon from local frame for the log
@@ -1197,6 +1211,7 @@ class PurePursuit:
                         'reacquire_detail':  self.reacquire_detail,
                     })
 
+
                     if loop_count % 20 == 0:
                         print(f"idx={self._last_target_idx}/{len(self.path)} "
                               f"x={bx:.2f} y={by:.2f} "
@@ -1223,6 +1238,8 @@ class PurePursuit:
 
                 if telemetry_sock:
                     live = dict(row)
+                    if pose and pose.get('phase1_navigation'):
+                        live['phase1_navigation'] = pose['phase1_navigation']
                     live['controller_state'] = (
                         'PAUSED' if software_paused else
                         ('WAITING' if (not ok or not handheld_ok) else 'RUNNING')
@@ -1320,7 +1337,11 @@ def main():
                         help=('Compute a navigation proposal without waiting for low-level '
                               'AUTO status; refuses UDP 6004 and requires a separate safety '
                               'arbitrator to authorize any actuator output'))
+    parser.add_argument('--phase1-supported-pose', action='store_true',
+                        help='Use same-boot producer pose; requires proposal-only mode')
     args = parser.parse_args()
+    if args.phase1_supported_pose and not args.arbitrator_proposal_only:
+        parser.error('--phase1-supported-pose requires --arbitrator-proposal-only')
     if args.no_pursuit_log and args.pursuit_log:
         parser.error('--pursuit-log cannot be combined with --no-pursuit-log')
     if args.resume_stable_seconds < 0.0:
@@ -1367,6 +1388,7 @@ def main():
                                    require_head_valid=not args.allow_head_invalid,
                                    require_carrier_fixed=not args.basic_runtime_heading_gate,
                                    require_heading_geometry=not args.basic_runtime_heading_gate)
+        gps_receiver.phase1_supported_pose = args.phase1_supported_pose
         # In the arbitrator architecture Pure Pursuit is a proposal producer,
         # not the actuator authority. Waiting for low-level AUTO here would
         # deadlock: the arbitrator needs a fresh proposal before it can grant

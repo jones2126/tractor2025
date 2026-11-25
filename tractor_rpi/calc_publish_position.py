@@ -1,10 +1,11 @@
-# Production-folder placement reviewed 2026-11-20; runtime logic unchanged.
-"""Boot position/sensor producer; experimental pose never grants control."""
+# Production placement reviewed 2026-11-20; Phase 1 runtime updated 2026-11-25.
+"""Position/sensor producer; opt-in Phase 1 pose added 2026-11-25. Supervisor owns control."""
 from __future__ import annotations
 import argparse
 from contextlib import nullcontext
 import hashlib
 import json
+import os
 from pathlib import Path
 import queue
 import signal
@@ -15,6 +16,7 @@ import time
 import datetime as dt
 from tractor_rpi import position_gnss_protocol as protocol
 from tractor_rpi.position_model import LEFT_SERIAL, RIGHT_SERIAL, PORTS, PoseModel, parse_base_nmea, parse_encoder
+from tractor_rpi.position_model import NAVIGATION_PATH, HEADING_MASK_PATH, boot_identity
 from tractor_rpi.imu_sensor import Sensor
 from tractor_rpi.telemetry_ipc import Publisher, request
 
@@ -98,6 +100,8 @@ class PositionApp:
         self.last_publish = None
         self.last_diagnostics = None
         self.udp_sent = {port: 0 for port in PORTS}
+        self.phase1 = os.environ.get('TRACTOR_PHASE1_SUPPORTED_POSE') == '1'
+        self.boot_id = boot_identity() if self.phase1 else None
 
     def emit_sensor(self, family, value):
         try:
@@ -109,6 +113,10 @@ class PositionApp:
         try:
             function(*args)
         except Exception as exc:
+            if name == 'imu':
+                self.recorder.emit('events', dict(event='imu_unavailable', utc=utc_now(), error=str(exc)))
+                # Freshness invalidates assistance; healthy GNSS acquisition continues.
+                return
             self.fault = f'{name}: {exc}'
             self.recorder.emit('events', dict(utc=utc_now(), event='worker_failed', worker=name, error=str(exc)))
             self.stop.set()
@@ -252,6 +260,15 @@ class PositionApp:
         self.drain('encoders')
 
     def update_pose(self):
+        if self.phase1:
+            self.model.heading_masked = False
+            try:
+                mask = json.loads(HEADING_MASK_PATH.read_text())
+                now = time.monotonic()
+                self.model.heading_masked = (mask['boot_id'] == self.boot_id
+                    and 0 <= now-mask['start'] < mask['duration_s'] <= 15)
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
         self.pending.sort(key=lambda item: item['mono'])
         for item in self.pending:
             if item['source'] in ('base', 'heading'):
@@ -279,6 +296,13 @@ class PositionApp:
                 raise RuntimeError('Incomplete UDP datagram send')
             self.udp_sent[port] += 1
         record = dict(utc=utc_now(), monotonic_s=now, sequence=self.sequence)
+        if self.phase1:
+            nav = dict(self.model.navigation(now), boot_id=self.boot_id, sequence=self.sequence)
+            NAVIGATION_PATH.parent.mkdir(parents=True, exist_ok=True)
+            temporary = NAVIGATION_PATH.with_suffix('.tmp')
+            temporary.write_text(json.dumps(nav, allow_nan=False))
+            temporary.replace(NAVIGATION_PATH)
+            record['navigation'] = nav
         # GNSS is recorded once by the recorder listening on UDP 6009.
         self.recorder.emit('pose', {**record, 'pose': self.model.snapshot(now), 'calibration': self.model.calibration})
         self.sequence += 1
@@ -430,6 +454,8 @@ class BootPositionApp(PositionApp):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--encoder-calibration", type=Path)
+    parser.add_argument('--heading-baseline-min-m', type=float, default=.8)
+    parser.add_argument('--heading-baseline-max-m', type=float, default=1.3)
     parser.add_argument("--runtime-dir", type=Path, default=Path("/run/tractor-position"))
     args = parser.parse_args(argv)
     stop = threading.Event()
@@ -472,6 +498,10 @@ def main(argv=None):
                        note="Stationarity is measured; engine-off is an operating prerequisite, not detected"))
         app = BootPositionApp(devices, bus, publisher, stop, scales, calibration_id,
                               boot_calibration=boot_calibration)
+        if not 0 < args.heading_baseline_min_m < args.heading_baseline_max_m < 10:
+            raise ValueError('Invalid heading baseline bounds')
+        app.model.baseline_min_m = args.heading_baseline_min_m
+        app.model.baseline_max_m = args.heading_baseline_max_m
         for sig in (signal.SIGINT, signal.SIGTERM):
             signal.signal(sig, lambda *_: stop.set())
         app.start()

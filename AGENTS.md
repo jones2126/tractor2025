@@ -139,9 +139,10 @@ telemetry including JRK VIN millivolts. Commissioned steering values are right
 - Prepare a supported pose contract for Pure Pursuit while keeping estimation
   separate from motion authorization. The current pose remains shadow-only and
   `valid_for_control=False`; all four GNSS ports retain their raw schema.
-- Proposed GNSS-degraded travel limit is 3 m or 30 s, whichever occurs first,
-  at at most 0.3 m/s, subject to review. At 0.3 m/s, 3 m is 10 s, not 30 s.
-  Do not implement that proposal by extending local freshness/watchdog limits.
+- Agreed November 25 assisted-pose policy: **0.5 m/s**, **10-second time-only
+  limit** from loss; no distance budget. This supersedes 3 m/30 s/0.3 m/s.
+  Independent freshness/lease limits remain unchanged. Phase 1 implements heading
+  assistance; Phase 2 position assistance remains pending.
 - JRK VIN is now captured with raw status by the continuous recorder. The older
   independent battery logger remains uninstalled; it is not an additional source.
 - IBT-2 Gen2 wiring remains planned but not implemented.
@@ -233,13 +234,13 @@ backup: `/var/backups/tractor-consolidation-20261118T181841Z`.
 
 ```mermaid
 flowchart TD
-    Base[External RTK base] -->|TCP 6001 RTCM| Position[calc-publish-position service]
+    Base[External RTK base] -->|TCP 6001 RTCM| Position[calc_publish_position.py - internal position_model.py calculations]
     Position -->|Corrections to Base-Link USB| Pair[Base-Link F9P and Heading F9P]
     Pair -->|Position and relative heading USB| Position
     IMU[ISM330DHCX I2C bus 1 address 0x6b] --> Position
     L[Left Teensy 3.2 serial 5879620] --> Position
     R[Right encoder serial F5CB3C7E51514A4E43202020FF142006] --> Position
-    Position -->|Raw GNSS UDP 6002| Bridge[tractor-teensy-bridge safety selection]
+    Position -->|Raw GNSS UDP 6002| Bridge[tractor-teensy-bridge process - internal rpi_safety_supervisor_20261031.py decision]
     Position -->|Raw GNSS UDP 6009| Recorder[Continuous telemetry recorder]
     Position -->|Raw GNSS UDP 6010| PP[Pure Pursuit proposal controller]
     Position -->|Raw GNSS UDP 6013| Dashboard[Mission dashboard]
@@ -259,8 +260,64 @@ flowchart TD
     Preflight -->|Best-effort notices| Ntfy[ntfy]
     Phone -->|Local-control URL notice| Ntfy
     Logs --> Replay[Verified offline replay and analysis]
-    Future[Future reviewed supported pose contract] -. Not connected to control yet .-> PP
+    PoseFile[Opt-in Phase 1 navigation.json in RAM - same boot - age at most 250 ms]
+    Position -->|Fixed position and GNSS or IMU heading| PoseFile
+    PoseFile -->|Opt-in supported pose| PP
+    PoseFile -->|Direct pose status to internal safety supervisor| Bridge
+    Phase2[Phase 2 encoder position - not implemented for control] -.-> Position
 ```
+
+### November 25 agreed ownership and Phase 1 candidate
+
+The [reviewed condition sheet](obsidian_vault/02-testing/20261125-error-condition-tracking.xlsx)
+now has 15 conditions; rows 17-22 were removed at Al's request. Removing the
+separate proposal row does not remove existing proposal freshness/sequence/range
+checks. Condition ownership is:
+
+- `calc_publish_position.py`: GPS RTK, GNSS heading, IMU and encoder checks;
+  publish pose source/support/timing. `position_model.py` is its internal
+  calculation module for hardware-free replay, not a second service.
+- `rpi_safety_supervisor_20261031.py`: assisted-pose allowance, CTE and joined
+  command/feedback health; runs inside `teensy_serial_bridge_rpi_arbitrator_20261104.py`.
+  `rpi_arbitrator_inputs_20261031.py` measures inputs; no rename is planned.
+- `pure_pursuit_controller_20261022.py`: steering/speed proposals and CTE;
+  `pure_pursuit_arbitrator_feed_20261031.py` remains its proposal transport.
+- `wifi_rpi_arbitrator_control_20261104.py`: authenticated handheld intent.
+- `teensy_main_20261110.cpp`: actuator protections and independent 500 ms lease.
+  Firmware is unchanged. Dedicated transmission-response watchdog remains pending.
+- `telemetry_recorder.py`: capture; `tractor_preflight.py`: readiness, not
+  continuous runtime authority. Dashboard remains a presentation role.
+
+**Prepared November 25; not deployed or field validated.** Default startup retains
+the raw-GNSS path. Explicit `TRACTOR_PHASE1_SUPPORTED_POSE=1` enables the producer's
+atomic `/run/tractor-position/navigation.json` and direct supervisor input.
+Pure Pursuit requires `--phase1-supported-pose` and proposal-only mode. No new
+service or UDP port: 6002/6009/6010/6013 still carry unchanged raw GNSS. Same-boot
+identity, finite coordinates and statement age <=250 ms are required.
+
+Phase 1 requires fresh RTK Fixed position. Healthy heading uses GNSS; loss uses
+continuous calibrated IMU prediction between five-second healthy GNSS anchors.
+Assisted motion commands 0.5 m/s (zero stays zero). At elapsed assistance >=10 s,
+the supervisor latches Pause, with no distance budget. Loss time is separate from
+last correction time. Brief recovery does not reset the incident; five seconds
+of confirmed heading clears an unexpired producer incident. A latched supervisor
+still needs the existing stopped, fresh operator-Pause acknowledgement. Manual,
+E-stop and local leases remain unchanged. Phase 2 will use the same speed/time
+policy for encoder-assisted position; it is not enabled for control here.
+
+IMU reader failure now reports unavailable and keeps healthy GNSS acquisition
+running; no moving recalibration/recovery is added. Recorded shadow snapshots
+retain `valid_for_control=False`; the opt-in navigation contract is separate and
+recorded alongside shadow pose through the same recorder IPC.
+
+81 targeted software tests passed. November 19 replay produced 58 complete
+10-second heading masks, with worst GNSS disagreement 19.43 degrees. This is an
+accuracy concern, not a validation pass. Assisted Auto launcher is held; the
+available field mission is observation-only Manual capture with 6 s and 12 s
+software heading masks, preserving raw GNSS for comparison. See the
+[field package](field_testing/sites/62_Collins_multi_boundary_20260915/mission_plans/20261125_PHASE1_HEADING_DRAFT_UNTESTED/README.md)
+and [Phase 1 handoff](obsidian_vault/02-testing/20261125-phase1-heading-handoff.md).
+Do not bypass the hold or describe software tests as field commissioning.
 
 ### Startup sequence, waits, Pause and notices
 

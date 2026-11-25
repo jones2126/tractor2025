@@ -1,0 +1,16 @@
+{
+  "status": "DRAFT - UNTESTED IN THE FIELD",
+  "created": "2026-11-25",
+  "source": "field_testing/sites/62_Collins_multi_boundary_20260915/mission_plans/20260928_outer_perimeter_field_test/generated/62_Collins_outer_perimeter_field_test_1mps_20260928.txt",
+  "source_sha256": "b47660b4c74d5e26ca5d9448f069fd7193c068cf62e3c0b62d5c083d9aed4d64",
+  "route_sha256": "0b99f1f5d7cbdc9712d551e83505a2b08f3b40a71f59f7af88e6e4a859add1ea",
+  "waypoints": 152,
+  "length_m": 29.95345160133539,
+  "maximum_speed_mps": 0.5,
+  "blades": "OFF",
+  "route": "Unmodified initial approximately 30 m of the November 4 route; speed reduced to 0.5 m/s",
+  "field_clearance": "Operator inspection required; no new clearance/swept-envelope survey",
+  "test_scope": "Phase 1 heading assistance; RTK Fixed position mandatory",
+  "assisted_auto_approved": false,
+  "auto_hold_reason": "Offline replay maximum GNSS disagreement 19.43 degrees; observation-only field validation first"
+}

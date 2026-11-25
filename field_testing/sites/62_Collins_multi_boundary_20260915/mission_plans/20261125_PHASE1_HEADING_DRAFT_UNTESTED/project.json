@@ -1,0 +1,23 @@
+{
+  "project": "Tractor01",
+  "site": "62 Collins",
+  "asset_id": "62COLLINS-PHASE1-HEADING-20261125",
+  "status": "DRAFT - UNTESTED IN THE FIELD",
+  "source_asset": "62COLLINS-OUTER-PERIMETER-20260928",
+  "source_sha256": "b47660b4c74d5e26ca5d9448f069fd7193c068cf62e3c0b62d5c083d9aed4d64",
+  "route_sha256": "0b99f1f5d7cbdc9712d551e83505a2b08f3b40a71f59f7af88e6e4a859add1ea",
+  "scope": "30 m existing-route prefix; initial field observation in Manual",
+  "blades": "OFF",
+  "auto_gate": false,
+  "blockers": [
+    "19.43 degree replay disagreement requires accuracy review",
+    "Current obstacle/clearance inspection and field authorization pending"
+  ],
+  "artifacts": [
+    "mission.txt",
+    "manifest.json",
+    "README.md",
+    "replay_report.json"
+  ],
+  "ledger": "decisions.jsonl"
+}

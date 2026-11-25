@@ -9,8 +9,10 @@ input must remain fresh and healthy.  It emits no serial or UDP commands.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import math
+import os
+from tractor_rpi.position_model import read_navigation
 
 from tractor_rpi.communications_degraded_guard_20261029 import LocalSafetyHealth
 from tractor_rpi.rpi_command_lease_adapter_20261031 import RpiLeaseStatus
@@ -282,6 +284,13 @@ class RpiArbitratorInputCollector:
             additional_faults.append("transmission_control_healthy")
 
         requested_mode = phone.requested_mode if phone else RpiCommandMode.PAUSE
+        phase1 = os.environ.get('TRACTOR_PHASE1_SUPPORTED_POSE') == '1'
+        navigation = read_navigation(now_monotonic_s) if phase1 else None
+        if phase1:
+            supported = bool(navigation and navigation.get('supported') is True)
+            health = replace(health, gps_fresh=supported,
+                             rtk_fixed=bool(navigation and navigation.get('position_confirmed') is True),
+                             heading_valid_fixed=supported)
         return SupervisorInputs(
             now_monotonic_s=now_monotonic_s,
             requested_mode=requested_mode,
@@ -296,6 +305,8 @@ class RpiArbitratorInputCollector:
             local_travel_m=self.local_travel_m,
             health=health,
             additional_local_faults=tuple(additional_faults),
+            phase1_enabled=phase1,
+            navigation=navigation,
         )
 
     @property

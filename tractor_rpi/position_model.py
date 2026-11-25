@@ -1,13 +1,58 @@
-# Production-folder placement reviewed 2026-11-20; runtime logic unchanged.
-"""Pure, hardware-free GNSS compatibility state and experimental pose model.
+# Production placement reviewed 2026-11-20; Phase 1 runtime updated 2026-11-25.
+"""Position-service calculations and Phase 1 contract (updated 2026-11-25).
 
-Existing UDP fields always remain GNSS observations. Shadow estimates are never
-substituted into legacy lat/lon/heading or used to authorize movement.
+Imported by calc_publish_position.py; no independent service or hardware owner.
+GNSS anchors and calibrated gyro prediction remain available as recorded shadow
+snapshots. navigation() additionally provides an opt-in Fixed-position/assisted-
+heading contract to Pure Pursuit and the safety supervisor via a same-boot atomic
+RAM file. The four raw GNSS UDP copies are unchanged. Only the supervisor grants
+motion. Assisted heading is 0.5 m/s for less than 10 seconds from loss, time only;
+position assistance is Phase 2 and is not enabled for control. Shadow snapshot
+valid_for_control remains False; never confuse it with the explicit navigation
+contract. Field validation is pending; replay found large heading disagreements.
+Optional wheel propagation requires installed calibration; default scales are
+unset. Wheel-derived heading fusion remains unimplemented.
 """
 from __future__ import annotations
 
 import math
 import statistics
+import json
+from pathlib import Path
+
+# Phase 1 contract added 2026-11-25. Raw GNSS UDP schemas remain unchanged.
+NAVIGATION_PATH = Path('/run/tractor-position/navigation.json')
+HEADING_MASK_PATH = Path('/run/tractor-position/heading-mask.json')
+ASSISTED_SPEED_MPS = 0.5
+ASSISTED_LIMIT_S = 10.0
+
+
+def boot_identity():
+    return Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+
+
+def read_navigation(now, path=NAVIGATION_PATH):
+    """Read one atomic, same-boot producer statement; never reuse stale data."""
+    try:
+        data = json.loads(Path(path).read_text())
+        if (data['schema'] != 1 or data['kind'] != 'phase1_navigation'
+                or data['boot_id'] != boot_identity()
+                or not 0 <= now-data['monotonic_s'] <= .25):
+            return None
+        if not all(finite(data[k]) for k in ('lat', 'lon', 'heading_deg', 'monotonic_s')):
+            return None
+        if not (-90 <= data['lat'] <= 90 and -180 <= data['lon'] <= 180
+                and 0 <= data['heading_deg'] < 360):
+            return None
+        if any(type(data[k]) is not bool for k in
+               ('supported', 'position_confirmed', 'position_assisted',
+                'heading_confirmed', 'heading_assisted')):
+            return None
+        if data['heading_confirmed'] == data['heading_assisted']:
+            return None
+        return data
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
 
 from tractor_rpi import position_gnss_protocol as protocol
 from tractor_rpi.imu_sensor import (
@@ -103,6 +148,11 @@ class PoseModel:
         self.travel_since_anchor=0.
         self.scales=scales or {"L":None,"R":None}
         self.calibration_id=calibration_id
+        self.baseline_min_m = .8
+        self.baseline_max_m = 1.3
+        self.heading_masked = False
+        self.assisted_since = None
+        self.heading_healthy_since = None
         self.wheels={side:dict(last=None,device_ms=None,valid=False,continuous=False,
                               pending=0.,provisional_total_m=0.,samples=0,discontinuities=0,
                               last_ticks=None,last_interval_ms=None,suppress_next=False,pending_samples=0,error_mono=-math.inf) for side in ("L","R")}
@@ -115,10 +165,14 @@ class PoseModel:
                   and finite(g["lat"]) and finite(g["lon"]))
         heading=(heading_age is not None and 0<=heading_age<=1 and g["headValid"] is True
                  and g["carrier"]=="fixed" and g["relpos_valid"] is True and g["relpos_gnss_fix_ok"] is True
+                 and g['relpos_diff_solution'] is True and g['relpos_moving'] is True
                  and g["relpos_ref_pos_miss"] is False and g["relpos_ref_obs_miss"] is False
                  and finite(g["relpos_heading_accuracy_deg"]) and 0<=g["relpos_heading_accuracy_deg"]<=1
-                 and finite(g["relpos_length_m"]) and .8<=g["relpos_length_m"]<=1.3
+                 and finite(g["relpos_length_m"]) and self.baseline_min_m<=g["relpos_length_m"]<=self.baseline_max_m
                  and finite(g["heading_deg"]) and 0<=g["heading_deg"]<360)
+        heading = heading and not self.heading_masked
+        if g.get('fatal_error'):
+            position = heading = False
         return dict(position_healthy=bool(position),heading_healthy=bool(heading),
                     position_age_s=position_age,heading_age_s=heading_age)
 
@@ -291,3 +345,36 @@ class PoseModel:
             uncertainty=dict(quantified=False,position_m=None,heading_deg=None),
             quality=q,encoder_calibration_id=self.calibration_id,
             note="Not fused into legacy ports; decode-time heading alignment remains experimental")
+
+    def navigation(self, now):
+        """Phase 1: Fixed position plus GNSS or continuous calibrated gyro heading.
+
+        Loss time, rather than the last five-second correction, starts the budget.
+        Five seconds of confirmed heading clears an unexpired incident. Expiry
+        remains latched by the supervisor until an acknowledged stopped Pause.
+        """
+        q = self.quality(now)
+        if q['heading_healthy']:
+            if self.heading_healthy_since is None:
+                self.heading_healthy_since = now
+            if now-self.heading_healthy_since >= 5:
+                self.assisted_since = None
+        else:
+            self.heading_healthy_since = None
+            if self.assisted_since is None:
+                self.assisted_since = now
+        assisted = not q['heading_healthy']
+        gyro_ok = (q['imu_fresh'] and q['imu_calibrated']
+                   and self.heading_anchor is not None and finite(self.heading))
+        heading = self.heading if assisted else self.gps['heading_deg']
+        elapsed = None if self.assisted_since is None else now-self.assisted_since
+        supported = bool(q['position_healthy'] and
+                         (q['heading_healthy'] or (gyro_ok and elapsed < ASSISTED_LIMIT_S)))
+        return dict(schema=1, kind='phase1_navigation', monotonic_s=now,
+                    lat=self.gps['lat'], lon=self.gps['lon'], heading_deg=heading,
+                    position_confirmed=q['position_healthy'], position_assisted=False,
+                    heading_confirmed=q['heading_healthy'], heading_assisted=assisted,
+                    assisted_since=self.assisted_since, assisted_elapsed_s=elapsed,
+                    supported=supported, speed_mps=ASSISTED_SPEED_MPS,
+                    position_age_s=q['position_age_s'], heading_age_s=q['heading_age_s'],
+                    reason=('supported' if supported else 'position/heading unsupported or 10 s expired'))
