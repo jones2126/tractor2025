@@ -111,3 +111,20 @@ reconnecting the main controller or restarting acquisition. Valid encoder rows
 and a fresh stationary preflight are still required afterward.
 
 Pin reference: https://www.pjrc.com/teensy/td_libs_Wire.html
+
+## Explicit left address 0x43 candidate — November 28, 2026
+
+Operator's readout at 0x43: AGC 37, diagnostic 0x01, magnitude 4705-4706,
+angle 10743-10746 ticks (about 236.05 degrees). This is consistent with AS5048B
+readout, OCF set, COF/COMP flags clear. Motion response and address stability
+across subsequent boots remain to be checked. Why it differs from historical
+0x40 is not established; inspect address-selection wiring/jumpers when practical.
+
+`left_encoder_0x43_auto` builds the normal left encoder at explicit 0x43, using
+the same sole-Teensy upload guard. It restores ENC,L output rather than scanner
+output. No automatic address selection, OTP writes or changed tick/sign/scaling
+logic. Original `left_encoder_auto` and `left_teensy32` retain default 0x40.
+The sketch startup comment reports the compiled address. Both address builds
+compile; nine guard/reference-parity tests pass. Use serial 5879620 to resolve
+the current port. Do not use the default 0x40 environment to restore the observed
+0x43 sensor. This candidate is not yet uploaded/validated at this checkpoint.

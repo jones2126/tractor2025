@@ -12,7 +12,10 @@
 
 #define WHEEL_LEFT 1   // 1 = left (sensor gear reversed), 0 = right
 
+// 2026-11-28: explicit build override for the observed left sensor at 0x43.
+#ifndef AS5048_ADDRESS
 #define AS5048_ADDRESS 0x40
+#endif
 #define AS5048B_ANGLMSB_REG 0xFE
 
 #if WHEEL_LEFT
@@ -89,7 +92,9 @@ void setup() {
   Wire.begin();
   Wire.setClock(I2C_CLOCK_HZ);
   Serial.print("# wheel encoder start, side=");
-  Serial.println(WHEEL_ID);
+  Serial.print(WHEEL_ID);
+  Serial.print(",addr=0x");
+  Serial.println(AS5048_ADDRESS, HEX);
   if (readAngle(currentPosition)) {     // only baseline on a good read
     lastPosition = currentPosition;
     positionValid = true;

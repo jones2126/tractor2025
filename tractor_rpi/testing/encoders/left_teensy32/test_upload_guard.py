@@ -50,10 +50,16 @@ class GuardTests(unittest.TestCase):
         self.assertFalse(guard.bootloader_ready([device()], "1-2.3"))
         self.assertTrue(guard.bootloader_ready([device(product="0478", serial=None)], "1-2.3"))
 
-    def test_encoder_source_matches_reference_with_only_left_and_cpp_header_changes(self):
+    def test_encoder_logic_matches_reference_except_explicit_address_configuration(self):
         reference = ROOT.parent / "wheel_encoder_status_20261117_reference.md"
         original = reference.read_text().split("```cpp\n", 1)[1].split("```", 1)[0]
         expected = "#include <Arduino.h>\n" + original.replace("#define WHEEL_LEFT 0", "#define WHEEL_LEFT 1", 1)
+        expected = expected.replace('#define AS5048_ADDRESS 0x40',
+            '// 2026-11-28: explicit build override for the observed left sensor at 0x43.\n'
+            '#ifndef AS5048_ADDRESS\n#define AS5048_ADDRESS 0x40\n#endif')
+        expected = expected.replace('  Serial.println(WHEEL_ID);',
+            '  Serial.print(WHEEL_ID);\n  Serial.print(",addr=0x");\n'
+            '  Serial.println(AS5048_ADDRESS, HEX);')
         self.assertEqual((ROOT / "src/main.cpp").read_text(), expected)
 
 
