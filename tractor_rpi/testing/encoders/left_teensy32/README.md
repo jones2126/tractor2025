@@ -75,3 +75,29 @@ Source handoff SHA256:
 References:
 - https://docs.platformio.org/en/latest/boards/teensy/teensy31.html
 - https://www.pjrc.com/teensy/loader_cli.html
+
+## Temporary I2C diagnostic — November 28, 2026
+
+Al observed persistent `ERR,L,...i2c_fail err=2 addr=0x40` after physical USB
+power cycling and successful re-upload of the original encoder firmware. USB
+and sketch execution work; sensor acknowledgement remains absent. No root cause
+is established. `uhubctl` reported port off/on, but device clock did not reset;
+physical cable removal did reset the clock, without clearing the I2C error.
+
+Environment `left_i2c_scan_auto` builds only `src/i2c_scan.cpp`. It uses the same
+Teensy 3.2 target, pinned platform and isolated-board upload guard. No change to
+`main.cpp`. Default Wire pins are SDA 18 / SCL 19; scans 0x08 through 0x77 at
+100 kHz, reports acknowledgements, the 0x40 result and digital idle pin levels.
+No register/configuration/EEPROM writes or intentional GPIO bus-clear pulses.
+Digital HIGH does not prove correct sensor supply or external pullups.
+
+The diagnostic replaces running encoder firmware temporarily and produces no
+`ENC,L` samples. Keep producer, phone and main bridge stopped; engine off and
+main control Teensy 4.1 disconnected. Only left serial 5879620 may be attached
+as a Teensy during automatic upload. Resolve current tty by serial identity.
+Upload using `-e left_i2c_scan_auto`; capture at least 10 seconds of its serial
+output. Restore with `-e left_encoder_auto` using the same identity guard before
+reconnecting the main controller or restarting acquisition. Valid encoder rows
+and a fresh stationary preflight are still required afterward.
+
+Pin reference: https://www.pjrc.com/teensy/td_libs_Wire.html
