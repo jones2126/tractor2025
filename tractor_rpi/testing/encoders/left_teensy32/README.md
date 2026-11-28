@@ -127,4 +127,8 @@ logic. Original `left_encoder_auto` and `left_teensy32` retain default 0x40.
 The sketch startup comment reports the compiled address. Both address builds
 compile; nine guard/reference-parity tests pass. Use serial 5879620 to resolve
 the current port. Do not use the default 0x40 environment to restore the observed
-0x43 sensor. This candidate is not yet uploaded/validated at this checkpoint.
+0x43 sensor. Al subsequently uploaded this build on November 28: direct serial
+read showed 51 ENC,L rows spanning 5 seconds, 100 ms device intervals, no ERR
+rows and parked delta ticks -5 through +5. This validates stationary acquisition
+at 0x43 only; moving direction/distance and reboot/address stability remain to
+be checked. Main controller was disconnected and acquisition services stopped.

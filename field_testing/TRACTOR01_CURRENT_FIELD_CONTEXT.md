@@ -24,12 +24,16 @@ drop-ins. Do not run the frozen private-logger launcher.
 ### November 28 left-encoder diagnostic checkpoint
 
 Al confirmed main Teensy 4.1 disconnected; producer/bridge/phone stopped for
-guarded left firmware work. Left serial 5879620 runs temporary scanner firmware,
-not normal ENC,L acquisition. Scan consistently found 0x43, not expected 0x40;
+guarded left firmware work. Temporary scan consistently found 0x43, not expected 0x40;
 readout AGC37/diag0x01/magnitude4705-4706/angle10743-10746 is consistent with
 AS5048B. Physical power cycling and original firmware re-upload had not cleared
 the 0x40 NACK. No sensor settings/OTP were changed. Explicit normal-encoder build
-`left_encoder_0x43_auto` is prepared for controlled validation; the original
+`left_encoder_0x43_auto` was uploaded by Al and its direct serial read showed
+51 ENC,L rows over 5 seconds, 100 ms device intervals, no ERR rows and parked
+delta ticks between -5 and +5. Normal encoder acquisition is restored at 0x43
+in this stationary sample; moving response and reboot stability are not yet
+validated. Main Teensy 4.1 was still disconnected and services stopped when
+these readings were supplied. The original
 `left_encoder_auto` still targets 0x40. Require valid ENC,L rows and restore the
 main controller/normal services deliberately before stationary calibration and
 preflight. Address stability and the cause of its difference remain unverified.
