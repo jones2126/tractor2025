@@ -34,7 +34,13 @@ delta ticks between -5 and +5. Normal encoder acquisition is restored at 0x43
 in this stationary sample; moving response and reboot stability are not yet
 validated. Main Teensy 4.1 was still disconnected and services stopped when
 these readings were supplied. The original
-`left_encoder_auto` still targets 0x40. Require valid ENC,L rows and restore the
+`left_encoder_auto` at that checkpoint still targeted 0x40. Al subsequently
+requested dual-address startup discovery: the normal build now validates 0x40
+and 0x43, accepts exactly one responder, and locks its choice until restart.
+Neither/invalid/both responders cause a locked fault with no ENC samples.
+Runtime failures never switch addresses. Status comments repeat selected address
+every five seconds. This updated build is prepared, not yet uploaded at this
+checkpoint; the separate fixed 0x43 build remains available. Require valid ENC,L rows and restore the
 main controller/normal services deliberately before stationary calibration and
 preflight. Address stability and the cause of its difference remain unverified.
 

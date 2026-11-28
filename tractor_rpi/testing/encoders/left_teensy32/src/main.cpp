@@ -12,10 +12,23 @@
 
 #define WHEEL_LEFT 1   // 1 = left (sensor gear reversed), 0 = right
 
-// 2026-11-28: explicit build override for the observed left sensor at 0x43.
-#ifndef AS5048_ADDRESS
-#define AS5048_ADDRESS 0x40
-#endif
+// 2026-11-28: normal builds select exactly one validated startup address.
+// AS5048_ADDRESS may still be defined by the explicit forensic build.
+constexpr uint8_t selectAddress(bool ack40, bool valid40, bool ack43, bool valid43) {
+  return ack40 && !ack43 && valid40 ? 0x40 :
+         ack43 && !ack40 && valid43 ? 0x43 : 0;
+}
+// Compile-time contract tests run in every firmware build, without hardware.
+static_assert(selectAddress(true,true,false,false)==0x40, "select 0x40");
+static_assert(selectAddress(false,false,true,true)==0x43, "select 0x43");
+static_assert(selectAddress(false,false,false,false)==0, "missing sensor fails");
+static_assert(selectAddress(true,true,true,true)==0, "two responders fail");
+static_assert(selectAddress(true,true,true,false)==0, "ambiguous responder fails");
+static_assert(selectAddress(true,false,false,false)==0, "invalid 0x40 fails");
+static_assert(selectAddress(false,false,true,false)==0, "invalid 0x43 fails");
+uint8_t sensorAddress = 0; // Assigned only at startup. Zero means locked fault.
+bool ack40=false, valid40=false, ack43=false, valid43=false;
+bool startupBusFault=false;
 #define AS5048B_ANGLMSB_REG 0xFE
 
 #if WHEEL_LEFT
@@ -64,7 +77,7 @@ float averageValidSpeeds() {
 // A failed read returns false (it is never reported as a position of 0).
 bool readAngle(uint16_t &position) {
   for (int retry = 0; retry < MAX_RETRIES; retry++) {
-    Wire.beginTransmission(AS5048_ADDRESS);
+    Wire.beginTransmission(sensorAddress);
     Wire.write(AS5048B_ANGLMSB_REG);
     lastI2cErr = Wire.endTransmission(false);
     if (lastI2cErr != 0) {
@@ -72,7 +85,7 @@ bool readAngle(uint16_t &position) {
       continue;
     }
 
-    if (Wire.requestFrom((uint8_t)AS5048_ADDRESS, (uint8_t)2) != 2) {
+    if (Wire.requestFrom(sensorAddress, (uint8_t)2) != 2) {
       lastI2cErr = 100;   // our own code for "short read"
       delay(5);
       continue;
@@ -86,16 +99,65 @@ bool readAngle(uint16_t &position) {
   return false;
 }
 
+// Address-only probe followed by read-only AS5048B readout validation.
+// No configuration or OTP programming; selecting register 0xFA is a read pointer.
+bool probeCandidate(uint8_t address, bool &acknowledged) {
+  Wire.beginTransmission(address);
+  const uint8_t probeError=Wire.endTransmission(true);
+  acknowledged = probeError == 0;
+  if (probeError != 0 && probeError != 2) startupBusFault=true;
+  if (!acknowledged) return false;
+  for (int sample=0; sample<3; ++sample) {
+    Wire.beginTransmission(address);
+    Wire.write((uint8_t)0xFA);
+    if (Wire.endTransmission(false) != 0) return false;
+    if (Wire.requestFrom(address, (uint8_t)6) != 6) {
+      while (Wire.available()) Wire.read();
+      return false;
+    }
+    const uint8_t agc=Wire.read(), diagnostic=Wire.read();
+    const uint8_t mh=Wire.read(), ml=Wire.read(), ah=Wire.read(), al=Wire.read();
+    const uint16_t magnitude=((uint16_t)mh<<6)|(ml&0x3F);
+    (void)agc; (void)ah; // Values have no unique device-ID signature.
+    // OCF set, COF/COMP flags clear; reserved low-byte bits zero; nonzero field.
+    if ((diagnostic & 0x0F) != 1 || (ml & 0xC0) || (al & 0xC0) || magnitude==0)
+      return false;
+    delay(5);
+  }
+  return true;
+}
+
+void reportAddress() {
+  Serial.print("# left_encoder_dual_address_20261128,side="); Serial.print(WHEEL_ID);
+  Serial.print(",addr=0x"); Serial.print(sensorAddress, HEX);
+  Serial.print(",ack40="); Serial.print(ack40);
+  Serial.print(",valid40="); Serial.print(valid40);
+  Serial.print(",ack43="); Serial.print(ack43);
+  Serial.print(",valid43="); Serial.print(valid43);
+  Serial.print(",startup_bus_fault="); Serial.print(startupBusFault);
+  Serial.println(",selection_locked_until_restart=1");
+}
+
 void setup() {
-  Serial.begin(115200);                 // Teensy ignores the rate (native USB); Nano Every needs it to match the reader
-  while (!Serial && millis() < 3000) {} // wait up to 3 s for the USB host
+  Serial.begin(115200);
+  while (!Serial && millis() < 3000) {}
   Wire.begin();
   Wire.setClock(I2C_CLOCK_HZ);
-  Serial.print("# wheel encoder start, side=");
-  Serial.print(WHEEL_ID);
-  Serial.print(",addr=0x");
-  Serial.println(AS5048_ADDRESS, HEX);
-  if (readAngle(currentPosition)) {     // only baseline on a good read
+  delay(50); // Bounded startup settling; no discovery is retried while running.
+#ifdef AS5048_ADDRESS
+  // Retained explicit-address forensic build; never searches another address.
+  bool acknowledged=false;
+  const bool validated=probeCandidate(AS5048_ADDRESS, acknowledged);
+  if (AS5048_ADDRESS==0x40) {ack40=acknowledged;valid40=validated;}
+  if (AS5048_ADDRESS==0x43) {ack43=acknowledged;valid43=validated;}
+  if (validated && !startupBusFault) sensorAddress=AS5048_ADDRESS;
+#else
+  valid40=probeCandidate(0x40, ack40);
+  valid43=probeCandidate(0x43, ack43);
+  if (!startupBusFault) sensorAddress=selectAddress(ack40,valid40,ack43,valid43);
+#endif
+  reportAddress();
+  if (sensorAddress && readAngle(currentPosition)) {
     lastPosition = currentPosition;
     positionValid = true;
   }
@@ -108,6 +170,20 @@ void loop() {
   unsigned long deltaTime = currentTime - lastSampleTime;
   lastSampleTime = currentTime;
 
+  static unsigned long lastAddressReport=0;
+  if (currentTime-lastAddressReport >= 5000) {
+    reportAddress(); lastAddressReport=currentTime;
+  }
+  if (!sensorAddress) {
+    if (currentTime-lastErrTime >= ERR_INTERVAL_MS) {
+      lastErrTime=currentTime;
+      Serial.print("ERR,"); Serial.print(WHEEL_ID); Serial.print(',');
+      Serial.print(currentTime);
+      Serial.println(",address_selection_failed restart_required; inspect # address status");
+    }
+    return; // No position samples or runtime address changes after startup failure.
+  }
+
   // Failed read: report (rate limited), skip this sample, re-baseline on recovery
   if (!readAngle(currentPosition)) {
     positionValid = false;
@@ -116,7 +192,7 @@ void loop() {
       Serial.print("ERR,"); Serial.print(WHEEL_ID); Serial.print(',');
       Serial.print(currentTime); Serial.print(",i2c_fail err=");
       Serial.print(lastI2cErr); Serial.print(" addr=0x");
-      Serial.println(AS5048_ADDRESS, HEX);
+      Serial.println(sensorAddress, HEX);
     }
     return;
   }

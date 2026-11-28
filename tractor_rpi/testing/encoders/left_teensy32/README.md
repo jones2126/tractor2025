@@ -1,5 +1,33 @@
 # Left encoder Teensy 3.1/3.2 recovery
 
+## Current normal firmware — dual startup address selection, November 28
+
+Requested by Al after stationary ENC,L acquisition at explicit 0x43 succeeded.
+Normal `left_encoder_auto` (and button-mode `left_teensy32`) now probes ONLY
+0x40 and 0x43 at startup. Exactly one must acknowledge and provide three valid
+AS5048B-compatible readouts: OCF set, COF/COMP flags clear, reserved low-byte
+bits zero and nonzero magnetic magnitude. There is no unique chip-ID claim.
+Neither/invalid/both responders or a bus error cause a locked startup fault;
+no ENC samples are produced until a restart with valid evidence. The selected
+address is fixed until restart. Existing same-address read retries/re-baselining
+remain; communication failure never triggers runtime address discovery.
+
+`# left_encoder_dual_address_20261128` status reports selected address, ACK and
+validation flags, and startup bus fault. It repeats every five seconds so it is
+visible after opening serial. Sensor settings/OTP are never written. Tick sign,
+wrap, scaling and ENC/WARN output calculations are unchanged. This does not
+explain or repair address-selection wiring instability. Validate actual startup,
+stationary ENC rows and later motion/reboots before claiming field reliability.
+
+Seven compile-time policy assertions cover 0x40-only, 0x43-only, neither, both,
+ambiguous valid/invalid responders and individual invalid readouts. Both normal
+and explicit 0x43 firmware compile; nine upload-guard/reference-parity tests pass.
+`left_encoder_0x43_auto` remains a fixed-address forensic alternative; use the
+normal `left_encoder_auto` for the new dual-address policy. The historical
+default-0x40 descriptions below predate this update and are superseded here.
+At preparation time the 4.1 is disconnected and services stopped; dual-address
+firmware has not yet been uploaded. No main-controller firmware is changed.
+
 Prepared November 18 at Al's request; exact board confirmed from yesterday's
 Arduino IDE selection. Target USB serial **5879620**, currently `/dev/ttyACM4`.
 Never flash the main control Teensy (serial 16883790).
