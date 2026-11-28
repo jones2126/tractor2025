@@ -1,6 +1,6 @@
 # Tractor01 current field context
 
-Last updated: 2026-11-25 (candidate update; installed-state evidence remains November 19)
+Last updated: 2026-11-28 (field recovery observations; Phase 1 activation not completed)
 
 This is durable operational context for assistants helping Al with Tractor01.
 Read it before proposing field commands. It records established facts and
@@ -39,8 +39,20 @@ requested dual-address startup discovery: the normal build now validates 0x40
 and 0x43, accepts exactly one responder, and locks its choice until restart.
 Neither/invalid/both responders cause a locked fault with no ENC samples.
 Runtime failures never switch addresses. Status comments repeat selected address
-every five seconds. This updated build is prepared, not yet uploaded at this
-checkpoint; the separate fixed 0x43 build remains available. Require valid ENC,L rows and restore the
+every five seconds. Al uploaded this updated build and supplied regular ENC,L
+rows plus status confirming 0x43, valid43=1 and no startup bus fault.
+A subsequent full cold boot reproduced complete left serial silence despite
+normal service startup; right encoder and IMU samples continued, but left
+silence blocked stationary calibration. Direct exclusive 12-second serial read
+also returned no bytes. Producer stop ended in failed/timeout with MainPID=0.
+After checking no serial owner, targeted USB reauthorization of 5879620 restored
+regular 100 ms ENC,L rows, no errors, selected/validated 0x43. Device clock was
+1012879 ms rather than near zero, so firmware/selection persisted without a
+whole-MCU reset. This does not identify a host-versus-device USB root cause or
+establish unattended boot reliability; do not add blind reset loops. Main 4.1
+is reconnected on this boot. Producer remains stopped pending deliberate start
+and fresh engine-off calibration/preflight. The separate fixed 0x43 build
+remains available. Require valid ENC,L rows and restore the
 main controller/normal services deliberately before stationary calibration and
 preflight. Address stability and the cause of its difference remain unverified.
 
