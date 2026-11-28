@@ -30,6 +30,18 @@ any assisted-Auto release; no claim of commissioned navigation is made here.
 
 ## Desktop verification and known limitation
 
+November 28 field attempt stopped at initial preflight, before writing Phase 1
+settings or restarting services. Output showed Heading serial I/O errors and
+producer auto-restarts, left encoder silence, uncalibrated IMU, RTK Float and a
+failed heading-satellite gate. The launcher previously printed an uncaught
+`CalledProcessError` for this expected preflight failure. Corrected November 28:
+it now exits cleanly, distinguishes unchanged/applied/removed test settings, and
+does not automatically retry or relax any gate. Four new launcher regression
+tests plus the existing 81 checks pass (85 total). Serial/device root cause is
+not established; collect current journal/USB evidence before another activation.
+Relocating the tractor during preflight does not satisfy stationary engine-off
+calibration; park and follow the stationary procedure before the next attempt.
+
 81 targeted tests passed (heading prediction, timer boundary, expiry latch,
 RTK loss, stale/missing/wrong-boot pose, IMU gaps, GNSS-only fallback, Manual,
 E-stop, collector/controller input and existing safety regressions).

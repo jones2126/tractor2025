@@ -1,4 +1,4 @@
-"""Explicit Phase 1 stationary activation, short test and rollback (2026-11-25).
+"""Phase 1 field tool (2026-11-25); failure reporting corrected 2026-11-28.
 
 DRAFT - UNTESTED IN THE FIELD. No action occurs merely by importing this tool.
 """
@@ -20,12 +20,36 @@ PRODUCER = 'calc-publish-position.service'
 BRIDGE = 'tractor-teensy-bridge.service'
 PHONE = 'tractor-phone-arbitrator.service'
 ASSISTED_AUTO_APPROVED = False  # 2026-11-25 replay found up to 19.4 deg disagreement.
+SYSTEMD_RUNTIME = Path('/run/systemd/system')
 PREFLIGHT = [sys.executable, '-m', 'tractor_rpi.tractor_preflight', '--expected-firmware',
              'teensy_main_20261110_rpi_command_lease_v5', '--confirm-engine-off', '--heading-wait-seconds','120']
 
 
 def run(*args):
-    subprocess.run(list(args), cwd=ROOT, check=True)
+    try:
+        subprocess.run(list(args), cwd=ROOT, check=True)
+    except subprocess.CalledProcessError as exc:
+        raise RuntimeError(f'Command failed (exit {exc.returncode}): {" ".join(map(str,args))}') from None
+
+
+def require_preflight(*, before_activation, action='enable'):
+    """A failed readiness check is an expected stop, not a Python crash."""
+    result = subprocess.run(PREFLIGHT, cwd=ROOT, check=False)
+    if result.returncode:
+        if before_activation:
+            message = ('Activation stopped: initial preflight failed. No Phase 1 settings '
+                       'or services were changed by this attempt. Resolve the failed '
+                       'checks before trying enable again.')
+        elif action == 'disable':
+            message = ('Rollback settings removed, but follow-up preflight failed. '
+                       'Keep stopped in Pause; inspect the remaining failed checks '
+                       'before driving. No test settings were re-enabled.')
+        else:
+            message = ('Validation stopped: preflight failed after the service changes. '
+                       'Those changes remain applied; do not drive or select Auto. '
+                       'Inspect diagnostics. Use disable while stopped, engine off '
+                       'and handheld Pause to remove temporary test settings.')
+        raise SystemExit(message)
 
 
 def verify():
@@ -36,12 +60,12 @@ def verify():
     return data
 
 
-def main():
+def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=['verify','enable','run','mask-heading','disable'])
     parser.add_argument('--stationary-engine-off-pause',action='store_true')
     parser.add_argument('--seconds',type=float,default=6.)
-    args=parser.parse_args()
+    args=parser.parse_args(argv)
     meta=verify()
     if args.action=='verify':
         print(json.dumps(meta,indent=2));return
@@ -50,9 +74,10 @@ def main():
             parser.error('Stop, engine OFF, blades OFF, handheld Pause; supply --stationary-engine-off-pause')
         # Full existing readiness/actual-Pause gate before any service mutation.
         if args.action == 'enable':
-            run(*PREFLIGHT)
+            print('Checking initial preflight; Phase 1 settings have not been changed.', flush=True)
+            require_preflight(before_activation=True)
         for service in (PRODUCER,BRIDGE):
-            target=Path('/run/systemd/system')/(service+'.d')/'phase1-heading.conf'
+            target=SYSTEMD_RUNTIME/(service+'.d')/'phase1-heading.conf'
             if args.action=='enable':
                 target.parent.mkdir(parents=True,exist_ok=True)
                 settings='[Service]\nEnvironment=TRACTOR_PHASE1_SUPPORTED_POSE=1\n'
@@ -62,10 +87,12 @@ def main():
             elif target.exists():
                 target.unlink()
         if HEADING_MASK_PATH.exists():HEADING_MASK_PATH.unlink()
+        print('Temporary settings '+('written' if args.action=='enable' else 'removed')+
+              '; applying service changes. On failure, inspect service status before retrying.', flush=True)
         run('systemctl','daemon-reload')
         run('systemctl','restart',PRODUCER,BRIDGE)
         run('systemctl','start',PHONE)
-        run(*PREFLIGHT)
+        require_preflight(before_activation=False, action=args.action)
         print('Temporary boot-only Phase 1 settings '+('enabled' if args.action=='enable' else 'removed'))
         return
     nav=read_navigation(time.monotonic())
@@ -98,5 +125,12 @@ def main():
         '--pursuit-log',str(folder/f'phase1_pursuit_{stamp}.csv'))
 
 
+def entrypoint(argv=None):
+    try:
+        main(argv)
+    except (OSError, RuntimeError) as exc:
+        raise SystemExit(f'Phase 1 stopped: {exc}. Inspect service status; no automatic retry or motion.') from None
+
+
 if __name__=='__main__':
-    main()
+    entrypoint()
