@@ -7,6 +7,36 @@
 static const uint8_t SDA_PIN = 18;
 static const uint8_t SCL_PIN = 19;
 
+// 2026-11-28: inspect AS5048B readout registers at candidate addresses only.
+// Selecting readout address 0xFA is not a configuration or OTP write.
+static void readCandidate(uint8_t address) {
+    Wire.beginTransmission(address);
+    Wire.write((uint8_t)0xFA);
+    const uint8_t error = Wire.endTransmission(false);
+    if (error) {
+        Serial.print("READOUT_SELECT_ERROR,addr=0x"); Serial.print(address, HEX);
+        Serial.print(",err="); Serial.println(error);
+        return;
+    }
+    const uint8_t count = Wire.requestFrom(address, (uint8_t)6);
+    if (count != 6) {
+        Serial.print("READOUT_SHORT,addr=0x"); Serial.print(address, HEX);
+        Serial.print(",bytes="); Serial.println(count);
+        while (Wire.available()) Wire.read();
+        return;
+    }
+    const uint8_t agc=Wire.read(), diagnostic=Wire.read();
+    const uint8_t mh=Wire.read(), ml=Wire.read(), ah=Wire.read(), al=Wire.read();
+    const uint16_t magnitude=((uint16_t)mh<<6)|(ml&0x3F);
+    const uint16_t angle=((uint16_t)ah<<6)|(al&0x3F);
+    Serial.print("AS5048B_CANDIDATE,addr=0x"); Serial.print(address, HEX);
+    Serial.print(",agc="); Serial.print(agc);
+    Serial.print(",diag=0x"); Serial.print(diagnostic, HEX);
+    Serial.print(",magnitude="); Serial.print(magnitude);
+    Serial.print(",angle_ticks="); Serial.print(angle);
+    Serial.print(",angle_deg="); Serial.println(angle*360.0/16384.0, 3);
+}
+
 void setup() {
     Serial.begin(115200);
     while (!Serial && millis() < 3000) {}
@@ -35,6 +65,7 @@ void loop() {
         if (error == 0) {
             ++found;
             Serial.print("ACK,0x"); Serial.println(address, HEX);
+            if (address >= 0x40 && address <= 0x43) readCandidate(address);
         } else if (error == 2) {
             ++addressNacks;
         } else {

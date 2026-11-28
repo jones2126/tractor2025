@@ -88,8 +88,18 @@ Environment `left_i2c_scan_auto` builds only `src/i2c_scan.cpp`. It uses the sam
 Teensy 3.2 target, pinned platform and isolated-board upload guard. No change to
 `main.cpp`. Default Wire pins are SDA 18 / SCL 19; scans 0x08 through 0x77 at
 100 kHz, reports acknowledgements, the 0x40 result and digital idle pin levels.
-No register/configuration/EEPROM writes or intentional GPIO bus-clear pulses.
+No configuration/EEPROM writes or intentional GPIO bus-clear pulses.
 Digital HIGH does not prove correct sensor supply or external pullups.
+
+The first field scan consistently found only `0x43`; `0x40` returned address
+NACK. AS5048B hardware address pins A2/A1 select the two low address bits, so
+0x43 is a plausible encoder address, not yet a confirmed identity. The follow-up
+diagnostic reads six readout registers 0xFA-0xFF at acknowledging addresses in
+0x40-0x43 and prints AGC, raw diagnostic flags, magnitude and 14-bit angle.
+It writes only the read-register pointer, never sensor settings or OTP. No
+permanent encoder address is changed. Plausible registers plus angle response
+to safe magnet/sensor movement are needed before choosing an encoder address.
+Datasheet: https://cdn.sparkfun.com/assets/e/d/e/1/d/AS5048_DS000298_4-00.pdf
 
 The diagnostic replaces running encoder firmware temporarily and produces no
 `ENC,L` samples. Keep producer, phone and main bridge stopped; engine off and
