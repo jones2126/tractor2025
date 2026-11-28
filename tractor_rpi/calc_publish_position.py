@@ -259,7 +259,8 @@ class PositionApp:
     def ingest_encoders(self):
         self.drain('encoders')
 
-    def update_pose(self):
+    def refresh_heading_mask(self):
+        """2026-11-28: shared by normal and boot-readiness ingestion paths."""
         if self.phase1:
             self.model.heading_masked = False
             try:
@@ -269,6 +270,9 @@ class PositionApp:
                     and 0 <= now-mask['start'] < mask['duration_s'] <= 15)
             except (OSError, ValueError, KeyError, TypeError):
                 pass
+
+    def update_pose(self):
+        self.refresh_heading_mask()
         self.pending.sort(key=lambda item: item['mono'])
         for item in self.pending:
             if item['source'] in ('base', 'heading'):
@@ -396,6 +400,7 @@ class BootPositionApp(PositionApp):
         self.threads.append(thread)
 
     def update_pose(self):
+        self.refresh_heading_mask()
         self.pending.sort(key=lambda item: item["mono"])
         for item in self.pending:
             if item["source"] == "readiness":

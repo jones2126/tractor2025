@@ -42,6 +42,16 @@ not established; collect current journal/USB evidence before another activation.
 Relocating the tractor during preflight does not satisfy stationary engine-off
 calibration; park and follow the stationary procedure before the next attempt.
 
+Additional November 28 diagnostic capture: the u-blox receiver repeatedly
+disconnected/re-enumerated on USB 4-2, finally appearing as ttyACM7 (Heading
+alias). At 11:21 the producer had run since 11:14:17, corrections were flowing,
+and position/heading flags were mostly healthy; left encoder sample count still
+remained zero. This establishes a USB disconnect episode, not its root cause.
+The left encoder's absence blocks the required stationary calibration gate.
+Also corrected the test-mask hook to run in `BootPositionApp.update_pose()`;
+the inherited implementation alone was not reached by production. New tests
+exercise both ingestion classes and mask expiry. Total targeted tests: 86.
+
 81 targeted tests passed (heading prediction, timer boundary, expiry latch,
 RTK loss, stale/missing/wrong-boot pose, IMU gaps, GNSS-only fallback, Manual,
 E-stop, collector/controller input and existing safety regressions).

@@ -9,9 +9,29 @@ import unittest
 from unittest.mock import patch
 
 from tractor_rpi.tools.phase1_heading import field_test_20261125 as tool
+from tractor_rpi import calc_publish_position as producer
+from tractor_rpi.testing.test_calc_publish_position_20261117 import MemoryRecorder
+import json
+import threading
 
 
 class FieldToolTests(unittest.TestCase):
+    def test_mask_reaches_production_boot_ingestion_and_expires(self):
+        for app_type in (producer.PositionApp, producer.BootPositionApp):
+            with self.subTest(app=app_type.__name__), tempfile.TemporaryDirectory() as d:
+                p=Path(d)/'mask.json'
+                p.write_text(json.dumps(dict(boot_id='boot',start=10.,duration_s=6.)))
+                app=app_type({},None,MemoryRecorder(),threading.Event())
+                app.phase1=True;app.boot_id='boot'
+                with patch.object(producer,'HEADING_MASK_PATH',p), \
+                     patch.object(producer.time,'monotonic',return_value=11.):
+                    app.update_pose()
+                    self.assertTrue(app.model.heading_masked)
+                with patch.object(producer,'HEADING_MASK_PATH',p), \
+                     patch.object(producer.time,'monotonic',return_value=16.):
+                    app.update_pose()
+                    self.assertFalse(app.model.heading_masked)
+
     def test_initial_failure_changes_no_settings_or_services(self):
         with patch.object(tool, 'verify', return_value={'route_sha256':'a'*64}), \
              patch.object(tool.subprocess,'run',return_value=SimpleNamespace(returncode=1)) as commands, \
