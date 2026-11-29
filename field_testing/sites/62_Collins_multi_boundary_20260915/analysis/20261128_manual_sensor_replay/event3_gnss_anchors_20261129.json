@@ -1,0 +1,53 @@
+[
+  {
+    "utc": "2026-11-28T18:29:24.732998+00:00",
+    "monotonic_s": 2273.571949173,
+    "received_mono": 2273.571949173,
+    "payload": {
+      "event": "shadow_heading_anchor",
+      "mono": 2273.551966289,
+      "heading_deg": 222.6442,
+      "gnss_heading_timestamp": "2026-11-28T18:29:24.512693+00:00",
+      "note": "Decode-time alignment; experimental; not a control input"
+    },
+    "source": {
+      "session": "985846e4a973424986a608b4e4387156",
+      "sequence": 103425,
+      "monotonic_s": 2273.570406743
+    }
+  },
+  {
+    "utc": "2026-11-28T18:29:29.733227+00:00",
+    "monotonic_s": 2278.572171708,
+    "received_mono": 2278.572171708,
+    "payload": {
+      "event": "shadow_heading_anchor",
+      "mono": 2278.554022304,
+      "heading_deg": 240.75686000000002,
+      "gnss_heading_timestamp": "2026-11-28T18:29:29.518785+00:00",
+      "note": "Decode-time alignment; experimental; not a control input"
+    },
+    "source": {
+      "session": "985846e4a973424986a608b4e4387156",
+      "sequence": 104169,
+      "monotonic_s": 2278.570387077
+    }
+  },
+  {
+    "utc": "2026-11-28T18:29:36.733330+00:00",
+    "monotonic_s": 2285.572280818,
+    "received_mono": 2285.572280818,
+    "payload": {
+      "event": "shadow_heading_anchor",
+      "mono": 2285.555114273,
+      "heading_deg": 232.54068,
+      "gnss_heading_timestamp": "2026-11-28T18:29:36.716145+00:00",
+      "note": "Decode-time alignment; experimental; not a control input"
+    },
+    "source": {
+      "session": "985846e4a973424986a608b4e4387156",
+      "sequence": 105210,
+      "monotonic_s": 2285.57044578
+    }
+  }
+]

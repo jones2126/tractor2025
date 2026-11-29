@@ -17,6 +17,7 @@ import datetime as dt
 from tractor_rpi import position_gnss_protocol as protocol
 from tractor_rpi.position_model import LEFT_SERIAL, RIGHT_SERIAL, PORTS, PoseModel, parse_base_nmea, parse_encoder
 from tractor_rpi.position_model import NAVIGATION_PATH, HEADING_MASK_PATH, boot_identity
+from tractor_rpi.position_model import HeadingObservationCandidates
 from tractor_rpi.imu_sensor import Sensor
 from tractor_rpi.telemetry_ipc import Publisher, request
 
@@ -102,6 +103,10 @@ class PositionApp:
         self.udp_sent = {port: 0 for port in PORTS}
         self.phase1 = os.environ.get('TRACTOR_PHASE1_SUPPORTED_POSE') == '1'
         self.boot_id = boot_identity() if self.phase1 else None
+        # 2026-11-29: optional comparison only; never substitutes navigation.
+        self.heading_observation = (HeadingObservationCandidates()
+                                    if os.environ.get('TRACTOR_EKF_OBSERVATION') == '1' else None)
+        self.heading_observation_error = None
 
     def emit_sensor(self, family, value):
         try:
@@ -281,7 +286,19 @@ class PositionApp:
                 self.model.apply_imu(item)
             else:
                 self.model.apply_encoder(item)
+            self.observe_heading_candidate(item)
         self.pending.clear()
+
+    def observe_heading_candidate(self, item):
+        if self.heading_observation is None:
+            return
+        try:
+            self.heading_observation.ingest(item, self.model)
+        except Exception as exc:
+            # A diagnostic candidate must not interrupt the established producer.
+            self.heading_observation_error = str(exc)
+            self.heading_observation = None
+            self.recorder.emit('events', dict(event='heading_observation_disabled', error=str(exc)))
 
     def assess_pose_quality(self, now):
         return self.model.quality(now)
@@ -308,6 +325,16 @@ class PositionApp:
             temporary.replace(NAVIGATION_PATH)
             record['navigation'] = nav
         # GNSS is recorded once by the recorder listening on UDP 6009.
+        if self.heading_observation is not None:
+            try:
+                record['heading_observation'] = self.heading_observation.snapshot(now, self.model)
+            except Exception as exc:
+                self.heading_observation_error = str(exc)
+                self.heading_observation = None
+                self.recorder.emit('events', dict(event='heading_observation_disabled', error=str(exc)))
+        if self.heading_observation_error is not None:
+            record['heading_observation'] = dict(available=False, error=self.heading_observation_error,
+                                               valid_for_control=False)
         self.recorder.emit('pose', {**record, 'pose': self.model.snapshot(now), 'calibration': self.model.calibration})
         self.sequence += 1
         self.last_publish = now
@@ -410,6 +437,7 @@ class BootPositionApp(PositionApp):
                     self.last_confirmation = item["data"]
                     if self.model.bias is None:
                         self.armed = True
+                self.observe_heading_candidate(item)
                 continue
             if item["source"] == "imu":
                 now = item["mono"]
@@ -453,6 +481,7 @@ class BootPositionApp(PositionApp):
                 self.model.apply_gps(item)
             else:
                 self.model.apply_encoder(item)
+            self.observe_heading_candidate(item)
         self.pending.clear()
 
 

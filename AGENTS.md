@@ -269,6 +269,22 @@ flowchart TD
 
 ### November 25 agreed ownership and Phase 1 candidate
 
+**November 29 EKF observation candidate:** the existing position producer now
+supports opt-in `TRACTOR_EKF_OBSERVATION=1`. Internal classes in
+`position_model.py` record gyro/GNSS EKF, nominal wheel/steering EKF and a
+latest-GNSS-anchor predictor in the existing recorder's pose IPC. No new service,
+thread, port or device owner; no candidate replaces navigation or grants motion.
+Healthy GNSS remains the selected heading. Default observation is OFF. Candidate
+faults disable only observation. Model geometry/noise/correlation remain
+provisional and all candidate outputs have `valid_for_control=False`.
+Seven offline masked windows gave typical/worst maximum disagreements of
+2.30/7.25 degrees for gyro/GNSS EKF, 2.27/7.23 with nominal models, versus
+2.56/6.26 for latest-anchor prediction. This is mixed evidence, not validation.
+Auto remains held. See
+[`20261129-ekf-heading-offline-and-manual-observation.md`](obsidian_vault/02-testing/20261129-ekf-heading-offline-and-manual-observation.md)
+for activation, recording checks, limitations and the next Manual-only run.
+Code is prepared on the development machine, not installed or field validated.
+
 The [reviewed condition sheet](obsidian_vault/02-testing/20261125-error-condition-tracking.xlsx)
 now has 15 conditions; rows 17-22 were removed at Al's request. Removing the
 separate proposal row does not remove existing proposal freshness/sequence/range

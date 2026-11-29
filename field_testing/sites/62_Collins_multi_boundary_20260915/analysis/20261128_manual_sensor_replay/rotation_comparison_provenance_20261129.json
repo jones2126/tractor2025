@@ -1,0 +1,15 @@
+{
+  "analysis_date": "2026-11-29",
+  "assumptions": {
+    "wheelbase_m": 1.27,
+    "rear_track_m": 0.7366,
+    "maximum_steer_rad": 0.623,
+    "geometry_status": "historical assumptions, uncalibrated"
+  },
+  "source_csv_sha256": "0280edf61a83db030f79f3dc08aa3722c12606d28ce6fddf2ef253b9d9db378f",
+  "outputs": {
+    "transition1_rotation_exploration_132925_133007_20261129_v2.csv": "e8e5e074a857f5dab5191ccbc4b92290e1597a92270d4ae7b3e989c187c1f339",
+    "rotation_comparison_1s_20261129.csv": "d4194e97a9d0c8f738002d2fed13e9dd385b7c059d2c5fc7e5fd4b21db21d028"
+  },
+  "builder_sha256": "5a365857cb313d62aefda93cab63f3fc8c8dd747b09db7e44d662a3c746f2cfa"
+}

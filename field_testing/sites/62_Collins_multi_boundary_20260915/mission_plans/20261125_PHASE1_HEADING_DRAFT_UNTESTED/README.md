@@ -2,6 +2,14 @@
 
 **DRAFT - UNTESTED IN THE FIELD. Assisted Auto is held for accuracy review.**
 
+November 29 addition: an optional `--ekf-observation` flag on the existing
+`enable` action records comparison candidates inside the producer. It does not
+replace the existing navigation statement or release Auto. The next Manual-only
+run, recording check and rollback are documented in
+`obsidian_vault/02-testing/20261129-ekf-heading-offline-and-manual-observation.md`.
+No helper or moving-laptop command is required; heading outages can be masked
+offline after the normal two-square capture.
+
 Software implementation and replay have been executed; this package has not
 been installed on Tractor01. No firmware change is required. Saturday is
 November 28, 2026. Start with an observation-only Manual mission. The available

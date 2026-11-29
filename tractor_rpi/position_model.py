@@ -1,5 +1,5 @@
 # Production placement reviewed 2026-11-20; Phase 1 runtime updated 2026-11-25.
-"""Position-service calculations and Phase 1 contract (updated 2026-11-25).
+"""Position-service calculations; observation-only EKF added 2026-11-29.
 
 Imported by calc_publish_position.py; no independent service or hardware owner.
 GNSS anchors and calibrated gyro prediction remain available as recorded shadow
@@ -11,7 +11,8 @@ position assistance is Phase 2 and is not enabled for control. Shadow snapshot
 valid_for_control remains False; never confuse it with the explicit navigation
 contract. Field validation is pending; replay found large heading disagreements.
 Optional wheel propagation requires installed calibration; default scales are
-unset. Wheel-derived heading fusion remains unimplemented.
+unset. Wheel-derived heading is not used by the navigation contract. Optional
+EKF comparisons are recorded independently; they cannot change control inputs.
 """
 from __future__ import annotations
 
@@ -19,12 +20,244 @@ import math
 import statistics
 import json
 from pathlib import Path
+from collections import deque
 
 # Phase 1 contract added 2026-11-25. Raw GNSS UDP schemas remain unchanged.
 NAVIGATION_PATH = Path('/run/tractor-position/navigation.json')
 HEADING_MASK_PATH = Path('/run/tractor-position/heading-mask.json')
 ASSISTED_SPEED_MPS = 0.5
 ASSISTED_LIMIT_S = 10.0
+
+
+class HeadingEKFObservation:
+    """2026-11-29 candidate: heading/rate/gyro-bias EKF, NEVER control authority.
+
+    Degrees, clockwise-positive. Geometry-derived rate observations are optional.
+    Their correlated errors are combined before a single rate update. Noise and
+    geometry remain experimental; the published Phase 1 contract is untouched.
+    """
+
+    CONFIG = dict(gnss_sigma_deg=1.0, gyro_sigma_dps=.5,
+                  acceleration_noise_dps_sqrt_s=10., bias_walk_dps_sqrt_s=.03,
+                  wheel_sigma_dps=5., steering_sigma_dps=8., model_correlation=.5)
+
+    def __init__(self, config=None):
+        self.config = dict(self.CONFIG, **(config or {}))
+        if any(not finite(v) or v <= 0 for k, v in self.config.items()
+               if k != 'model_correlation'):
+            raise ValueError('EKF noise settings must be positive and finite')
+        if not finite(self.config['model_correlation']) or not 0 <= self.config['model_correlation'] < 1:
+            raise ValueError('Invalid model correlation')
+        self.x = None
+        self.p = None
+        self.last = None
+        self.last_gnss = None
+        self.counts = dict(gnss=0, gyro=0, models=0, rejected=0, gaps=0)
+
+    @staticmethod
+    def multiply(a, b):
+        return [[sum(a[i][k]*b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+    @staticmethod
+    def transpose(a):
+        return [list(row) for row in zip(*a)]
+
+    def advance(self, now):
+        if not finite(now):
+            raise ValueError('Invalid EKF time')
+        if self.last is None:
+            self.last = now
+            return
+        delta = now-self.last
+        if delta < 0:
+            raise ValueError('EKF input went backwards')
+        self.last = now
+        if self.x is None:
+            return
+        if delta > .05:
+            self.x = self.p = None
+            self.counts['gaps'] += 1
+            return
+        self.x[0] = (self.x[0]+self.x[1]*delta) % 360
+        f = [[1., delta, 0.], [0., 1., 0.], [0., 0., 1.]]
+        self.p = self.multiply(self.multiply(f, self.p), self.transpose(f))
+        q = self.config['acceleration_noise_dps_sqrt_s']**2
+        self.p[0][0] += q*delta**3/3
+        self.p[0][1] += q*delta**2/2
+        self.p[1][0] += q*delta**2/2
+        self.p[1][1] += q*delta
+        self.p[2][2] += self.config['bias_walk_dps_sqrt_s']**2*delta
+
+    def correct(self, value, h, variance, circular=False):
+        if self.x is None or not finite(value) or not finite(variance) or variance <= 0:
+            return False
+        residual = value-sum(v*w for v, w in zip(h, self.x))
+        if circular:
+            residual = (residual+180) % 360-180
+        ph = [sum(self.p[i][j]*h[j] for j in range(3)) for i in range(3)]
+        innovation_var = variance+sum(h[i]*ph[i] for i in range(3))
+        if not finite(innovation_var) or innovation_var <= 0:
+            raise ValueError('Invalid EKF covariance')
+        if circular and abs(residual) > max(15., 5*math.sqrt(innovation_var)):
+            self.counts['rejected'] += 1
+            return False
+        gain = [v/innovation_var for v in ph]
+        self.x = [v+k*residual for v, k in zip(self.x, gain)]
+        self.x[0] %= 360
+        # Joseph covariance update retains positive covariance under roundoff.
+        a = [[float(i == j)-gain[i]*h[j] for j in range(3)] for i in range(3)]
+        p = self.multiply(self.multiply(a, self.p), self.transpose(a))
+        self.p = [[p[i][j]+gain[i]*variance*gain[j] for j in range(3)] for i in range(3)]
+        return True
+
+    def observe_heading(self, now, heading, accuracy_deg=1.):
+        self.advance(now)
+        if not finite(heading) or not 0 <= heading < 360 or not finite(accuracy_deg) or accuracy_deg < 0:
+            return False
+        variance = max(self.config['gnss_sigma_deg'], accuracy_deg)**2
+        if self.x is None:
+            self.x = [heading, 0., 0.]
+            self.p = [[variance, 0., 0.], [0., 25., 0.], [0., 0., 1.]]
+            accepted = True
+        else:
+            accepted = self.correct(heading, [1., 0., 0.], variance, circular=True)
+        if accepted:
+            self.last_gnss = now
+            self.counts['gnss'] += 1
+        return accepted
+
+    def observe_gyro(self, now, clockwise_rate):
+        self.advance(now)
+        if self.correct(clockwise_rate, [0., 1., 1.], self.config['gyro_sigma_dps']**2):
+            self.counts['gyro'] += 1
+
+    def observe_models(self, now, wheel_rate=None, steering_rate=None):
+        self.advance(now)
+        c = self.config
+        if finite(wheel_rate) and finite(steering_rate):
+            rw, rs = c['wheel_sigma_dps']**2, c['steering_sigma_dps']**2
+            covariance = c['model_correlation']*math.sqrt(rw*rs)
+            denom = rw+rs-2*covariance
+            rate = ((rs-covariance)*wheel_rate+(rw-covariance)*steering_rate)/denom
+            variance = (rw*rs-covariance**2)/denom
+        elif finite(wheel_rate):
+            rate, variance = wheel_rate, c['wheel_sigma_dps']**2
+        elif finite(steering_rate):
+            rate, variance = steering_rate, c['steering_sigma_dps']**2
+        else:
+            return
+        if self.correct(rate, [0., 1., 0.], variance):
+            self.counts['models'] += 1
+
+    def snapshot(self, now):
+        # Read-only: do not advance/filter on a 20 Hz publication request.
+        fresh = self.last is not None and 0 <= now-self.last <= .1
+        return dict(status='EKF_OBSERVATION_DRAFT_UNTESTED', valid_for_control=False,
+                    available=bool(self.x is not None and fresh),
+                    heading_deg=None if self.x is None else self.x[0],
+                    yaw_rate_cw_dps=None if self.x is None else self.x[1],
+                    residual_gyro_bias_cw_dps=None if self.x is None else self.x[2],
+                    heading_sigma_deg=None if self.p is None else math.sqrt(max(0., self.p[0][0])),
+                    gnss_correction_age_s=None if self.last_gnss is None else now-self.last_gnss,
+                    counts=dict(self.counts), config=dict(self.config))
+
+
+class HeadingObservationCandidates:
+    """2026-11-29 opt-in recorder comparison inside the existing producer.
+
+    Two EKFs and a latest-GNSS-anchor predictor, none read by navigation().
+    Uses existing sensor events and existing readiness status queries only.
+    """
+
+    def __init__(self):
+        self.filters = [HeadingEKFObservation(), HeadingEKFObservation()]
+        self.wheels = {s: deque(maxlen=12) for s in 'LR'}
+        self.device_ms = dict.fromkeys('LR')
+        self.status = None
+        self.count = None
+        self.last_models = None
+        self.last_rates = (None, None)
+        self.latest_anchor = self.latest_yaw = self.latest_anchor_time = None
+        self.segment = None
+
+    def model_rates(self, now):
+        speeds = {}
+        scales = {'L':11324.463159335863, 'R':11303.42226070444}
+        for side, records in self.wheels.items():
+            distance = coverage = 0.
+            for end, interval, ticks in records:
+                overlap = max(0., min(now,end)-max(now-.5,end-interval))
+                distance += ticks/scales[side]*overlap/interval
+                coverage += overlap
+            if not records or not 0 <= now-records[-1][0] <= .25 or coverage < .4:
+                return None, None
+            speeds[side] = distance/coverage
+        wheel_rate = math.degrees((speeds['L']-speeds['R'])/.7366)
+        steering_rate = None
+        if self.status and 0 <= now-self.status['received_mono'] <= .25:
+            steer = self.status['payload'].get('steering',{})
+            pot = steer.get('current')
+            if finite(pot) and 191 <= pot <= 885 and 0 <= steer.get('age',99) <= .25:
+                normalized = (pot-525)/(360 if pot>=525 else 334)
+                steering_rate = -math.degrees(sum(speeds.values())/2/1.27*math.tan(normalized*.623))
+        return wheel_rate, steering_rate
+
+    def ingest(self, item, model):
+        source, now = item['source'], item['mono']
+        if source == 'readiness':
+            if item['kind'] == 'status':
+                self.status = item['data'][-1] if item['data'] else None
+            return
+        if source in ('L', 'R'):
+            data = item['data']
+            records = self.wheels[source]
+            if item['kind'] != 'sample':
+                # Diagnostic banners do not invalidate a valid wheel stream.
+                if item['kind'] in ('err','warn','parse_error','stale'):
+                    records.clear(); self.device_ms[source] = None
+                return
+            old = self.device_ms[source]
+            self.device_ms[source] = data['device_ms']
+            interval = None if old is None else ((data['device_ms']-old)&0xffffffff)/1000
+            if interval is None or not 0 < interval <= .5 or not model.wheels[source]['valid']:
+                records.clear()
+            else:
+                records.append((now,interval,data['delta_ticks']))
+            return
+        if source != 'imu' or model.bias is None:
+            return
+        if self.segment is not None and self.segment != model.yaw.segment:
+            self.latest_anchor = self.latest_yaw = self.latest_anchor_time = None
+            self.filters = [HeadingEKFObservation(), HeadingEKFObservation()]
+        self.segment = model.yaw.segment
+        rate = -(item['data'][1][2]-model.bias[2])
+        for f in self.filters:
+            f.observe_gyro(now,rate)
+        if self.last_models is None or now-self.last_models >= .2:
+            self.last_rates = self.model_rates(now)
+            self.filters[1].observe_models(now,*self.last_rates)
+            self.last_models = now
+        q = model.gps_quality(now)
+        count = model.gps['relposned_count']
+        if q['position_healthy'] and q['heading_healthy'] and count != self.count:
+            for f in self.filters:
+                f.observe_heading(now,model.gps['heading_deg'],model.gps['relpos_heading_accuracy_deg'])
+            self.latest_anchor = model.gps['heading_deg']
+            self.latest_yaw = model.yaw.yaw
+            self.latest_anchor_time = now
+        self.count = count
+
+    def snapshot(self, now, model):
+        return dict(status='OBSERVATION_ONLY_NOT_CONTROL', valid_for_control=False,
+                    ekf_gyro_gnss=self.filters[0].snapshot(now),
+                    ekf_nominal_models=self.filters[1].snapshot(now),
+                    latest_anchor_heading_deg=None if self.latest_anchor is None else (self.latest_anchor-(model.yaw.yaw-self.latest_yaw))%360,
+                    latest_anchor_age_s=None if self.latest_anchor_time is None else now-self.latest_anchor_time,
+                    wheel_rate_cw_dps=self.last_rates[0], steering_rate_cw_dps=self.last_rates[1],
+                    model_rate_age_s=None if self.last_models is None else now-self.last_models,
+                    nominal_geometry=dict(wheelbase_m=1.27,rear_track_m=.7366,max_steer_rad=.623,
+                                          status='HISTORICAL_ASSUMPTIONS_NOT_CALIBRATED'),
+                    note='Existing readiness status cadence is unchanged; stale steering observations are omitted.')
 
 
 def boot_identity():

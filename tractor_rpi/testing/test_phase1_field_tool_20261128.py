@@ -16,6 +16,20 @@ import threading
 
 
 class FieldToolTests(unittest.TestCase):
+    def test_observation_setting_only_on_producer(self):
+        with tempfile.TemporaryDirectory() as d, \
+             patch.object(tool,'SYSTEMD_RUNTIME',Path(d)), \
+             patch.object(tool,'HEADING_MASK_PATH',Path(d)/'no-mask'), \
+             patch.object(tool,'verify',return_value={'route_sha256':'a'*64}), \
+             patch.object(tool.subprocess,'run',return_value=SimpleNamespace(returncode=0)), \
+             contextlib.redirect_stdout(io.StringIO()):
+            tool.entrypoint(['enable','--stationary-engine-off-pause','--ekf-observation'])
+            producer_settings=(Path(d)/(tool.PRODUCER+'.d')/'phase1-heading.conf').read_text()
+            bridge_settings=(Path(d)/(tool.BRIDGE+'.d')/'phase1-heading.conf').read_text()
+            self.assertIn('TRACTOR_EKF_OBSERVATION=1',producer_settings)
+            self.assertNotIn('TRACTOR_EKF_OBSERVATION',bridge_settings)
+            self.assertFalse(tool.ASSISTED_AUTO_APPROVED)
+
     def test_mask_reaches_production_boot_ingestion_and_expires(self):
         for app_type in (producer.PositionApp, producer.BootPositionApp):
             with self.subTest(app=app_type.__name__), tempfile.TemporaryDirectory() as d:

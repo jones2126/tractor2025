@@ -64,8 +64,12 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=['verify','enable','run','mask-heading','disable'])
     parser.add_argument('--stationary-engine-off-pause',action='store_true')
+    parser.add_argument('--ekf-observation', action='store_true',
+                        help='2026-11-29: record EKF candidates only; never replace navigation')
     parser.add_argument('--seconds',type=float,default=6.)
     args=parser.parse_args(argv)
+    if args.ekf_observation and args.action != 'enable':
+        parser.error('--ekf-observation applies only to enable')
     meta=verify()
     if args.action=='verify':
         print(json.dumps(meta,indent=2));return
@@ -81,6 +85,8 @@ def main(argv=None):
             if args.action=='enable':
                 target.parent.mkdir(parents=True,exist_ok=True)
                 settings='[Service]\nEnvironment=TRACTOR_PHASE1_SUPPORTED_POSE=1\n'
+                if service==PRODUCER and args.ekf_observation:
+                    settings+='Environment=TRACTOR_EKF_OBSERVATION=1\n'
                 if service==BRIDGE:
                     settings+=f'Environment=TRACTOR_EXPECTED_ROUTE_SHA256={meta["route_sha256"]}\nEnvironment=TRACTOR_COMMUNICATIONS_DEGRADED=DISABLED\n'
                 target.write_text(settings)
@@ -94,6 +100,8 @@ def main(argv=None):
         run('systemctl','start',PHONE)
         require_preflight(before_activation=False, action=args.action)
         print('Temporary boot-only Phase 1 settings '+('enabled' if args.action=='enable' else 'removed'))
+        if args.ekf_observation:
+            print('EKF observation enabled: candidates recorded only; existing navigation and Auto hold unchanged.')
         return
     nav=read_navigation(time.monotonic())
     if not nav or not nav.get('supported'):

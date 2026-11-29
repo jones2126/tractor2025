@@ -1,0 +1,330 @@
+{
+  "status": "OFFLINE CANDIDATE - NOT VALIDATED FOR CONTROL",
+  "settings": {
+    "gnss_sigma_deg": 1.0,
+    "gyro_sigma_dps": 0.5,
+    "acceleration_noise_dps_sqrt_s": 10.0,
+    "bias_walk_dps_sqrt_s": 0.03,
+    "wheel_sigma_dps": 5.0,
+    "steering_sigma_dps": 8.0,
+    "model_correlation": 0.5
+  },
+  "verified_manifests": {
+    "telemetry_180648_011668Z": "87c0b0ce9203919abba6e7c0d8cd0b1425714ab6b821b4cde001ded736b34fe8",
+    "telemetry_182148_013504Z": "405fe547483f1497615bb7247d150d1386a5f80ca3f390723111e368471d88c7",
+    "telemetry_183648_032613Z": "8520461af188e3b8ac5eef7cde27ed352199569805e68c26a69f992cc8469239",
+    "telemetry_184046_988343Z": "147ad71ca6cd01809b5ccf7d3bf34b1dfdcd0a83c768f4153f68ca0f7225fab2"
+  },
+  "nominal_geometry": {
+    "wheelbase_m": 1.27,
+    "rear_track_m": 0.7366,
+    "max_steer_rad": 0.623
+  },
+  "selection": "Natural Transition 1 heading recoveries; synthetic 10 s masks selected by prior healthy-reference eligibility outside Square 1. Not tuned to these outcomes.",
+  "limitations": [
+    "GNSS is the accepted comparison reference, not surveyed truth.",
+    "Model geometry/noise/correlation are provisional.",
+    "Reference eligibility was selected retrospectively; numbers exclude degraded-reference windows.",
+    "Host timing and body-Z gyro projection remain uncorrected."
+  ],
+  "natural_events": [
+    {
+      "event": 1,
+      "utc": "2026-11-28T18:29:22.716376+00:00",
+      "gnss_deg": 232.02454000000003,
+      "before_correction": {
+        "five_second_anchor": {
+          "heading_deg": 232.11135324670306,
+          "error_deg": 0.0868132467030307
+        },
+        "latest_native_gnss_anchor": {
+          "heading_deg": 233.3423255008351,
+          "error_deg": 1.3177855008350718
+        },
+        "ekf_gyro_gnss": {
+          "heading_deg": 232.78594872140764,
+          "error_deg": 0.7614087214076051
+        },
+        "ekf_with_nominal_models": {
+          "heading_deg": 232.79297366266945,
+          "error_deg": 0.7684336626694233
+        }
+      }
+    },
+    {
+      "event": 2,
+      "utc": "2026-11-28T18:29:27.511869+00:00",
+      "gnss_deg": 233.14136000000002,
+      "before_correction": {
+        "five_second_anchor": {
+          "heading_deg": 235.58629821349143,
+          "error_deg": 2.4449382134914117
+        },
+        "latest_native_gnss_anchor": {
+          "heading_deg": 234.43427232327605,
+          "error_deg": 1.2929123232760276
+        },
+        "ekf_gyro_gnss": {
+          "heading_deg": 235.51510657509914,
+          "error_deg": 2.373746575099119
+        },
+        "ekf_with_nominal_models": {
+          "heading_deg": 235.50383341493546,
+          "error_deg": 2.3624734149354367
+        }
+      }
+    },
+    {
+      "event": 3,
+      "utc": "2026-11-28T18:29:36.721289+00:00",
+      "gnss_deg": 232.54068,
+      "before_correction": {
+        "five_second_anchor": {
+          "heading_deg": 228.731005284991,
+          "error_deg": -3.8096747150090096
+        },
+        "latest_native_gnss_anchor": {
+          "heading_deg": 232.72564475115354,
+          "error_deg": 0.1849647511535295
+        },
+        "ekf_gyro_gnss": {
+          "heading_deg": 231.86198028266264,
+          "error_deg": -0.6786997173373663
+        },
+        "ekf_with_nominal_models": {
+          "heading_deg": 231.8634116466901,
+          "error_deg": -0.6772683533098984
+        }
+      }
+    },
+    {
+      "event": 4,
+      "utc": "2026-11-28T18:29:41.527159+00:00",
+      "gnss_deg": 215.43404,
+      "before_correction": {
+        "five_second_anchor": {
+          "heading_deg": 214.00864107276828,
+          "error_deg": -1.4253989272317256
+        },
+        "latest_native_gnss_anchor": {
+          "heading_deg": 215.53472152207897,
+          "error_deg": 0.10068152207895764
+        },
+        "ekf_gyro_gnss": {
+          "heading_deg": 214.23253146423605,
+          "error_deg": -1.2015085357639634
+        },
+        "ekf_with_nominal_models": {
+          "heading_deg": 214.23645969925806,
+          "error_deg": -1.1975803007419472
+        }
+      }
+    }
+  ],
+  "synthetic_windows": [
+    {
+      "start_monotonic_s": 2293.743031192,
+      "utc": "2026-11-28T18:29:44.904063+00:00",
+      "comparisons": {
+        "five_second_anchor": {
+          "samples": 1072,
+          "mean_abs_error_deg": 1.6828869251789464,
+          "max_abs_error_deg": 5.2234699322655445
+        },
+        "latest_native_gnss_anchor": {
+          "samples": 1072,
+          "mean_abs_error_deg": 1.3754966243304991,
+          "max_abs_error_deg": 3.9866671754749916
+        },
+        "ekf_gyro_gnss": {
+          "samples": 1072,
+          "mean_abs_error_deg": 1.256365136291402,
+          "max_abs_error_deg": 3.7257648661096994
+        },
+        "ekf_with_nominal_models": {
+          "samples": 1072,
+          "mean_abs_error_deg": 1.2452750309285623,
+          "max_abs_error_deg": 3.7057309311772713
+        }
+      }
+    },
+    {
+      "start_monotonic_s": 2593.828332508,
+      "utc": "2026-11-28T18:34:44.989364+00:00",
+      "comparisons": {
+        "five_second_anchor": {
+          "samples": 1072,
+          "mean_abs_error_deg": 2.7197966537833556,
+          "max_abs_error_deg": 9.21867112083595
+        },
+        "latest_native_gnss_anchor": {
+          "samples": 1072,
+          "mean_abs_error_deg": 1.53719808623319,
+          "max_abs_error_deg": 6.262642778661387
+        },
+        "ekf_gyro_gnss": {
+          "samples": 1072,
+          "mean_abs_error_deg": 1.6634562343041581,
+          "max_abs_error_deg": 7.253820549601471
+        },
+        "ekf_with_nominal_models": {
+          "samples": 1072,
+          "mean_abs_error_deg": 1.6716813667908663,
+          "max_abs_error_deg": 7.228898728569902
+        }
+      }
+    },
+    {
+      "start_monotonic_s": 2613.835961329,
+      "utc": "2026-11-28T18:35:04.996993+00:00",
+      "comparisons": {
+        "five_second_anchor": {
+          "samples": 1072,
+          "mean_abs_error_deg": 0.5585240089203047,
+          "max_abs_error_deg": 1.4399976365984912
+        },
+        "latest_native_gnss_anchor": {
+          "samples": 1072,
+          "mean_abs_error_deg": 0.39277513187784513,
+          "max_abs_error_deg": 1.3341829898226365
+        },
+        "ekf_gyro_gnss": {
+          "samples": 1072,
+          "mean_abs_error_deg": 0.3924199764523386,
+          "max_abs_error_deg": 1.3983391184110587
+        },
+        "ekf_with_nominal_models": {
+          "samples": 1072,
+          "mean_abs_error_deg": 0.38299920733170595,
+          "max_abs_error_deg": 1.3695887379523413
+        }
+      }
+    },
+    {
+      "start_monotonic_s": 2633.841689555,
+      "utc": "2026-11-28T18:35:25.002721+00:00",
+      "comparisons": {
+        "five_second_anchor": {
+          "samples": 1072,
+          "mean_abs_error_deg": 3.2658499925825946,
+          "max_abs_error_deg": 5.203873670864539
+        },
+        "latest_native_gnss_anchor": {
+          "samples": 1072,
+          "mean_abs_error_deg": 0.6841628696921882,
+          "max_abs_error_deg": 2.5611488963832585
+        },
+        "ekf_gyro_gnss": {
+          "samples": 1072,
+          "mean_abs_error_deg": 0.9248146020260791,
+          "max_abs_error_deg": 2.300571018468588
+        },
+        "ekf_with_nominal_models": {
+          "samples": 1072,
+          "mean_abs_error_deg": 0.8997368227681739,
+          "max_abs_error_deg": 2.274211350143503
+        }
+      }
+    },
+    {
+      "start_monotonic_s": 2653.849293498,
+      "utc": "2026-11-28T18:35:45.010325+00:00",
+      "comparisons": {
+        "five_second_anchor": {
+          "samples": 1072,
+          "mean_abs_error_deg": 1.733211946660513,
+          "max_abs_error_deg": 3.515916795295766
+        },
+        "latest_native_gnss_anchor": {
+          "samples": 1072,
+          "mean_abs_error_deg": 1.5069153070479984,
+          "max_abs_error_deg": 3.8893352645310415
+        },
+        "ekf_gyro_gnss": {
+          "samples": 1072,
+          "mean_abs_error_deg": 2.38030247043538,
+          "max_abs_error_deg": 4.020267228644798
+        },
+        "ekf_with_nominal_models": {
+          "samples": 1072,
+          "mean_abs_error_deg": 2.3362189150372363,
+          "max_abs_error_deg": 3.943459972058463
+        }
+      }
+    },
+    {
+      "start_monotonic_s": 2673.855012224,
+      "utc": "2026-11-28T18:36:05.016043+00:00",
+      "comparisons": {
+        "five_second_anchor": {
+          "samples": 1072,
+          "mean_abs_error_deg": 0.38372206004146747,
+          "max_abs_error_deg": 1.4358488491566277
+        },
+        "latest_native_gnss_anchor": {
+          "samples": 1072,
+          "mean_abs_error_deg": 0.3773558083761454,
+          "max_abs_error_deg": 1.533271293057453
+        },
+        "ekf_gyro_gnss": {
+          "samples": 1072,
+          "mean_abs_error_deg": 0.7396562038232201,
+          "max_abs_error_deg": 1.5419734495428656
+        },
+        "ekf_with_nominal_models": {
+          "samples": 1072,
+          "mean_abs_error_deg": 0.7855121065303868,
+          "max_abs_error_deg": 1.6411871135627507
+        }
+      }
+    },
+    {
+      "start_monotonic_s": 2733.875137448,
+      "utc": "2026-11-28T18:37:05.036169+00:00",
+      "comparisons": {
+        "five_second_anchor": {
+          "samples": 1072,
+          "mean_abs_error_deg": 0.43479933128179415,
+          "max_abs_error_deg": 1.666258278201326
+        },
+        "latest_native_gnss_anchor": {
+          "samples": 1072,
+          "mean_abs_error_deg": 0.762562295647802,
+          "max_abs_error_deg": 1.9997589836300165
+        },
+        "ekf_gyro_gnss": {
+          "samples": 1072,
+          "mean_abs_error_deg": 0.8421263294630886,
+          "max_abs_error_deg": 1.8591498280208043
+        },
+        "ekf_with_nominal_models": {
+          "samples": 1072,
+          "mean_abs_error_deg": 0.8052171839660659,
+          "max_abs_error_deg": 1.8354012896573693
+        }
+      }
+    }
+  ],
+  "synthetic_summary": {
+    "five_second_anchor": {
+      "windows": 7,
+      "median_window_max_deg": 3.515916795295766,
+      "worst_window_max_deg": 9.21867112083595
+    },
+    "latest_native_gnss_anchor": {
+      "windows": 7,
+      "median_window_max_deg": 2.5611488963832585,
+      "worst_window_max_deg": 6.262642778661387
+    },
+    "ekf_gyro_gnss": {
+      "windows": 7,
+      "median_window_max_deg": 2.300571018468588,
+      "worst_window_max_deg": 7.253820549601471
+    },
+    "ekf_with_nominal_models": {
+      "windows": 7,
+      "median_window_max_deg": 2.274211350143503,
+      "worst_window_max_deg": 7.228898728569902
+    }
+  }
+}

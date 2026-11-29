@@ -1,0 +1,26 @@
+{
+  "method": "Exploratory nonoverlapping 3 s straight moving RTK Fixed windows; speed >0.2 m/s, absolute gyro Z <3 dps, fresh position, contiguous wheel records. Endpoint antenna chord versus signed wheel tick sum. No lever-arm correction; not commissioning.",
+  "windows": [
+    {
+      "utc": "2026-11-28T18:37:13.116945+00:00",
+      "distance_m": 1.3717137168193798,
+      "L_ticks_per_m": 12383.050334574025,
+      "R_ticks_per_m": 12483.654417122665
+    },
+    {
+      "utc": "2026-11-28T18:37:16.121256+00:00",
+      "distance_m": 1.405479671428151,
+      "L_ticks_per_m": 11569.715543076265,
+      "R_ticks_per_m": 11773.204790067213
+    }
+  ],
+  "accepted_windows": 2,
+  "median_ticks_per_m": {
+    "L": 11976.382938825145,
+    "R": 12128.42960359494
+  },
+  "previous_reviewed_scales": {
+    "L": 11324.463159335863,
+    "R": 11303.42226070444
+  }
+}

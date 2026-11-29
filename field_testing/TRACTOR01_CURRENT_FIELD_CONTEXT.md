@@ -1,15 +1,49 @@
 # Tractor01 current field context
 
-Last updated: 2026-11-28 (field recovery observations; Phase 1 activation not completed)
+Last updated: 2026-11-29 (home analysis; opt-in EKF observation candidate prepared)
 
 This is durable operational context for assistants helping Al with Tractor01.
 Read it before proposing field commands. It records established facts and
 required command paths; it does not authorize motion, blades, firmware changes,
 service changes, or a mission.
 
+## November 29 home analysis and next Manual run
+
+Al is home, not at Tractor01. No remote services were changed. A new opt-in
+`--ekf-observation` flag on the existing field tool's `enable` action records
+internal candidate headings only. Default OFF; current navigation and Auto hold
+are unchanged. No new process, port, serial owner or status-query cadence.
+Internal EKF classes live in `position_model.py`. Candidate faults disable only
+observation; all outputs are marked invalid for control. Existing recording
+captures the added `heading_observation` block through pose IPC.
+
+Offline Event 3 pre-correction disagreement was about 0.68 degrees for the EKF
+and 0.18 degrees for latest-native-GNSS-anchor prediction. Seven synthetic masks
+gave median/worst maximum disagreement 2.30/7.25 degrees for gyro/GNSS EKF,
+2.27/7.23 for nominal-model EKF, 2.56/6.26 for latest-anchor predictor. No method
+wins every case. Geometry, noise/correlation, body-Z projection and timing remain
+unvalidated. The next Manual squares collect comparisons; no Auto release.
+
+Read `obsidian_vault/02-testing/20261129-ekf-heading-offline-and-manual-observation.md`
+before suggesting activation commands. The recorded experimental five-second
+predictor is separate from the healthy GNSS heading selected for navigation.
+
+## November 28 Manual observation result
+
+Temporary Phase 1 activation and post-restart canonical preflight passed.
+Al drove two manual squares approximately 13:25-13:40 EST. Engine was off
+before the parked 12-second mask. Downloaded archive and all four manifests
+verified on Windows. Producer assistance began 13:40:08.932, became unsupported
+at elapsed 10.049611 s, and confirmed GNSS returned 13:40:20.932. This verifies
+parked producer status, not a moving supervisor stop. Offline replay accepted
+70 windows with worst GNSS disagreement 52.82 degrees; Auto remains held.
+Only two preliminary straight wheel-distance windows qualified; existing scales
+are unchanged. Replay and initial findings: Collins site analysis directory
+20261128_manual_sensor_replay. Temporary settings remain until disabled/rebooted.
+
 ## November 25 Phase 1 candidate
 
-Not deployed. Pulling GitHub does not enable assisted control. Read
+Observation settings enabled November 28; assisted Auto remains held. Read
 `field_testing/sites/62_Collins_multi_boundary_20260915/mission_plans/20261125_PHASE1_HEADING_DRAFT_UNTESTED/README.md`.
 Temporary `/run` drop-ins preserve canonical services, the Heading RAM-write and
 readback hook, preflight and the boot recorder. No firmware upload is required.

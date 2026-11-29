@@ -1,0 +1,93 @@
+{
+  "status": "RECORDED PARKED OBSERVATION; not a moving stop test",
+  "navigation_transitions": [
+    {
+      "utc": "2026-11-28T18:40:00.031957+00:00",
+      "state": [
+        true,
+        false,
+        true,
+        "supported"
+      ],
+      "elapsed_s": null
+    },
+    {
+      "utc": "2026-11-28T18:40:08.932442+00:00",
+      "state": [
+        false,
+        true,
+        true,
+        "supported"
+      ],
+      "elapsed_s": 0.0
+    },
+    {
+      "utc": "2026-11-28T18:40:18.981890+00:00",
+      "state": [
+        false,
+        true,
+        false,
+        "position/heading unsupported or 10 s expired"
+      ],
+      "elapsed_s": 10.049611019000167
+    },
+    {
+      "utc": "2026-11-28T18:40:20.932171+00:00",
+      "state": [
+        true,
+        false,
+        true,
+        "supported"
+      ],
+      "elapsed_s": 11.999886273000357
+    }
+  ],
+  "first_assisted": [
+    "2026-11-28T18:40:08.932442+00:00",
+    {
+      "schema": 1,
+      "kind": "phase1_navigation",
+      "monotonic_s": 2917.771053314,
+      "lat": 40.48579316666667,
+      "lon": -80.332282,
+      "heading_deg": 295.7023213179989,
+      "position_confirmed": true,
+      "position_assisted": false,
+      "heading_confirmed": false,
+      "heading_assisted": true,
+      "assisted_since": 2917.771053314,
+      "assisted_elapsed_s": 0.0,
+      "supported": true,
+      "speed_mps": 0.5,
+      "position_age_s": 0.03648592599984113,
+      "heading_age_s": 0.025230931999885797,
+      "reason": "supported",
+      "boot_id": "d9071ae4-3328-4eb4-8056-27adf364de3e",
+      "sequence": 26719
+    }
+  ],
+  "first_unsupported": [
+    "2026-11-28T18:40:18.981890+00:00",
+    {
+      "schema": 1,
+      "kind": "phase1_navigation",
+      "monotonic_s": 2927.820664333,
+      "lat": 40.48579316666667,
+      "lon": -80.332282,
+      "heading_deg": 295.67684246909425,
+      "position_confirmed": true,
+      "position_assisted": false,
+      "heading_confirmed": false,
+      "heading_assisted": true,
+      "assisted_since": 2917.771053314,
+      "assisted_elapsed_s": 10.049611019000167,
+      "supported": false,
+      "speed_mps": 0.5,
+      "position_age_s": 0.0933444940001209,
+      "heading_age_s": 0.07945548199995756,
+      "reason": "position/heading unsupported or 10 s expired",
+      "boot_id": "d9071ae4-3328-4eb4-8056-27adf364de3e",
+      "sequence": 26919
+    }
+  ]
+}
