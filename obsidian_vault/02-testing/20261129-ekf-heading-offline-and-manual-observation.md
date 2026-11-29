@@ -3,6 +3,11 @@
 Status: **DRAFT — UNTESTED IN THE FIELD. Observation only.**
 Al is home; no Tractor01 installation, restart or motion was performed here.
 
+**Superseded for the next field outing:** Al agreed to the simpler latest-trusted-
+GNSS-anchor/IMU approach after the nominal models showed negligible additional
+benefit. Follow `20261129-next-field-test-latest-gnss-imu.md` instead. The EKF
+instructions below are retained as an experiment record, not the next test plan.
+
 ## Clarification
 
 When GNSS heading is healthy, the current navigation statement uses it directly.

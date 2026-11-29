@@ -16,6 +16,21 @@ import threading
 
 
 class FieldToolTests(unittest.TestCase):
+    def test_latest_anchor_setting_disables_ekf_and_only_changes_producer(self):
+        with tempfile.TemporaryDirectory() as d, \
+             patch.object(tool,'SYSTEMD_RUNTIME',Path(d)), \
+             patch.object(tool,'HEADING_MASK_PATH',Path(d)/'no-mask'), \
+             patch.object(tool,'verify',return_value={'route_sha256':'a'*64}), \
+             patch.object(tool.subprocess,'run',return_value=SimpleNamespace(returncode=0)), \
+             contextlib.redirect_stdout(io.StringIO()):
+            tool.entrypoint(['enable','--stationary-engine-off-pause','--latest-heading-anchor'])
+            settings=(Path(d)/(tool.PRODUCER+'.d')/'phase1-heading.conf').read_text()
+            bridge=(Path(d)/(tool.BRIDGE+'.d')/'phase1-heading.conf').read_text()
+            self.assertIn('TRACTOR_LATEST_HEADING_ANCHOR=1',settings)
+            self.assertIn('TRACTOR_EKF_OBSERVATION=0',settings)
+            self.assertNotIn('TRACTOR_LATEST_HEADING_ANCHOR',bridge)
+            self.assertFalse(tool.ASSISTED_AUTO_APPROVED)
+
     def test_observation_setting_only_on_producer(self):
         with tempfile.TemporaryDirectory() as d, \
              patch.object(tool,'SYSTEMD_RUNTIME',Path(d)), \

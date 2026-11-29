@@ -9,6 +9,16 @@ service changes, or a mission.
 
 ## November 29 home analysis and next Manual run
 
+**Latest agreed direction:** defer EKF/wheel/steering heading fusion. The next
+test uses `enable --stationary-engine-off-pause --latest-heading-anchor`, which
+selects each new healthy native GNSS heading as the gyro fallback anchor and
+explicitly sets EKF observation OFF. The existing joint Fixed-position/healthy-
+heading gate is unchanged; the producer's default remains five-second anchors.
+No Auto release. Read
+`obsidian_vault/02-testing/20261129-next-field-test-latest-gnss-imu.md` for the
+current commands. This supersedes the EKF-observation field instructions below
+for the next outing. 129 targeted desktop tests passed; field deployment pending.
+
 Al is home, not at Tractor01. No remote services were changed. A new opt-in
 `--ekf-observation` flag on the existing field tool's `enable` action records
 internal candidate headings only. Default OFF; current navigation and Auto hold

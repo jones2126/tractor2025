@@ -374,6 +374,8 @@ class PoseModel:
         self.heading=None
         self.heading_anchor=None
         self.heading_anchor_count=None
+        # 2026-11-29: opt-in latest-native-anchor field comparison; default 5 s.
+        self.heading_anchor_interval_s=5.
         self.origin=None
         self.position=None
         self.position_method="HELD_UNSUPPORTED"
@@ -453,10 +455,10 @@ class PoseModel:
             self.position_anchor=self.gps_times["position"]
             self.travel_since_anchor=0.
             for wheel in self.wheels.values():wheel["pending"]=0.;wheel["pending_samples"]=0
-        # Experimental five-second heading anchors affect shadow output only.
+        # Native count prevents repeatedly anchoring to the same 20 Hz snapshot.
         if (self.bias is not None and self.last_imu is not None
             and quality["position_healthy"] and quality["heading_healthy"]
-            and (self.heading_anchor is None or now-self.heading_anchor>=5.)
+            and (self.heading_anchor is None or now-self.heading_anchor>=self.heading_anchor_interval_s)
             and self.heading_anchor_count!=g["relposned_count"]):
             self.heading=g["heading_deg"]
             self.heading_anchor=now

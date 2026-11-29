@@ -2,6 +2,12 @@
 
 **DRAFT - UNTESTED IN THE FIELD. Assisted Auto is held for accuracy review.**
 
+Current next-test direction (November 29): use the simple
+`--latest-heading-anchor` option, with EKF OFF, following
+`obsidian_vault/02-testing/20261129-next-field-test-latest-gnss-imu.md`.
+This supersedes the EKF-observation outing suggestion below. Both test options
+are temporary and mutually exclusive; default producer behavior remains unchanged.
+
 November 29 addition: an optional `--ekf-observation` flag on the existing
 `enable` action records comparison candidates inside the producer. It does not
 replace the existing navigation statement or release Auto. The next Manual-only

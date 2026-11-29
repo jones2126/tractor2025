@@ -94,6 +94,9 @@ class PositionApp:
         self.pending = []
         self.serial_write_lock = threading.Lock()
         self.model = PoseModel(recorder.emit, scales, calibration_id)
+        self.latest_heading_anchor = os.environ.get('TRACTOR_LATEST_HEADING_ANCHOR') == '1'
+        if self.latest_heading_anchor:
+            self.model.heading_anchor_interval_s = 0.
         self.threads = []
         self.fault = None
         self.udp = udp
@@ -317,6 +320,8 @@ class PositionApp:
                 raise RuntimeError('Incomplete UDP datagram send')
             self.udp_sent[port] += 1
         record = dict(utc=utc_now(), monotonic_s=now, sequence=self.sequence)
+        if self.latest_heading_anchor:
+            record['heading_prediction_mode'] = 'LATEST_HEALTHY_NATIVE_GNSS_ANCHOR'
         if self.phase1:
             nav = dict(self.model.navigation(now), boot_id=self.boot_id, sequence=self.sequence)
             NAVIGATION_PATH.parent.mkdir(parents=True, exist_ok=True)

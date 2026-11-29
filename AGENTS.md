@@ -269,6 +269,18 @@ flowchart TD
 
 ### November 25 agreed ownership and Phase 1 candidate
 
+**Latest November 29 decision:** wheel/steering models added negligible heading
+improvement in the tested replay. Defer their heading fusion and leave EKF OFF
+for the next Manual test. `--latest-heading-anchor` on the existing field tool's
+`enable` action sets `TRACTOR_LATEST_HEADING_ANCHOR=1` and
+`TRACTOR_EKF_OBSERVATION=0` for the producer only. It updates the gyro fallback
+anchor once per new native heading while the established Fixed-position and
+heading-quality gates pass. Healthy GNSS remains selected directly; raw GNSS
+ports, 10-second allowance and Auto hold are unchanged. Default source behavior
+remains five-second anchors. See the current
+[Manual field checklist](obsidian_vault/02-testing/20261129-next-field-test-latest-gnss-imu.md).
+129 targeted tests passed; Tractor01 installation/field validation are pending.
+
 **November 29 EKF observation candidate:** the existing position producer now
 supports opt-in `TRACTOR_EKF_OBSERVATION=1`. Internal classes in
 `position_model.py` record gyro/GNSS EKF, nominal wheel/steering EKF and a
