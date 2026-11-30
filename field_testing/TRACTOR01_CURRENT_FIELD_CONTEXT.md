@@ -9,6 +9,22 @@ service changes, or a mission.
 
 ## November 30 current field checkpoint
 
+Later operator-confirmed progress: startup hook installed; LEFT_RECOVERED
+reported 41 valid advancing samples after initial silence. Latest-anchor
+activation passed its initial check, then its post-restart check ran before
+calibration finished. Recorded confirmation 18:56:14 UTC was followed by
+calibration PASS 18:56:40 UTC (26 s, beyond the fixed 16 s preflight wait).
+Canonical preflight at 14:02 Eastern subsequently passed all checks; latest
+mode was verified with correction age 0.016 s and EKF off. Recorder session
+7c1d69ad9fdb4689b01f83a48b107fd4, current segment telemetry_185841_484248Z.
+Do not restart services simply to restore the mark shell command.
+
+`tractor_rpi/setup/field_mark.sh` and FIELD_MARK_20261130.md prepare the shell
+helper, replacing the supplied .bashrc mark() function with a source line.
+It appends Eastern notes to field_logs/YYYY-MM-DD/operator_notes_YYYY-MM-DD.txt;
+include operator_notes_*.txt in run exports. Installation is a separate shell
+edit, not a service change. Preserve old notes and the generated .bashrc backup.
+
 Al is back at Tractor01. Initial latest-anchor activation preflight failed
 before any test settings were changed: position RTK Float, heading Fixed and
 healthy, fresh corrections, Encoder L silent, IMU uncalibrated, R healthy.
