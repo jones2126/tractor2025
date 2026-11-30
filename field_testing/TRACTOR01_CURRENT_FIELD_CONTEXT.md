@@ -1,11 +1,29 @@
 # Tractor01 current field context
 
-Last updated: 2026-11-29 (home analysis; opt-in EKF observation candidate prepared)
+Last updated: 2026-11-30 (field preflight blocked; bounded left startup recovery prepared)
 
 This is durable operational context for assistants helping Al with Tractor01.
 Read it before proposing field commands. It records established facts and
 required command paths; it does not authorize motion, blades, firmware changes,
 service changes, or a mission.
+
+## November 30 current field checkpoint
+
+Al is back at Tractor01. Initial latest-anchor activation preflight failed
+before any test settings were changed: position RTK Float, heading Fixed and
+healthy, fresh corrections, Encoder L silent, IMU uncalibrated, R healthy.
+The report does not establish shed/multipath/weather as the cause of Float.
+Finish relocation, then park engine OFF/Pause before calibration/restarts.
+
+A bounded once-per-boot left USB recovery is prepared as an additional pre-start
+drop-in, not installed by Git pull alone. It probes serial 5879620 exclusively;
+only total silence permits one identity-checked USB reauthorization. Any ERR
+or other bytes suppress reset. No firmware upload, hub/main-Teensy reset, runtime
+loop or I2C configuration change. Firmware already checks 0x40/0x43 at startup.
+Failed recovery leaves canonical readiness failed while allowing GPS acquisition.
+Read `tractor_rpi/setup/LEFT_ENCODER_STARTUP_20261130.md` for the scoped install
+command and stationary validation. Installation/field recovery are pending.
+141 relevant desktop tests passed. The separate GNSS Float issue remains open.
 
 ## November 29 home analysis and next Manual run
 

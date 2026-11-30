@@ -433,10 +433,15 @@ RTK_BASE_ZEROTIER_ADDRESS = '192.168.193.88'
 def heading_startup_configuration_check() -> Check:
     code, output = command_output(['systemctl', 'show', 'calc-publish-position.service', '--property=ExecStartPre', '--value'])
     required = ('configure_dual_f9p_5hz_profile_20260923.py', '--heading-startup')
-    hook_installed = code == 0 and all((item in output for item in required))
-    explicit_success = 'code=exited' in output and 'status=0' in output
+    # 2026-11-30: multiple ExecStartPre hooks must not borrow each other's exit.
+    entries = re.findall(r'\{[^{}]*\}', output) or [output]
+    hooks = [entry for entry in entries if all(item in entry for item in required)]
+    hook_installed = code == 0 and len(hooks) == 1
+    hook = hooks[0] if hook_installed else ''
+    explicit_finished = 'code=exited' in hook
+    explicit_success = explicit_finished and re.search(r'\bstatus=0(?:\s|;|\}|$)', hook) is not None
     journal_proof = False
-    if hook_installed and (not explicit_success):
+    if hook_installed and not explicit_finished:
         journal_code, journal = command_output(['journalctl', '-u', 'calc-publish-position.service', '-b', '--no-pager', '-o', 'cat'], timeout=8.0)
         journal_proof = journal_code == 0 and all((marker in journal for marker in ('HEADING STARTUP RECOVERY', 'Heading startup: PASS independent readback', 'PASS: heading startup profile is verified in RAM')))
     passed = hook_installed and (explicit_success or journal_proof)

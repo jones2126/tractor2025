@@ -349,6 +349,18 @@ Do not bypass the hold or describe software tests as field commissioning.
 
 ### Startup sequence, waits, Pause and notices
 
+November 30 addition, prepared but not yet field validated: optional installed
+drop-in `20-left-encoder-startup.conf` adds a root-only pre-start check to the
+existing producer. It runs once per boot using a preserved `/run/tractor-position`
+marker, probes left USB serial 5879620, and permits one targeted USB
+reauthorization only on complete silence and verified identity/no serial owner.
+Any bytes (including ERR/banner output) prevent reconnect. No firmware upload,
+I2C configuration, main-controller/hub reset or runtime retry loop. Failure does
+not block GPS acquisition; canonical encoder/calibration checks still fail.
+Git pull alone does not install this drop-in. See
+[startup recovery instructions](tractor_rpi/setup/LEFT_ENCODER_STARTUP_20261130.md).
+The firmware's 0x40/0x43 discovery is separate from this USB recovery.
+
 These are the implemented paths, not a promise that every boot is healthy.
 Engine OFF, tractor stationary, blades disengaged and handheld in Pause are the
 startup procedure. The IMU does not infer engine-off from voltage or vibration.
