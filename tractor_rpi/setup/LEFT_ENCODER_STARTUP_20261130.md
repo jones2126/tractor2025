@@ -1,5 +1,40 @@
 # Left encoder startup check and bounded recovery — November 30, 2026
 
+## December 1 ownership-wait revision
+
+The installed hook was present but skipped twice with
+`SKIPPED_PORT_OWNED_OR_CHECK_FAILED`; it did not actually perform USB recovery.
+The previous Boolean check hid the owner/error. It also consumed its one-shot
+marker before checking ownership. Who owned the port at those boots is unknown.
+
+The revised helper waits up to eight ownership checks, separated by 2 s, before
+the initial probe and after USB re-enumeration. `fuser` has a 2 s timeout; owner
+PID/process-name lookup has a 1 s timeout. It logs each result in
+`ownership_checks`, including return code, stdout/stderr and available process
+names. No process arguments/authentication tokens are logged. An ownership
+skip, missing device or failed initial probe releases the marker so a later
+service start can check again. A completed probe or actual USB recovery still
+consumes the once-per-boot opportunity. An error-returning ownership check never
+permits reset. PID=0/stopped-state and exact left USB identity checks remain.
+
+The revised marker is `/run/tractor-position/left-encoder-startup-checked-20261201`.
+The version change permits one stationary check after this update even if the
+old helper had already recorded a skip. Do not delete markers to create reset
+loops. No background process, periodic reset, force-unbind or firmware upload.
+The existing drop-in adds TimeoutStartSec=180 for both established Heading
+startup and the bounded helper; the producer still runs as al. Copy the revised
+drop-in when updating, then daemon-reload. A normal producer restart invokes
+this hook automatically; no separate manual USB operation should be needed.
+
+The December 1 normal left firmware is now uploaded and reported valid 10 Hz
+ENC,L at 0x40 on its first discovery attempt. After a full power cycle, however,
+left samples were absent again and the old startup hook skipped. This is a
+separate USB-silence problem, not evidence that discovery retries failed.
+Test this revised hook on the stopped tractor and then a cold boot; neither
+automatic cold-boot success nor root cause is established yet.
+
+The original description below is historical where marker/wait details differ.
+
 Prepared/tested on Windows. Tractor01 installation and stationary validation
 are pending. No Teensy firmware or encoder I2C configuration is changed.
 

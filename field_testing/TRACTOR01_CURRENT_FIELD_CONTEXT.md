@@ -9,6 +9,23 @@ service changes, or a mission.
 
 ## December 1 current field checkpoint
 
+**Latest:** Al uploaded left_encoder_dual_address_20261201 successfully, then
+captured regular 100 ms ENC,L rows, valid0x40, discovery_attempts=1 and no errors.
+This verifies normal acquisition, not retry-after-delay behavior. Al then fully
+powered down, reconnected 4.1 and cold-started. Both Teensys enumerated, all four
+services active, GPS/heading eventually passed, but left samples absent and IMU
+uncalibrated again. Recent left events empty; hook again skipped ownership check.
+Main 4.1 is now connected, producer/bridge/phone/recorder running; initial boundary
+enable failed before changing Phase 1 settings. Do not assume scanner still runs.
+
+Prepared startup revision waits for transient owners, records fuser/owner evidence,
+does not consume a one-shot opportunity on ownership/missing-device/probe skips,
+and retains one completed assessment/recovery per boot. New marker dated20261201;
+drop-in TimeoutStartSec180. A healthy/error-reporting encoder is not reauthorized;
+only silent, unowned serial5879620 is targeted. No firmware upload needed for
+this helper update. This revision has not yet been installed/tested on Tractor01.
+The historical scanner/upload checkpoints below precede this cold-boot result.
+
 Al is in the field, engine OFF. Boundary verification passed but initial
 activation stopped before any Phase 1 service/settings changes: GNSS passed,
 left encoder silent, IMU uncalibrated. Boot recovery reported

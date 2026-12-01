@@ -1,4 +1,4 @@
-"""2026-11-30: bounded, identity-checked left-encoder USB startup recovery.
+"""2026-11-30 startup recovery; ownership diagnostics/retry updated 2026-12-01.
 
 ExecStartPre only; never flashes firmware or changes I2C settings. A silent
 5879620 may receive one USB deauthorization/authorization per boot. Any bytes,
@@ -15,7 +15,8 @@ import time
 SERIAL = '5879620'
 USB_ROOT = Path('/sys/bus/usb/devices')
 RUNTIME = Path('/run/tractor-position')
-MARKER = 'left-encoder-startup-checked-20261130'
+MARKER = 'left-encoder-startup-checked-20261201'
+OWNERSHIP_ATTEMPTS = 8
 
 
 def producer_stopped():
@@ -39,9 +40,25 @@ def discover():
     return port.device
 
 
+def ownership_check(port):
+    """Retain the evidence that used to disappear into a Boolean skip."""
+    try:
+        result = subprocess.run(['fuser',str(port)],capture_output=True,text=True,timeout=2)
+        detail=dict(returncode=result.returncode,stdout=result.stdout.strip()[:500],
+                    stderr=result.stderr.strip()[:500])
+        detail['unowned']=result.returncode==1 and not detail['stdout'] and not detail['stderr']
+        pids=[x for x in result.stdout.split() if x.isdigit()]
+        if pids:
+            names=subprocess.run(['ps','-p',','.join(pids),'-o','pid=,comm='],
+                                 capture_output=True,text=True,timeout=1)
+            detail['owners']=names.stdout.strip()[:500]
+        return detail
+    except (OSError,subprocess.TimeoutExpired) as exc:
+        return dict(unowned=False,error=str(exc))
+
+
 def unowned(port):
-    result = subprocess.run(['fuser',str(port)],capture_output=True,timeout=3)
-    return result.returncode == 1  # 0 means owned; other errors do not permit reset.
+    return ownership_check(port)['unowned']
 
 
 def probe(port):
@@ -94,7 +111,7 @@ def wait_device(discover_device, sleep):
 
 
 def run_startup(runtime=RUNTIME, usb_root=USB_ROOT, *, stopped=producer_stopped,
-                discover_device=discover, is_unowned=unowned, read_probe=probe,
+                discover_device=discover, is_unowned=ownership_check, read_probe=probe,
                 sleep=time.sleep):
     if not stopped():
         return dict(status='SKIPPED_PRODUCER_RUNNING',serial=SERIAL)
@@ -105,17 +122,40 @@ def run_startup(runtime=RUNTIME, usb_root=USB_ROOT, *, stopped=producer_stopped,
             handle.write('One startup check claimed; repeat service starts must not repeat USB recovery.\n')
     except FileExistsError:
         return dict(status='ALREADY_CHECKED_THIS_BOOT',serial=SERIAL)
+    checks=[]
+    def ownership(port,phase,wait=False):
+        for attempt in range(OWNERSHIP_ATTEMPTS if wait else 1):
+            raw=is_unowned(port)
+            detail=raw if isinstance(raw,dict) else dict(unowned=bool(raw))
+            checks.append(dict(phase=phase,attempt=attempt+1,port=port,**detail))
+            if detail.get('unowned') is True:return True
+            if wait and attempt<OWNERSHIP_ATTEMPTS-1:sleep(2)
+        return False
+    def release_unattempted():
+        # An ownership/missing-device skip is not a completed USB recovery.
+        # The next service start may check again; never retry a USB action.
+        marker.unlink(missing_ok=True)
     port = wait_device(discover_device,sleep)
     if port is None:
+        release_unattempted()
         return dict(status='LEFT_DEVICE_MISSING',serial=SERIAL,recovered=False)
-    if not is_unowned(port):
-        return dict(status='SKIPPED_PORT_OWNED_OR_CHECK_FAILED',serial=SERIAL)
-    initial = read_probe(port)
-    result = dict(serial=SERIAL,initial_port=port,initial=initial,recovery_attempted=False)
+    if not ownership(port,'before_probe',wait=True):
+        release_unattempted()
+        return dict(status='SKIPPED_PORT_OWNED_OR_CHECK_FAILED',serial=SERIAL,ownership_checks=checks)
+    if not stopped():
+        release_unattempted()
+        return dict(status='SKIPPED_PRODUCER_RUNNING',serial=SERIAL,ownership_checks=checks)
+    try:
+        initial = read_probe(port)
+    except Exception as exc:
+        release_unattempted()
+        return dict(status='LEFT_PROBE_FAILED',serial=SERIAL,error=str(exc),ownership_checks=checks)
+    result = dict(serial=SERIAL,initial_port=port,initial=initial,recovery_attempted=False,ownership_checks=checks)
     if initial['bytes']:
         result['status'] = 'LEFT_REPORTING' if initial['distinct_clocks'] >= 3 else 'LEFT_BYTES_WITHOUT_HEALTHY_SAMPLES'
         return result
-    if not stopped() or not is_unowned(port):
+    if not stopped() or not ownership(port,'before_usb'):
+        release_unattempted()
         result['status'] = 'SKIPPED_OWNER_CHANGED'
         return result
     target = target_usb(usb_root)
@@ -129,8 +169,11 @@ def run_startup(runtime=RUNTIME, usb_root=USB_ROOT, *, stopped=producer_stopped,
         verify_identity(target)
         (target/'authorized').write_text('1')
     port = wait_device(discover_device,sleep)
-    if port is None or not stopped() or not is_unowned(port):
+    if port is None or not stopped() or not ownership(port,'after_usb',wait=True):
         result['status'] = 'LEFT_REDISCOVERY_OR_OWNERSHIP_FAILED'
+        return result
+    if not stopped():
+        result['status']='SKIPPED_PRODUCER_RUNNING_AFTER_USB'
         return result
     final = read_probe(port)
     result.update(final_port=port,final=final,

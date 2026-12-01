@@ -384,6 +384,16 @@ The separately selected November 30 boundary package is now the prepared Auto te
 
 ### Startup sequence, waits, Pause and notices
 
+December 1 left-encoder startup revision: installed hook had skipped ownership
+checks instead of applying USB recovery. Revised helper waits eight checks with
+2 s spacing, retains fuser exit/stdout/stderr and PID/process-name evidence, and
+does not consume recovery on an ownership/missing-device/initial-probe skip.
+Only a silent, unused, identity-verified left device can be reauthorized. Once
+checked or a USB recovery attempted, no repeated resets that boot. Revised marker
+is left-encoder-startup-checked-20261201; updated drop-in TimeoutStartSec=180.
+No new service or running reset loop. Prepared/tested locally; Tractor01 install
+and cold-boot validation pending. Firmware retry and USB silence are separate issues.
+
 November 30 addition, prepared but not yet field validated: optional installed
 drop-in `20-left-encoder-startup.conf` adds a root-only pre-start check to the
 existing producer. It runs once per boot using a preserved `/run/tractor-position`

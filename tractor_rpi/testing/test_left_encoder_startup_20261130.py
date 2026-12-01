@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import Mock
 from unittest.mock import patch
-from tractor_rpi.tools.encoders.left_startup_20261130 import run_startup, SERIAL, MARKER
+from tractor_rpi.tools.encoders.left_startup_20261130 import run_startup, SERIAL, MARKER, ownership_check, OWNERSHIP_ATTEMPTS
 
 SILENT=dict(bytes=0,samples=0,distinct_clocks=0)
 HEALTHY=dict(bytes=2000,samples=40,distinct_clocks=40)
@@ -68,11 +68,52 @@ class StartupTests(unittest.TestCase):
         result=self.run_check(is_unowned=lambda p:False,read_probe=reader)
         reader.assert_not_called()
         self.assertIn('OWNED',result['status'])
+        self.assertFalse((self.runtime/MARKER).exists())
+        self.assertEqual(len(result['ownership_checks']),OWNERSHIP_ATTEMPTS)
+
+    def test_transient_owner_release_allows_automatic_silent_recovery(self):
+        owner=dict(unowned=False,returncode=0,stdout='123',stderr='/dev/fake-left:',owners='123 ModemManager')
+        # Fixture process name is illustrative, not a diagnosis of Tractor01.
+        result=self.run_check(is_unowned=Mock(side_effect=[owner,owner,dict(unowned=True),dict(unowned=True),dict(unowned=True)]),
+                              read_probe=Mock(side_effect=[SILENT,HEALTHY]))
+        self.assertEqual(result['status'],'LEFT_RECOVERED')
+        self.assertEqual(result['ownership_checks'][0]['owners'],'123 ModemManager')
+        self.assertEqual((self.main/'authorized').read_text(),'1')
+        self.assertEqual(self.sleep.call_count,3)  # Two owner waits and one USB wait.
+
+    def test_ownership_skip_does_not_disable_a_later_service_start(self):
+        self.run_check(is_unowned=lambda port:False)
+        self.assertEqual(self.run_check(read_probe=Mock(side_effect=[SILENT,HEALTHY]))['status'],'LEFT_RECOVERED')
+
+    def test_failed_probe_is_reported_and_does_not_consume_recovery(self):
+        result=self.run_check(read_probe=Mock(side_effect=OSError('port became busy')))
+        self.assertEqual(result['status'],'LEFT_PROBE_FAILED')
+        self.assertFalse((self.runtime/MARKER).exists())
+
+    def test_fuser_diagnostics_and_check_errors_fail_closed(self):
+        from types import SimpleNamespace
+        with patch('tractor_rpi.tools.encoders.left_startup_20261130.subprocess.run',
+                   return_value=SimpleNamespace(returncode=1,stdout='',stderr='')):
+            self.assertTrue(ownership_check('/dev/test')['unowned'])
+        for code,error in ((1,'permission denied'),(2,'bad check')):
+            with patch('tractor_rpi.tools.encoders.left_startup_20261130.subprocess.run',
+                       return_value=SimpleNamespace(returncode=code,stdout='',stderr=error)):
+                detail=ownership_check('/dev/test')
+                self.assertFalse(detail['unowned'])
+                self.assertEqual(detail['stderr'],error)
 
     def test_active_producer_prevents_even_marker_creation(self):
         result=self.run_check(stopped=lambda:False)
         self.assertEqual(result['status'],'SKIPPED_PRODUCER_RUNNING')
         self.assertFalse(self.runtime.exists())
+
+    def test_producer_started_during_owner_wait_prevents_probe(self):
+        reader=Mock()
+        result=self.run_check(stopped=Mock(side_effect=[True,False]),
+                              is_unowned=Mock(side_effect=[False,True]),read_probe=reader)
+        self.assertEqual(result['status'],'SKIPPED_PRODUCER_RUNNING')
+        reader.assert_not_called()
+        self.assertFalse((self.runtime/MARKER).exists())
 
     def test_owner_change_after_silent_probe_prevents_recovery(self):
         result=self.run_check(read_probe=lambda p:SILENT,is_unowned=Mock(side_effect=[True,False]))
