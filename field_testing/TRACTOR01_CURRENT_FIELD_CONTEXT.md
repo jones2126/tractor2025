@@ -9,6 +9,15 @@ service changes, or a mission.
 
 ## December 1 current field checkpoint
 
+**Collection interrupted:** ebc15e2 stopped phone, producer, pilog and recorder,
+then incorrectly rejected pilog.timer for lacking MainPID. No archive claimed.
+Initial safe Pause snapshot/diagnostics and all raw files are retained in today's
+shutdown_evidence folder. Corrected collector adds --resume: requires acquisition
+stopped and same-boot saved Pause, handles timer ActiveState independently from
+service MainPID, and never restarts acquisition. Al remains parked, engine OFF.
+Next action is pull corrected tool and collect with --resume, then download and
+verify archive/sidecar before shutdown. Do not run normal initial IPC gate now.
+
 **Post-run:** Al reports Auto boundary mission ran until a safety stop could not
 be cleared. Al switched to Manual, returned to parking and stopped the motor.
 Exact stop reason/time not yet reviewed. Al pressed Ctrl+C in dashboard PuTTY.

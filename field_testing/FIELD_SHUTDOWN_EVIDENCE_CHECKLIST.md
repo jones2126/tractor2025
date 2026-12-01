@@ -1,5 +1,14 @@
 # Field shutdown evidence checklist
 
+December1 interrupted-collection recovery: if collection already stopped the
+phone/producer/recorder and then failed, use the collector's `--resume` option.
+It verifies inactive timer state and zero process IDs for services, and requires
+a same-boot saved Pause snapshot. It does not require live recorder IPC or
+restart acquisition. The original attempt incorrectly checked a timer's missing
+MainPID as though it were a service; this is corrected. Keep original evidence
+folders; the resumed archive includes them. Do not rerun normal collection with
+the recorder stopped, and do not restart services just to package the files.
+
 Established November 30, 2026, after phone logs were missing from the Manual-run export.
 
 Use this checklist before shutting down Tractor01 after EVERY field session.

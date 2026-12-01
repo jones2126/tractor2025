@@ -24,6 +24,9 @@ SERVICES=('calc-publish-position.service','tractor-teensy-bridge.service',
           'tractor-phone-arbitrator.service','tractor-telemetry-recorder.service',
           'tractor-startup-preflight.service','pilog.service','pilog.timer')
 PHONE_PREFIXES=('wifi_primary_control_','phone_flight_recorder_')
+STOP_UNITS=('tractor-startup-preflight.service','pilog.timer','pilog.service',
+            'tractor-phone-arbitrator.service','calc-publish-position.service',
+            'tractor-telemetry-recorder.service')
 
 def digest(path):
     h=hashlib.sha256()
@@ -57,9 +60,36 @@ def verify_archive(target,day,sums):
             actual[name]=h.hexdigest()
         if actual!=sums:raise RuntimeError('Archive verification mismatch; retain originals and investigate')
 
-def safety_gate():
+def no_controller():
     processes=subprocess.run(['pgrep','-f',r'[p]ure_pursuit_(arbitrator_feed|controller)_.*\.py'],capture_output=True,text=True)
     if processes.returncode!=1:raise RuntimeError('Close dashboard/controller and wait for its prompt before collecting')
+
+def stopped_state(unit,state):
+    # Timers have ActiveState but no MainPID property. Never mistake missing
+    # MainPID for a running process on a non-service unit.
+    return (state.get('ActiveState') in ('inactive','failed')
+            and (unit.endswith('.timer') or state.get('MainPID')=='0'))
+
+def assert_quiet():
+    for unit in STOP_UNITS:
+        result=subprocess.run(['systemctl','show',unit,'-p','ActiveState','-p','MainPID'],capture_output=True,text=True)
+        state=dict(line.split('=',1) for line in result.stdout.splitlines() if '=' in line)
+        if result.returncode or not stopped_state(unit,state):
+            raise RuntimeError('Acquisition is not stopped: '+unit+' '+str(state)+'; evidence retained; no archive claimed')
+
+def resume_status(daydir,boot_epoch):
+    snapshots=sorted(daydir.glob('shutdown_evidence_*/safe_status_before_stop.json'))
+    for path in reversed(snapshots):
+        if path.stat().st_mtime<boot_epoch:continue
+        p=json.loads(path.read_text());arb=p.get('rpi_arbitrator',{})
+        if arb.get('requested_mode')=='PAUSE' and arb.get('actual_serial_output')=='PAUSE':return p,str(path)
+    raise RuntimeError('No same-boot saved Pause snapshot to resume; no services restarted')
+
+def current_boot_epoch():
+    return time.time()-float(Path('/proc/uptime').read_text().split()[0])-2
+
+def safety_gate():
+    no_controller()
     rows=request(dict(op='window',channel='status',since=time.monotonic()-1))['records']
     if not rows:raise RuntimeError('No fresh status to confirm Pause; no services stopped')
     row=rows[-1];p=row['payload'];arb=p.get('rpi_arbitrator',{})
@@ -68,18 +98,24 @@ def safety_gate():
         raise RuntimeError('Select handheld Pause and retry; no services stopped')
     return p
 
-def main(argv=None):
+def main(argv=None,*,logroot=Path('/home/al/field_logs'),archive_home=Path('/home/al'),legacy_root=Path('/home/al/repos/field-testing-data')):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--parked-engine-off-pause',action='store_true')
+    parser.add_argument('--resume',action='store_true',help='Finish an interrupted collection with acquisition already stopped')
     parser.add_argument('--date',default=dt.datetime.now(ZoneInfo('America/New_York')).date().isoformat())
     args=parser.parse_args(argv)
     if not args.parked_engine_off_pause:parser.error('Park, engine OFF, handheld Pause, close dashboard; supply --parked-engine-off-pause')
     if os.geteuid()!=0:parser.error('Use sudo to preserve service diagnostics and all daily logs')
     day=dt.date.fromisoformat(args.date).isoformat()
-    logroot=Path('/home/al/field_logs');daydir=logroot/day
+    daydir=logroot/day
     if not daydir.is_dir():raise RuntimeError('No daily field folder: '+str(daydir))
     midnight=dt.datetime.fromisoformat(day).replace(tzinfo=ZoneInfo('America/New_York')).timestamp()
-    safe=safety_gate()
+    resumed_from=None
+    if args.resume:
+        no_controller();assert_quiet()
+        safe,resumed_from=resume_status(daydir,current_boot_epoch())
+        print('Resuming stopped collection; no recorder/phone restart.',flush=True)
+    else:safe=safety_gate()
     stamp=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S_%fZ')
     evidence=daydir/f'shutdown_evidence_{stamp}';evidence.mkdir()
     warnings=[]
@@ -96,10 +132,7 @@ def main(argv=None):
     if capture(['systemctl','stop','tractor-telemetry-recorder.service'],evidence/'stop_recorder.txt',timeout=120):
         warnings.append('Recorder stop reported failure; inspect manifests')
     # Services must truly be stopped before claiming a stable daily snapshot.
-    for service in stop+['tractor-telemetry-recorder.service']:
-        state=subprocess.run(['systemctl','show',service,'-p','MainPID','--value'],capture_output=True,text=True)
-        if state.returncode or state.stdout.strip()!='0':
-            raise RuntimeError('Service still owns a process: '+service+'; evidence folder retained; no archive claimed')
+    assert_quiet()
     print('Verifying all daily telemetry segments...',flush=True)
     manifests={}
     for segment in sorted(daydir.glob('telemetry_*')):
@@ -123,7 +156,7 @@ def main(argv=None):
     all_phone=[p for p in daydir.rglob('*.jsonl') if p.name.startswith(PHONE_PREFIXES)]
     for prefix in PHONE_PREFIXES:
         if not any(p.name.startswith(prefix) for p in all_phone):warnings.append('MISSING phone log family '+prefix)
-    legacy=Path('/home/al/repos/field-testing-data')
+    legacy=legacy_root
     for p in sorted(legacy.glob('pursuit_log_*.csv')) if legacy.exists() else []:
         if relevant(p,day,midnight):
             dest=evidence/'external_pursuit'/p.name;dest.parent.mkdir(exist_ok=True);shutil.copy2(p,dest)
@@ -146,6 +179,7 @@ def main(argv=None):
     for p in evidence.glob('*.txt'):
         if p.read_text().splitlines()[0]!='exit_status=0':warnings.append('Diagnostic/stop command failed: '+p.name)
     report=dict(date=day,captured_utc=stamp,services_stopped=True,phone_copies=copied,
+        resumed_from=resumed_from,safe_status_is_previously_captured=bool(resumed_from),
         telemetry_segments=manifests,warnings=warnings,
         note='All files in the daily directory, across boots/sessions, preserved. Incomplete segments retained. No originals removed. Router/base logs are separate external evidence.')
     (evidence/'collection_report.json').write_text(json.dumps(report,indent=2)+'\n')
@@ -153,7 +187,7 @@ def main(argv=None):
     files=sorted(p for p in daydir.rglob('*') if p.is_file())
     sums={str(p.relative_to(daydir)):digest(p) for p in files}
     (evidence/'DAILY_SHA256SUMS').write_text(''.join(h+'  '+n+'\n' for n,h in sums.items()))
-    target=Path('/home/al')/f'field_day_{day.replace("-", "")}_{stamp}.tgz'
+    target=archive_home/f'field_day_{day.replace("-", "")}_{stamp}.tgz'
     print('Archiving entire daily folder; this may take a few minutes...',flush=True)
     with tarfile.open(target,'x:gz',compresslevel=3) as archive:archive.add(daydir,arcname=day)
     print('Verifying archive contents...',flush=True)
