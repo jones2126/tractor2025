@@ -9,6 +9,17 @@ service changes, or a mission.
 
 ## December 1 current field checkpoint
 
+**Post-run:** Al reports Auto boundary mission ran until a safety stop could not
+be cleared. Al switched to Manual, returned to parking and stopped the motor.
+Exact stop reason/time not yet reviewed. Al pressed Ctrl+C in dashboard PuTTY.
+Preserve ALL December1 evidence, especially pursuit/dashboard logs, both phone
+families, all recorder segments across boots, and journals/diagnostic snapshot.
+Prepared `tools.collect_field_day_20261201` collects a stable full day after
+actual Pause/no-controller checks, stopping phone/acquisition/recorder. No more
+driving after collection. Do not shut down until archive+sidecar copied off Pi
+and independently verified. This is the current task; earlier field-start notes
+are history, not instructions to restart a mission.
+
 **Latest field result:** startup revision3ed029a installed by Al. On service
 restart it found no owner, saw initial silence, reauthorized only left5879620,
 and reported LEFT_RECOVERED with41 advancing ENC samples. Subsequent boundary

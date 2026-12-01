@@ -6,6 +6,18 @@ Use this checklist before shutting down Tractor01 after EVERY field session.
 Park securely, blades OFF, engine OFF and handheld Pause before collection.
 Keep control available until parking is complete; do not stop it while moving.
 
+December1 prepared full-day collector:
+`sudo python3 -m tractor_rpi.tools.collect_field_day_20261201 --parked-engine-off-pause`.
+First close the mission dashboard with Ctrl+C and wait for its prompt. The tool
+requires fresh actual/requested Pause and no Pure Pursuit process, then stops
+phone, producer, power logging and recorder for a stable capture. Phone control
+will disconnect; do not drive afterward. It preserves all daily files across
+boots, copies both phone-log families from nested log folders, includes journals
+and mission evidence, retains incomplete segments with warnings, and verifies
+archive member hashes plus an external SHA256 sidecar. It never deletes sources
+or shuts down automatically. Independently verify the downloaded archive before
+operator shutdown. Router/base logs on other machines are separate evidence.
+
 1. Record maneuver times, unexpected events, engine-off time and engine hours
    with `mark`. Leave about 20 seconds of stationary telemetry.
 2. Seal the continuous recorder through its `seal` IPC operation. Capture
