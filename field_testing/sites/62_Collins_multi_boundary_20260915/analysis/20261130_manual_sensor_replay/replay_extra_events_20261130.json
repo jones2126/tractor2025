@@ -1,0 +1,137 @@
+[
+  {
+    "utc": "2026-11-30T19:27:41.133917+00:00",
+    "category": "stop",
+    "label": "Stop 2 begins; 15.2 s"
+  },
+  {
+    "utc": "2026-11-30T19:27:56.383917+00:00",
+    "category": "stop",
+    "label": "Stop 2 ends"
+  },
+  {
+    "utc": "2026-11-30T19:27:58.433723+00:00",
+    "category": "stop",
+    "label": "Stop 4 begins; 13.2 s"
+  },
+  {
+    "utc": "2026-11-30T19:28:11.633716+00:00",
+    "category": "stop",
+    "label": "Stop 4 ends"
+  },
+  {
+    "utc": "2026-11-30T19:28:51.584099+00:00",
+    "category": "stop",
+    "label": "Stop 6 begins; 22.9 s"
+  },
+  {
+    "utc": "2026-11-30T19:29:14.483929+00:00",
+    "category": "stop",
+    "label": "Stop 6 ends"
+  },
+  {
+    "utc": "2026-11-30T19:30:14.683912+00:00",
+    "category": "stop",
+    "label": "Stop 8 begins; 24.3 s"
+  },
+  {
+    "utc": "2026-11-30T19:30:38.934109+00:00",
+    "category": "stop",
+    "label": "Stop 8 ends"
+  },
+  {
+    "utc": "2026-11-30T19:30:56.083994+00:00",
+    "category": "stop",
+    "label": "Stop 10 begins; 16.2 s"
+  },
+  {
+    "utc": "2026-11-30T19:31:12.285056+00:00",
+    "category": "stop",
+    "label": "Stop 10 ends"
+  },
+  {
+    "utc": "2026-11-30T19:32:05.584092+00:00",
+    "category": "stop",
+    "label": "Stop 12 begins; 7.1 s"
+  },
+  {
+    "utc": "2026-11-30T19:32:12.734055+00:00",
+    "category": "stop",
+    "label": "Stop 12 ends"
+  },
+  {
+    "utc": "2026-11-30T19:32:59.283840+00:00",
+    "category": "stop",
+    "label": "Stop 14 begins; 22.0 s"
+  },
+  {
+    "utc": "2026-11-30T19:33:21.283851+00:00",
+    "category": "stop",
+    "label": "Stop 14 ends"
+  },
+  {
+    "utc": "2026-11-30T19:33:34.583906+00:00",
+    "category": "stop",
+    "label": "Stop 16 begins; 19.7 s"
+  },
+  {
+    "utc": "2026-11-30T19:33:54.234337+00:00",
+    "category": "stop",
+    "label": "Stop 16 ends"
+  },
+  {
+    "utc": "2026-11-30T19:35:55.984055+00:00",
+    "category": "stop",
+    "label": "Stop 18 begins; 20.6 s"
+  },
+  {
+    "utc": "2026-11-30T19:36:16.534318+00:00",
+    "category": "stop",
+    "label": "Stop 18 ends"
+  },
+  {
+    "utc": "2026-11-30T19:36:55.233903+00:00",
+    "category": "stop",
+    "label": "Stop 20 begins; 5.3 s"
+  },
+  {
+    "utc": "2026-11-30T19:37:00.484236+00:00",
+    "category": "stop",
+    "label": "Stop 20 ends"
+  },
+  {
+    "utc": "2026-11-30T19:38:13.883721+00:00",
+    "category": "stop",
+    "label": "Stop 22 begins; 33.0 s"
+  },
+  {
+    "utc": "2026-11-30T19:38:46.833819+00:00",
+    "category": "stop",
+    "label": "Stop 22 ends"
+  },
+  {
+    "utc": "2026-11-30T19:38:52.033615+00:00",
+    "category": "stop",
+    "label": "Stop 24 begins; 52.0 s"
+  },
+  {
+    "utc": "2026-11-30T19:39:44+00:00",
+    "category": "stop",
+    "label": "Stop 24 ends"
+  },
+  {
+    "utc": "2026-11-30T19:27:40.032131+00:00",
+    "category": "control",
+    "label": "already paused at window start: operator requested Pause"
+  },
+  {
+    "utc": "2026-11-30T19:32:03.675243+00:00",
+    "category": "control",
+    "label": "mid-run PAUSE: operator requested Pause"
+  },
+  {
+    "utc": "2026-11-30T19:39:07.857123+00:00",
+    "category": "control",
+    "label": "final parking: operator requested Pause"
+  }
+]

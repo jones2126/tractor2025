@@ -6,7 +6,7 @@ GNSS anchors and calibrated gyro prediction remain available as recorded shadow
 snapshots. navigation() additionally provides an opt-in Fixed-position/assisted-
 heading contract to Pure Pursuit and the safety supervisor via a same-boot atomic
 RAM file. The four raw GNSS UDP copies are unchanged. Only the supervisor grants
-motion. Assisted heading is 0.5 m/s for less than 10 seconds from loss, time only;
+motion. Assisted heading is capped at 0.5 m/s for less than 5 seconds from loss;
 position assistance is Phase 2 and is not enabled for control. Shadow snapshot
 valid_for_control remains False; never confuse it with the explicit navigation
 contract. Field validation is pending; replay found large heading disagreements.
@@ -26,7 +26,7 @@ from collections import deque
 NAVIGATION_PATH = Path('/run/tractor-position/navigation.json')
 HEADING_MASK_PATH = Path('/run/tractor-position/heading-mask.json')
 ASSISTED_SPEED_MPS = 0.5
-ASSISTED_LIMIT_S = 10.0
+ASSISTED_LIMIT_S = 5.0  # Al's revised field policy, 2026-11-30.
 
 
 class HeadingEKFObservation:
@@ -374,6 +374,10 @@ class PoseModel:
         self.heading=None
         self.heading_anchor=None
         self.heading_anchor_count=None
+        # 2026-11-30: align a delayed heading to its decode-time gyro yaw.
+        # This is source-clock alignment, not receiver-epoch synchronization.
+        self.heading_measurement_mono=None
+        self.yaw_history=deque()
         # 2026-11-29: opt-in latest-native-anchor field comparison; default 5 s.
         self.heading_anchor_interval_s=5.
         self.origin=None
@@ -460,12 +464,32 @@ class PoseModel:
             and quality["position_healthy"] and quality["heading_healthy"]
             and (self.heading_anchor is None or now-self.heading_anchor>=self.heading_anchor_interval_s)
             and self.heading_anchor_count!=g["relposned_count"]):
-            self.heading=g["heading_deg"]
+            source_time=self.gps_times['heading']
+            source_yaw=self.yaw_at(source_time)
+            if source_yaw is None:return  # Never turn a stale sample into a new anchor.
+            self.heading=(g["heading_deg"]-(self.yaw.yaw-source_yaw))%360
             self.heading_anchor=now
+            self.heading_measurement_mono=source_time
             self.heading_anchor_count=g["relposned_count"]
             self.log("events",dict(event="shadow_heading_anchor",mono=now,
-                heading_deg=self.heading,gnss_heading_timestamp=g["relposned_timestamp"],
-                note="Decode-time alignment; experimental; not a control input"))
+                heading_deg=self.heading,gnss_heading_deg=g['heading_deg'],
+                gnss_heading_timestamp=g["relposned_timestamp"],
+                heading_measurement_mono=source_time,measurement_age_s=now-source_time,
+                note="Source-time gyro alignment; not hardware epoch synchronization"))
+
+    def yaw_at(self, source_time):
+        """Interpolate within the current continuous yaw segment, max 30 ms edge."""
+        if not self.yaw_history:
+            # Before first integration, a simultaneous heading/IMU state is safe.
+            return self.yaw.yaw if self.last_imu is not None and abs(source_time-self.last_imu)<=.03 else None
+        previous=None
+        for t,yaw in self.yaw_history:
+            if t>=source_time:
+                if previous is None:return yaw if t-source_time<=.03 else None
+                pt,py=previous
+                return py+(yaw-py)*(source_time-pt)/(t-pt) if t>pt else yaw
+            previous=(t,yaw)
+        return previous[1] if source_time-previous[0]<=.03 else None
 
     def apply_imu(self, event):
         mono=event["mono"]
@@ -505,8 +529,11 @@ class PoseModel:
             gap,compass=self.yaw.update(corrected[2],delta,self.gps["heading_deg"] if healthy["position_healthy"] and healthy["heading_healthy"] else None)
             if gap:
                 self.heading=None;self.heading_anchor=None
+                self.heading_measurement_mono=None;self.yaw_history.clear()
                 self.log("events",dict(event="imu_gap",mono=mono,dt_s=delta,segment=self.yaw.segment))
             elif self.heading is not None:self.heading=(self.heading-(self.yaw.yaw-previous))%360
+            self.yaw_history.append((mono,self.yaw.yaw))
+            while self.yaw_history and mono-self.yaw_history[0][0]>2:self.yaw_history.popleft()
             self.correct_from_gnss(mono)
             error=None if compass is None or not row["gnss_heading_usable"] else (compass-self.gps["heading_deg"]+180)%360-180
             row.update(timing_gap=int(gap),relative_yaw_ccw_deg=self.yaw.yaw,yaw_segment=self.yaw.segment,
@@ -575,6 +602,8 @@ class PoseModel:
             heading_mode="GNSS_ANCHORED_IMU_EXPERIMENT" if imu_heading else "GNSS" if q["heading_healthy"] else "HELD_UNSUPPORTED",
             position_supported=bool(supported),position_mode=self.position_method if supported else "HELD_UNSUPPORTED",
             heading_anchor_age_s=None if self.heading_anchor is None else now-self.heading_anchor,
+            heading_measurement_age_s=None if self.heading_measurement_mono is None else now-self.heading_measurement_mono,
+            heading_alignment='SOURCE_TIME_GYRO_ALIGNED',
             position_anchor_age_s=None if self.position_anchor is None else now-self.position_anchor,
             calibrated_travel_since_position_anchor_m=self.travel_since_anchor,
             uncertainty=dict(quantified=False,position_m=None,heading_deg=None),
@@ -611,5 +640,8 @@ class PoseModel:
                     heading_confirmed=q['heading_healthy'], heading_assisted=assisted,
                     assisted_since=self.assisted_since, assisted_elapsed_s=elapsed,
                     supported=supported, speed_mps=ASSISTED_SPEED_MPS,
+                    assisted_limit_s=ASSISTED_LIMIT_S,heading_alignment='SOURCE_TIME_GYRO_ALIGNED',
+                    heading_anchor_age_s=None if self.heading_anchor is None else now-self.heading_anchor,
+                    heading_measurement_age_s=None if self.heading_measurement_mono is None else now-self.heading_measurement_mono,
                     position_age_s=q['position_age_s'], heading_age_s=q['heading_age_s'],
-                    reason=('supported' if supported else 'position/heading unsupported or 10 s expired'))
+                    reason=('supported' if supported else 'position/heading unsupported or 5 s expired'))

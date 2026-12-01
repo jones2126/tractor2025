@@ -1,6 +1,6 @@
 # Tractor01 current field context
 
-Last updated: 2026-11-30 (field preflight blocked; bounded left startup recovery prepared)
+Last updated: 2026-11-30 (manual run completed; verified home replay and pause review)
 
 This is durable operational context for assistants helping Al with Tractor01.
 Read it before proposing field commands. It records established facts and
@@ -8,6 +8,47 @@ required command paths; it does not authorize motion, blades, firmware changes,
 service changes, or a mission.
 
 ## November 30 current field checkpoint
+
+**Latest Al decision, after home analysis:** expected covered-parking degradation
+starts at 14:38:06 (wood roof, nearby metal, overcast; cause not isolated). Prepare
+the previously driven full boundary for actual supervised Auto CTE/steering test.
+Assisted heading allowance is now **5 seconds**, cap **0.5 m/s** during assistance;
+RTK Fixed still required. Existing 5 s confirmed-heading incident-clear period
+remains. Latest anchors use source-time gyro alignment; report both application
+and measurement age. EKF OFF. `--boundary-auto` selects the new November 30
+package (full old route, approximately 690 m, unchanged coordinates/lookaheads).
+See its README for stationary activation, fresh preflight, controller-in-Pause,
+operator Auto and collection steps. Not yet installed on Tractor01. The older
+30 m launch hold remains, and historical 10 s notes below are superseded.
+Additional pursuit fields distinguish route CTE from legacy lookahead lateral
+error, plus heading source, assist elapsed and correction/measurement age. No
+new CTE stop threshold, route geometry or firmware change.
+
+Home heading-readiness analysis is in site `analysis/20261130_heading_readiness/`.
+Two natural heading losses retained healthy RTK throughout, lasting 1.40/1.25 s;
+recovery reference disagreements were 0.26/0.47 degrees. Artificial 6/10 s masks
+are overlapping diagnostics, not independent tests. The largest outlier exposes
+an anchor applied to an already 0.190 s old heading during a fast turn; a small
+correction age is not source measurement freshness. Source-time alignment is an
+offline counterfactual only. Assisted Auto remains held; no runtime fix/release.
+
+Every field shutdown must follow `field_testing/FIELD_SHUTDOWN_EVIDENCE_CHECKLIST.md`.
+Both phone-server command logs and client flight-recorder logs must be copied
+into the daily `phone_logs/` folder and verified in an off-Pi export. Recorder
+sealing alone does not include them. No automatic relocation is installed.
+
+Al completed the Manual two-square run and returned home. The downloaded
+manual_run_20261130.tgz and all seven segment manifests were verified. Offline
+replay, inferred stop/travel CSV and investigation are in
+`analysis/20261130_manual_sensor_replay/` under this site's field-testing folder.
+Operator marked backing/start at 14:27:40 Eastern and motor off at 14:39:44.
+The mid-run PAUSE at 14:32:03.675 followed brief phone-link staleness; position
+and heading were healthy. Received reason "operator requested Pause" does not
+prove a button press: phone heartbeat expiry can also latch Pause. Al does not
+recall pressing it. Exact cause remains unconfirmed without phone logs, absent
+from the bundle; Tractor01 was unreachable during home analysis. Manual continued
+through other RTK degradations. No control policy changed. Stop intervals are
+inferred measurements, not confirmed square boundaries; see the replay REPORT.md.
 
 Later operator-confirmed progress: startup hook installed; LEFT_RECOVERED
 reported 41 valid advancing samples after initial silence. Latest-anchor

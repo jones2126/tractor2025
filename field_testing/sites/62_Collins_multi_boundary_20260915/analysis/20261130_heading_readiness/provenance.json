@@ -1,0 +1,13 @@
+{
+  "tool_sha256": "07dace24c27f23870444bbfd05ba301587f12216df91528d8b942d44d9d02505",
+  "verified_source_manifest_sha256": {
+    "telemetry_181837_901922Z\\SHA256SUMS": "f51a2cb62631e2da0a2ec7c59cc3e27a59f0da6c9044d88e40f2d0c95bb1746d",
+    "telemetry_183337_929460Z\\SHA256SUMS": "29335f52ee173706d71f0181b18021c6fcef2d889a56090be8d6e74a9737f694",
+    "telemetry_184837_930759Z\\SHA256SUMS": "76ddf88781591e6fa3bc74bac2490653e185dc45e051cb43c76c18fc702ed2e5",
+    "telemetry_185841_484248Z\\SHA256SUMS": "056e675607e7f8c34b4756d2f9506a22aaa414af1d33cf7b59c96051f30d3fb8",
+    "telemetry_191341_504243Z\\SHA256SUMS": "feccf3b59edeef9711ea56618839f0d5409aac6934095171655f737195703c49",
+    "telemetry_192841_534743Z\\SHA256SUMS": "627226d8f7e30b4dad82d309c517dbc2b36d048391a9a2368db5597f11693a41",
+    "telemetry_194341_536142Z\\SHA256SUMS": "8cd065cda0725ea2b66fcc6e047bf6ca17ab024f03f461f41add84b24895c0cf"
+  },
+  "related_archive_receipt": "../20261130_manual_sensor_replay/archive_verification.json"
+}

@@ -139,8 +139,9 @@ telemetry including JRK VIN millivolts. Commissioned steering values are right
 - Prepare a supported pose contract for Pure Pursuit while keeping estimation
   separate from motion authorization. The current pose remains shadow-only and
   `valid_for_control=False`; all four GNSS ports retain their raw schema.
-- Agreed November 25 assisted-pose policy: **0.5 m/s**, **10-second time-only
-  limit** from loss; no distance budget. This supersedes 3 m/30 s/0.3 m/s.
+- Revised November 30 assisted-heading policy: **0.5 m/s speed cap**, **5-second
+  time-only limit** from loss; no distance budget. This supersedes November 25's
+  10 seconds and the earlier 3 m/30 s/0.3 m/s. Lower commands and zero stay lower.
   Independent freshness/lease limits remain unchanged. Phase 1 implements heading
   assistance; Phase 2 position assistance remains pending.
 - JRK VIN is now captured with raw status by the continuous recorder. The older
@@ -269,6 +270,27 @@ flowchart TD
 
 ### November 25 agreed ownership and Phase 1 candidate
 
+**Current November 30 direction:** Al selected the previously driven full
+boundary for supervised blades-OFF Auto, with IMU assistance for less than
+**5 seconds**, capped at **0.5 m/s** during assistance. RTK Fixed position is
+mandatory. Latest healthy native GNSS anchors are aligned with the gyro yaw at
+their source decode time; expose both correction age and GNSS-anchor measurement
+age. EKF OFF. No firmware, route geometry, steering gains or raw UDP schema change.
+The new opt-in `--boundary-auto` on the existing Phase 1 tool selects the full
+3,462-waypoint, approximately 690 m previously driven route and matching bridge
+hash. The older 30 m package remains held. See the
+[boundary Auto checklist](field_testing/sites/62_Collins_multi_boundary_20260915/mission_plans/20261130_IMU_BOUNDARY_AUTO_DRAFT_UNTESTED/README.md).
+This is a prepared field test, not commissioned assisted navigation or an installed
+Tractor01 change. CTE/actual Auto steering is the success measure. Added
+`route_cross_track_err_m` measures estimated rear axle distance to active route;
+legacy `cross_track_err_m` is lookahead lateral offset. Existing corridor threshold
+is unchanged; no new CTE limit was approved. Log heading source, assistance elapsed,
+selected/proposed commands and steering feedback. Heading-only error is diagnostic.
+Al identifies the 14:38:06 loss as expected covered-parking degradation near wood
+roof/metal on an overcast day; physical cause is not isolated. Keep it separate
+from open-route tests, not erased from evidence. Earlier notes below record the
+historical ten-second observation policy and do not override this decision.
+
 **Latest November 29 decision:** wheel/steering models added negligible heading
 improvement in the tested replay. Defer their heading fusion and leave EKF OFF
 for the next Manual test. `--latest-heading-anchor` on the existing field tool's
@@ -276,7 +298,8 @@ for the next Manual test. `--latest-heading-anchor` on the existing field tool's
 `TRACTOR_EKF_OBSERVATION=0` for the producer only. It updates the gyro fallback
 anchor once per new native heading while the established Fixed-position and
 heading-quality gates pass. Healthy GNSS remains selected directly; raw GNSS
-ports, 10-second allowance and Auto hold are unchanged. Default source behavior
+ports are unchanged. The original 30 m Auto hold remains; November 30 revises
+the assisted allowance to 5 seconds for the selected boundary test. Default source behavior
 remains five-second anchors. See the current
 [Manual field checklist](obsidian_vault/02-testing/20261129-next-field-test-latest-gnss-imu.md).
 129 targeted tests passed; Tractor01 installation/field validation are pending.
@@ -325,7 +348,7 @@ identity, finite coordinates and statement age <=250 ms are required.
 
 Phase 1 requires fresh RTK Fixed position. Healthy heading uses GNSS; loss uses
 continuous calibrated IMU prediction between five-second healthy GNSS anchors.
-Assisted motion commands 0.5 m/s (zero stays zero). At elapsed assistance >=10 s,
+Assisted motion caps speed at 0.5 m/s (lower commands and zero stay lower). At elapsed assistance >=5 s,
 the supervisor latches Pause, with no distance budget. Loss time is separate from
 last correction time. Brief recovery does not reset the incident; five seconds
 of confirmed heading clears an unexpired producer incident. A latched supervisor
@@ -341,11 +364,12 @@ recorded alongside shadow pose through the same recorder IPC.
 81 targeted software tests passed. November 19 replay produced 58 complete
 10-second heading masks, with worst GNSS disagreement 19.43 degrees. This is an
 accuracy concern, not a validation pass. Assisted Auto launcher is held; the
-available field mission is observation-only Manual capture with 6 s and 12 s
+original field mission is observation-only Manual capture with 6 s and 12 s
 software heading masks, preserving raw GNSS for comparison. See the
 [field package](field_testing/sites/62_Collins_multi_boundary_20260915/mission_plans/20261125_PHASE1_HEADING_DRAFT_UNTESTED/README.md)
 and [Phase 1 handoff](obsidian_vault/02-testing/20261125-phase1-heading-handoff.md).
-Do not bypass the hold or describe software tests as field commissioning.
+Do not bypass the original package hold or describe software tests as field commissioning.
+The separately selected November 30 boundary package is now the prepared Auto test.
 
 ### Startup sequence, waits, Pause and notices
 
@@ -863,6 +887,18 @@ reviewed, and field validated.
   an unmeasured layer.
 
 ### Evidence handling
+
+- **Before every field shutdown**, follow
+  [`field_testing/FIELD_SHUTDOWN_EVIDENCE_CHECKLIST.md`](field_testing/FIELD_SHUTDOWN_EVIDENCE_CHECKLIST.md).
+  Phone-server command logs (`wifi_primary_control_*.jsonl`) AND client flight
+  recorder logs (`phone_flight_recorder_*.jsonl`) are mandatory run evidence.
+  Copy the relevant files into `/home/al/field_logs/YYYY-MM-DD/phone_logs/`,
+  include them in the daily export, and verify an off-Tractor01 copy before
+  shutdown. The default source is `/home/al/field_logs`, outside dated folders;
+  inspect the installed phone service's `--log-dir` rather than assuming it.
+  Include sessions opened before midnight when they overlap the run. Do not
+  assume sealing telemetry collects these separate logs. Preserve originals;
+  an active-file copy is a timestamped snapshot, not a closed complete log.
 
 - Preserve raw files and SHA-256 manifests before analysis. Derived replays and
   CSVs must identify their source files and hashes.

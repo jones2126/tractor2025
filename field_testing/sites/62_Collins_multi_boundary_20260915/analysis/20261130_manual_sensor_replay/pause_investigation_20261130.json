@@ -1,0 +1,64 @@
+{
+  "controls": [
+    {
+      "context": "already paused at window start",
+      "start_eastern": "2026-11-30T14:27:40.032-05:00",
+      "end_eastern": "2026-11-30T14:27:48.037-05:00",
+      "duration_s": 8.005353927612305,
+      "requested_mode": "PAUSE",
+      "reason": "operator requested Pause",
+      "rtk_fixed_at_pause": true,
+      "heading_fixed_at_pause": true,
+      "phone_fresh_at_pause": true,
+      "phone_stale_in_preceding_2s": false,
+      "last_stale_time": null,
+      "supervisor_guard": null,
+      "input_fault": null,
+      "scheduler_fault_latched": false,
+      "operator_confirmation": "Not queried"
+    },
+    {
+      "context": "mid-run PAUSE",
+      "start_eastern": "2026-11-30T14:32:03.675-05:00",
+      "end_eastern": "2026-11-30T14:32:10.160-05:00",
+      "duration_s": 6.485167026519775,
+      "requested_mode": "PAUSE",
+      "reason": "operator requested Pause",
+      "rtk_fixed_at_pause": true,
+      "heading_fixed_at_pause": true,
+      "phone_fresh_at_pause": true,
+      "phone_stale_in_preceding_2s": true,
+      "last_stale_time": "2026-11-30T14:32:03.630-05:00",
+      "supervisor_guard": null,
+      "input_fault": null,
+      "scheduler_fault_latched": false,
+      "operator_confirmation": "Al does not recall whether PAUSE was pressed"
+    },
+    {
+      "context": "final parking",
+      "start_eastern": "2026-11-30T14:39:07.857-05:00",
+      "end_eastern": "2026-11-30T14:39:44.000-05:00",
+      "duration_s": 36.14287710189819,
+      "requested_mode": "PAUSE",
+      "reason": "operator requested Pause",
+      "rtk_fixed_at_pause": false,
+      "heading_fixed_at_pause": false,
+      "phone_fresh_at_pause": true,
+      "phone_stale_in_preceding_2s": false,
+      "last_stale_time": null,
+      "supervisor_guard": null,
+      "input_fault": null,
+      "scheduler_fault_latched": false,
+      "operator_confirmation": "Not queried"
+    }
+  ],
+  "manual_snapshots": 13468,
+  "manual_snapshots_rtk_not_fixed": 1327,
+  "finding": "No RTK-triggered Manual safety stop recorded. Brief phone freshness loss precedes mid-run PAUSE intent; actual trigger unconfirmed without phone-server/flight-recorder log.",
+  "limitations": [
+    "Bridge reason labels a received Pause intent, not proof of a human button press.",
+    "Snapshot count is not the number of independent GNSS measurements.",
+    "Phone logs were not included in the downloaded bundle; SSH read attempt timed out.",
+    "Status fields can reflect different subsystem update times."
+  ]
+}

@@ -1,0 +1,404 @@
+{
+  "window_eastern": [
+    "14:27:40",
+    "14:39:44"
+  ],
+  "prediction_modes": [
+    "LATEST_HEALTHY_NATIVE_GNSS_ANCHOR"
+  ],
+  "natural_incidents": 8,
+  "natural_all": {
+    "n": 7,
+    "median": 0.47231437647042185,
+    "p95": 3.5453016201765877,
+    "maximum": 3.5453016201765877
+  },
+  "natural_position_healthy": {
+    "n": 2,
+    "median": 0.3643149488535755,
+    "p95": 0.47231437647042185,
+    "maximum": 0.47231437647042185
+  },
+  "masks": {
+    "6s_all": {
+      "endpoint": {
+        "n": 542,
+        "median": 0.4260772592361377,
+        "p95": 2.147263345259546,
+        "maximum": 12.354983396757007
+      },
+      "peak": {
+        "n": 542,
+        "median": 1.0649199409175054,
+        "p95": 3.329168421801228,
+        "maximum": 12.354983396757007
+      }
+    },
+    "6s_turn": {
+      "endpoint": {
+        "n": 235,
+        "median": 0.7013241800026435,
+        "p95": 2.7549559977901197,
+        "maximum": 12.354983396757007
+      },
+      "peak": {
+        "n": 235,
+        "median": 1.5734559353254554,
+        "p95": 4.478993143233225,
+        "maximum": 12.354983396757007
+      }
+    },
+    "6s_straight_or_stationary": {
+      "endpoint": {
+        "n": 307,
+        "median": 0.29886332920617065,
+        "p95": 1.4323931797658815,
+        "maximum": 3.93382623471075
+      },
+      "peak": {
+        "n": 307,
+        "median": 0.6876787585202351,
+        "p95": 2.3430282734636023,
+        "maximum": 3.93382623471075
+      }
+    },
+    "10s_all": {
+      "endpoint": {
+        "n": 512,
+        "median": 0.47076282153882687,
+        "p95": 2.055019677703342,
+        "maximum": 9.491314907287176
+      },
+      "peak": {
+        "n": 512,
+        "median": 1.31470403374405,
+        "p95": 3.575339433288349,
+        "maximum": 13.468161690917384
+      }
+    },
+    "10s_turn": {
+      "endpoint": {
+        "n": 222,
+        "median": 0.6614376387107797,
+        "p95": 2.3346891913946592,
+        "maximum": 9.491314907287176
+      },
+      "peak": {
+        "n": 222,
+        "median": 1.777056537350461,
+        "p95": 4.889855013621059,
+        "maximum": 13.468161690917384
+      }
+    },
+    "10s_straight_or_stationary": {
+      "endpoint": {
+        "n": 290,
+        "median": 0.3708215362721319,
+        "p95": 1.3785354510177967,
+        "maximum": 5.364744930470806
+      },
+      "peak": {
+        "n": 290,
+        "median": 0.9599380401053281,
+        "p95": 2.6183652389915437,
+        "maximum": 5.364744930470806
+      }
+    }
+  },
+  "worst_masks": [
+    {
+      "start": "2026-11-30T14:33:25.933-05:00",
+      "end": "2026-11-30T14:33:35.740-05:00",
+      "requested_s": 10,
+      "actual_s": 9.806419133999952,
+      "anchor_age_start_s": 0.009955847000128415,
+      "prediction_deg": 236.30484509271284,
+      "reference_deg": 245.79616000000001,
+      "anchor_heading_already_age_s": 0.19000332500036166,
+      "source_time_aligned_endpoint_delta_deg": -2.3304780523627073,
+      "endpoint_delta_deg": -9.491314907287176,
+      "maximum_abs_delta_deg": 13.468161690917384,
+      "motion_class": "turn",
+      "turn_fraction": 0.7059942911512845,
+      "median_speed_mps": 0.708,
+      "maximum_speed_mps": 0.815,
+      "median_abs_rate_dps": 21.89847739981361
+    },
+    {
+      "start": "2026-11-30T14:33:25.933-05:00",
+      "end": "2026-11-30T14:33:31.736-05:00",
+      "requested_s": 6,
+      "actual_s": 5.80329255200013,
+      "anchor_age_start_s": 0.009955847000128415,
+      "prediction_deg": 301.944856603243,
+      "reference_deg": 314.29984,
+      "anchor_heading_already_age_s": 0.19000332500036166,
+      "source_time_aligned_endpoint_delta_deg": -5.194146541832538,
+      "endpoint_delta_deg": -12.354983396757007,
+      "maximum_abs_delta_deg": 12.354983396757007,
+      "motion_class": "turn",
+      "turn_fraction": 0.8295819935691319,
+      "median_speed_mps": 0.718,
+      "maximum_speed_mps": 0.783,
+      "median_abs_rate_dps": 26.14660239981361
+    },
+    {
+      "start": "2026-11-30T14:31:33.033-05:00",
+      "end": "2026-11-30T14:31:42.933-05:00",
+      "requested_s": 10,
+      "actual_s": 9.900323824000225,
+      "anchor_age_start_s": 0.0932654360003653,
+      "prediction_deg": 247.76293807574257,
+      "reference_deg": 246.07638000000003,
+      "anchor_heading_already_age_s": 0.0,
+      "source_time_aligned_endpoint_delta_deg": 1.6865580757425391,
+      "endpoint_delta_deg": 1.6865580757425391,
+      "maximum_abs_delta_deg": 6.507004335469873,
+      "motion_class": "turn",
+      "turn_fraction": 0.6182846371347785,
+      "median_speed_mps": 0.991,
+      "maximum_speed_mps": 1.077,
+      "median_abs_rate_dps": 4.360272600186393
+    },
+    {
+      "start": "2026-11-30T14:33:26.983-05:00",
+      "end": "2026-11-30T14:33:32.938-05:00",
+      "requested_s": 6,
+      "actual_s": 5.954472522999822,
+      "anchor_age_start_s": 0.05183062400010385,
+      "prediction_deg": 259.9945776687851,
+      "reference_deg": 265.88682,
+      "anchor_heading_already_age_s": 0.0,
+      "source_time_aligned_endpoint_delta_deg": -5.892242331214902,
+      "endpoint_delta_deg": -5.892242331214902,
+      "maximum_abs_delta_deg": 6.401542932295456,
+      "motion_class": "turn",
+      "turn_fraction": 0.8341158059467919,
+      "median_speed_mps": 0.719,
+      "maximum_speed_mps": 0.815,
+      "median_abs_rate_dps": 26.64097739981361
+    },
+    {
+      "start": "2026-11-30T14:33:26.983-05:00",
+      "end": "2026-11-30T14:33:36.936-05:00",
+      "requested_s": 10,
+      "actual_s": 9.952791128000172,
+      "anchor_age_start_s": 0.05183062400010385,
+      "prediction_deg": 243.40089834659653,
+      "reference_deg": 245.88608000000002,
+      "anchor_heading_already_age_s": 0.0,
+      "source_time_aligned_endpoint_delta_deg": -2.4851816534034867,
+      "endpoint_delta_deg": -2.4851816534034867,
+      "maximum_abs_delta_deg": 6.401542932295456,
+      "motion_class": "turn",
+      "turn_fraction": 0.5904404873477038,
+      "median_speed_mps": 0.689,
+      "maximum_speed_mps": 0.815,
+      "median_abs_rate_dps": 7.5102726001863935
+    },
+    {
+      "start": "2026-11-30T14:31:31.983-05:00",
+      "end": "2026-11-30T14:31:41.936-05:00",
+      "requested_s": 10,
+      "actual_s": 9.953164247999666,
+      "anchor_age_start_s": 0.04635303100076271,
+      "prediction_deg": 242.13014066552645,
+      "reference_deg": 240.73356,
+      "anchor_heading_already_age_s": 0.0,
+      "source_time_aligned_endpoint_delta_deg": 1.396580665526443,
+      "endpoint_delta_deg": 1.396580665526443,
+      "maximum_abs_delta_deg": 6.232956274371304,
+      "motion_class": "turn",
+      "turn_fraction": 0.6138706654170571,
+      "median_speed_mps": 0.979,
+      "maximum_speed_mps": 1.077,
+      "median_abs_rate_dps": 4.2115226001863935
+    },
+    {
+      "start": "2026-11-30T14:31:40.184-05:00",
+      "end": "2026-11-30T14:31:46.151-05:00",
+      "requested_s": 6,
+      "actual_s": 5.967255608000414,
+      "anchor_age_start_s": 0.029260929999509244,
+      "prediction_deg": 249.78577007042318,
+      "reference_deg": 255.93526000000003,
+      "anchor_heading_already_age_s": 0.0,
+      "source_time_aligned_endpoint_delta_deg": -6.149489929576845,
+      "endpoint_delta_deg": -6.149489929576845,
+      "maximum_abs_delta_deg": 6.149489929576845,
+      "motion_class": "turn",
+      "turn_fraction": 0.7871674491392802,
+      "median_speed_mps": 1.001,
+      "maximum_speed_mps": 1.073,
+      "median_abs_rate_dps": 7.784727399813608
+    },
+    {
+      "start": "2026-11-30T14:31:37.133-05:00",
+      "end": "2026-11-30T14:31:42.933-05:00",
+      "requested_s": 6,
+      "actual_s": 5.80037530700065,
+      "anchor_age_start_s": 0.18209414400007518,
+      "prediction_deg": 247.3411667940806,
+      "reference_deg": 246.07638000000003,
+      "anchor_heading_already_age_s": 0.0,
+      "source_time_aligned_endpoint_delta_deg": 1.2647867940805781,
+      "endpoint_delta_deg": 1.2647867940805781,
+      "maximum_abs_delta_deg": 6.085233053807912,
+      "motion_class": "turn",
+      "turn_fraction": 0.7037037037037037,
+      "median_speed_mps": 1.005,
+      "maximum_speed_mps": 1.077,
+      "median_abs_rate_dps": 9.149727399813607
+    },
+    {
+      "start": "2026-11-30T14:31:37.133-05:00",
+      "end": "2026-11-30T14:31:46.935-05:00",
+      "requested_s": 10,
+      "actual_s": 9.801649572000315,
+      "anchor_age_start_s": 0.18209414400007518,
+      "prediction_deg": 249.03926801279368,
+      "reference_deg": 249.32598000000002,
+      "anchor_heading_already_age_s": 0.0,
+      "source_time_aligned_endpoint_delta_deg": -0.2867119872063313,
+      "endpoint_delta_deg": -0.2867119872063313,
+      "maximum_abs_delta_deg": 6.085233053807912,
+      "motion_class": "turn",
+      "turn_fraction": 0.7523809523809524,
+      "median_speed_mps": 1.001,
+      "maximum_speed_mps": 1.077,
+      "median_abs_rate_dps": 7.832852399813607
+    },
+    {
+      "start": "2026-11-30T14:31:38.133-05:00",
+      "end": "2026-11-30T14:31:43.934-05:00",
+      "requested_s": 6,
+      "actual_s": 5.800380016999952,
+      "anchor_age_start_s": 0.19213701299941022,
+      "prediction_deg": 254.9456091207211,
+      "reference_deg": 253.45940000000002,
+      "anchor_heading_already_age_s": 0.0,
+      "source_time_aligned_endpoint_delta_deg": 1.486209120721071,
+      "endpoint_delta_deg": 1.486209120721071,
+      "maximum_abs_delta_deg": 6.073065708255541,
+      "motion_class": "turn",
+      "turn_fraction": 0.8135048231511254,
+      "median_speed_mps": 1.005,
+      "maximum_speed_mps": 1.077,
+      "median_abs_rate_dps": 10.869102399813606
+    }
+  ],
+  "masks_max_speed_0_6_mps": {
+    "6": {
+      "endpoint": {
+        "n": 315,
+        "median": 0.29886332920617065,
+        "p95": 1.4151827226993987,
+        "maximum": 3.93382623471075
+      },
+      "peak": {
+        "n": 315,
+        "median": 0.7608166713049513,
+        "p95": 2.278550697410992,
+        "maximum": 3.93382623471075
+      }
+    },
+    "10": {
+      "endpoint": {
+        "n": 285,
+        "median": 0.38011494657808953,
+        "p95": 1.3625880006723605,
+        "maximum": 3.1771157271292907
+      },
+      "peak": {
+        "n": 285,
+        "median": 0.9600703701443649,
+        "p95": 2.3430282734636023,
+        "maximum": 3.93382623471075
+      }
+    }
+  },
+  "source_time_alignment_counterfactual": {
+    "6": {
+      "n": 541,
+      "median": 0.42446174415971427,
+      "p95": 2.147263345259546,
+      "maximum": 6.149489929576845
+    },
+    "10": {
+      "n": 511,
+      "median": 0.4709149481843724,
+      "p95": 2.055019677703342,
+      "maximum": 5.364744930470806
+    }
+  },
+  "moving_low_speed_masks": {
+    "6": {
+      "n": 74,
+      "turns": 24,
+      "endpoint": {
+        "n": 74,
+        "median": 0.5689240564239668,
+        "p95": 2.02946104091248,
+        "maximum": 3.93382623471075
+      }
+    },
+    "10": {
+      "n": 74,
+      "turns": 19,
+      "endpoint": {
+        "n": 74,
+        "median": 0.6695297447512019,
+        "p95": 1.5511055385912584,
+        "maximum": 2.0568478677899122
+      }
+    }
+  },
+  "reconstruction_vs_recorded_pose_deg": {
+    "n": 14426,
+    "median": 0.0,
+    "p95": 1.2505552149377763e-12,
+    "maximum": 1.0583157159606458
+  },
+  "reconstruction_largest_differences": [
+    {
+      "time": "2026-11-30T14:36:23.534-05:00",
+      "delta": -1.0583157159606458
+    },
+    {
+      "time": "2026-11-30T14:33:23.533-05:00",
+      "delta": 0.4184546239546876
+    },
+    {
+      "time": "2026-11-30T14:34:15.933-05:00",
+      "delta": -0.3815985841575298
+    },
+    {
+      "time": "2026-11-30T14:33:25.333-05:00",
+      "delta": 0.34247879973000295
+    },
+    {
+      "time": "2026-11-30T14:33:26.583-05:00",
+      "delta": 0.32875574691775
+    },
+    {
+      "time": "2026-11-30T14:37:20.533-05:00",
+      "delta": 0.23440998244507227
+    },
+    {
+      "time": "2026-11-30T14:32:00.183-05:00",
+      "delta": 0.23094793631474886
+    },
+    {
+      "time": "2026-11-30T14:32:37.683-05:00",
+      "delta": 0.19602008010579652
+    },
+    {
+      "time": "2026-11-30T14:32:39.083-05:00",
+      "delta": 0.192946553421109
+    },
+    {
+      "time": "2026-11-30T14:30:41.983-05:00",
+      "delta": -0.18842714391504956
+    }
+  ]
+}

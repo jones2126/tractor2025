@@ -182,7 +182,7 @@ class RpiSafetySupervisor:
                          and math.isfinite(since)
                          and 0 <= inputs.now_monotonic_s-since < ASSISTED_LIMIT_S)
             if not valid:
-                self._pause_latched_reason = 'Phase 1 pose unavailable or assisted-heading 10 s limit'
+                self._pause_latched_reason = 'Phase 1 pose unavailable or assisted-heading 5 s limit'
                 return self._pause(SupervisorState.PAUSE_LATCHED, self._pause_latched_reason)
 
         required = (
@@ -245,7 +245,7 @@ class RpiSafetySupervisor:
         return SupervisorDecision(
             state=state,
             mode=RpiCommandMode.AUTO_MPS,
-            drive=(ASSISTED_SPEED_MPS if inputs.phase1_enabled
+            drive=(min(ASSISTED_SPEED_MPS,inputs.pure_pursuit_speed_mps) if inputs.phase1_enabled
                    and inputs.navigation and inputs.navigation.get('heading_assisted')
                    and inputs.pure_pursuit_speed_mps > 0 else inputs.pure_pursuit_speed_mps),
             steering=inputs.pure_pursuit_steering,

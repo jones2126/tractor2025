@@ -1,5 +1,12 @@
 # Phase 1 heading observation mission — November 25, 2026
 
+**November 30 update:** this original 30 m package remains held. Al selected the
+full previously driven boundary for a separate supervised Auto test with a
+**5-second** IMU allowance and **0.5 m/s cap during assistance**, source-time
+alignment and EKF OFF. Use sibling
+`20261130_IMU_BOUNDARY_AUTO_DRAFT_UNTESTED/README.md` for current instructions.
+Ten-second descriptions below are historical; installed current code enforces 5 s.
+
 **DRAFT - UNTESTED IN THE FIELD. Assisted Auto is held for accuracy review.**
 
 Current next-test direction (November 29): use the simple
@@ -154,6 +161,11 @@ cd /home/al/tractor2025 && python3 -c 'from tractor_rpi.telemetry_ipc import req
 ```
 
 ## Rollback
+
+Before field shutdown, also follow the repository's
+`field_testing/FIELD_SHUTDOWN_EVIDENCE_CHECKLIST.md`: copy server command and
+client flight-recorder phone logs into the daily `phone_logs/` folder, include
+them in the export and verify the off-Pi copy. Telemetry sealing omits them.
 
 Stopped, engine OFF, blades OFF, handheld Pause:
 

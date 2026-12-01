@@ -39,13 +39,13 @@ class Phase1Tests(unittest.TestCase):
             nav = m.navigation(t)
         return nav
 
-    def test_ten_seconds_from_loss_not_last_correction(self):
+    def test_five_seconds_from_loss_not_last_correction(self):
         m = self.model()
-        nav = self.drive(m, 9.99)
+        nav = self.drive(m, 4.99)
         self.assertTrue(nav['supported'])
         self.assertEqual(nav['assisted_since'], .01)
-        self.assertAlmostEqual(nav['heading_deg'], 340.01, places=2)
-        self.assertFalse(self.drive(m, 10.02)['supported'])
+        self.assertAlmostEqual(nav['heading_deg'], 345.01, places=2)
+        self.assertFalse(self.drive(m, 5.02)['supported'])
 
     def test_rtk_loss_stops_immediately(self):
         self.assertFalse(self.drive(self.model(), .1, fix='RTK Float')['supported'])
@@ -78,14 +78,14 @@ class Phase1Tests(unittest.TestCase):
     def test_supervisor_speed_and_exact_expiry_and_latch(self):
         s = RpiSafetySupervisor()
         nav = dict(supported=True,position_confirmed=True,position_assisted=False,
-                   heading_assisted=True,assisted_since=1.,monotonic_s=10.99)
-        decision = s.evaluate(inputs(now_monotonic_s=10.99, phase1_enabled=True, navigation=nav))
+                   heading_assisted=True,assisted_since=1.,monotonic_s=5.99)
+        decision = s.evaluate(inputs(now_monotonic_s=5.99, phase1_enabled=True, navigation=nav))
         self.assertEqual(decision.drive,.5)
-        nav['monotonic_s']=11.
-        self.assertEqual(s.evaluate(inputs(now_monotonic_s=11.,phase1_enabled=True,navigation=nav)).state,
+        nav['monotonic_s']=6.
+        self.assertEqual(s.evaluate(inputs(now_monotonic_s=6.,phase1_enabled=True,navigation=nav)).state,
                          SupervisorState.PAUSE_LATCHED)
-        nav.update(heading_assisted=False,monotonic_s=11.1)
-        self.assertEqual(s.evaluate(inputs(now_monotonic_s=11.1,phase1_enabled=True,navigation=nav)).state,
+        nav.update(heading_assisted=False,monotonic_s=6.1)
+        self.assertEqual(s.evaluate(inputs(now_monotonic_s=6.1,phase1_enabled=True,navigation=nav)).state,
                          SupervisorState.PAUSE_LATCHED)
         self.assertEqual(s.evaluate(inputs(requested_mode=RpiCommandMode.ESTOP)).mode,RpiCommandMode.ESTOP)
 

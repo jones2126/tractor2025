@@ -1,0 +1,572 @@
+{
+  "summary": {
+    "rawRows": 144720,
+    "playbackSamples": 13543,
+    "duration_s": 1349.993297689,
+    "startEpoch": 1796066310.003013,
+    "median_dt_s": 0.009403214000258231,
+    "max_dt_s": 0.013383082000018476,
+    "counts": {
+      "imu": 594630,
+      "encoders": 93851,
+      "status": 119971,
+      "pose": 110509,
+      "events": 17854,
+      "gnss": 110509
+    },
+    "health_fraction": {
+      "fresh": 1.0,
+      "fixed": 0.867191818684356,
+      "heading": 0.8638819789939193,
+      "baselineOk": 0.9135848535102267
+    },
+    "verified_manifests": {
+      "telemetry_181837_901922Z": "f51a2cb62631e2da0a2ec7c59cc3e27a59f0da6c9044d88e40f2d0c95bb1746d",
+      "telemetry_183337_929460Z": "29335f52ee173706d71f0181b18021c6fcef2d889a56090be8d6e74a9737f694",
+      "telemetry_184837_930759Z": "76ddf88781591e6fa3bc74bac2490653e185dc45e051cb43c76c18fc702ed2e5",
+      "telemetry_185841_484248Z": "056e675607e7f8c34b4756d2f9506a22aaa414af1d33cf7b59c96051f30d3fb8",
+      "telemetry_191341_504243Z": "feccf3b59edeef9711ea56618839f0d5409aac6934095171655f737195703c49",
+      "telemetry_192841_534743Z": "627226d8f7e30b4dad82d309c517dbc2b36d048391a9a2368db5597f11693a41",
+      "telemetry_194341_536142Z": "8cd065cda0725ea2b66fcc6e047bf6ca17ab024f03f461f41add84b24895c0cf"
+    },
+    "origin": [
+      40.4857795,
+      -80.3322745
+    ]
+  },
+  "gaps": [],
+  "episodes": [
+    {
+      "condition": "fixed",
+      "start_s": 495.1305669770004,
+      "end_s": 495.9134590660001,
+      "duration_s": 0.782892088999688
+    },
+    {
+      "condition": "heading",
+      "start_s": 798.537231922,
+      "end_s": 799.9460059280004,
+      "duration_s": 1.4087740060003853
+    },
+    {
+      "condition": "fixed",
+      "start_s": 809.3029822450003,
+      "end_s": 811.924616838,
+      "duration_s": 2.621634592999726
+    },
+    {
+      "condition": "heading",
+      "start_s": 809.9647426919996,
+      "end_s": 812.5870051939996,
+      "duration_s": 2.6222625020000123
+    },
+    {
+      "condition": "baselineOk",
+      "start_s": 809.9647426919996,
+      "end_s": 812.5870051939996,
+      "duration_s": 2.6222625020000123
+    },
+    {
+      "condition": "fixed",
+      "start_s": 848.1280829969996,
+      "end_s": 848.9137883689996,
+      "duration_s": 0.7857053719999385
+    },
+    {
+      "condition": "fixed",
+      "start_s": 854.741427083,
+      "end_s": 856.9241539689997,
+      "duration_s": 2.1827268859997275
+    },
+    {
+      "condition": "heading",
+      "start_s": 855.1339986139997,
+      "end_s": 857.3539393659998,
+      "duration_s": 2.219940752000184
+    },
+    {
+      "condition": "baselineOk",
+      "start_s": 855.1339986139997,
+      "end_s": 857.3539393659998,
+      "duration_s": 2.219940752000184
+    },
+    {
+      "condition": "heading",
+      "start_s": 893.7342100459996,
+      "end_s": 894.7324830459997,
+      "duration_s": 0.9982730000001538
+    },
+    {
+      "condition": "baselineOk",
+      "start_s": 894.5279129989999,
+      "end_s": 894.7324830459997,
+      "duration_s": 0.20457004699983372
+    },
+    {
+      "condition": "fixed",
+      "start_s": 893.3053897960003,
+      "end_s": 895.9274518739999,
+      "duration_s": 2.6220620779995443
+    },
+    {
+      "condition": "fixed",
+      "start_s": 954.1366529080001,
+      "end_s": 954.9113981739997,
+      "duration_s": 0.774745265999627
+    },
+    {
+      "condition": "heading",
+      "start_s": 955.5448491869997,
+      "end_s": 956.347456862,
+      "duration_s": 0.8026076750002176
+    },
+    {
+      "condition": "baselineOk",
+      "start_s": 955.5448491869997,
+      "end_s": 956.347456862,
+      "duration_s": 0.8026076750002176
+    },
+    {
+      "condition": "fixed",
+      "start_s": 955.1153491030004,
+      "end_s": 956.9356408489998,
+      "duration_s": 1.8202917459993841
+    },
+    {
+      "condition": "heading",
+      "start_s": 1055.934982374,
+      "end_s": 1056.7369658310004,
+      "duration_s": 0.8019834570004605
+    },
+    {
+      "condition": "baselineOk",
+      "start_s": 1055.934982374,
+      "end_s": 1056.7369658310004,
+      "duration_s": 0.8019834570004605
+    },
+    {
+      "condition": "fixed",
+      "start_s": 1055.514891024,
+      "end_s": 1057.1381216410005,
+      "duration_s": 1.623230617000445
+    },
+    {
+      "condition": "heading",
+      "start_s": 1074.5351508449999,
+      "end_s": 1075.7654703459998,
+      "duration_s": 1.23031950099994
+    },
+    {
+      "condition": "baselineOk",
+      "start_s": 1074.5351508449999,
+      "end_s": 1075.7654703459998,
+      "duration_s": 1.23031950099994
+    },
+    {
+      "condition": "baselineOk",
+      "start_s": 1182.9355211400002,
+      "end_s": 1281.142798767,
+      "duration_s": 98.20727762699971
+    },
+    {
+      "condition": "baselineOk",
+      "start_s": 1281.3294812150002,
+      "end_s": 1281.5245484729999,
+      "duration_s": 0.19506725799965352
+    },
+    {
+      "condition": "baselineOk",
+      "start_s": 1282.5230928120004,
+      "end_s": 1282.924158876,
+      "duration_s": 0.4010660639996786
+    },
+    {
+      "condition": "baselineOk",
+      "start_s": 1283.1386906700004,
+      "end_s": 1290.9279997509998,
+      "duration_s": 7.789309080999374
+    },
+    {
+      "condition": "baselineOk",
+      "start_s": 1291.1421820439996,
+      "end_s": 1292.7277225450002,
+      "duration_s": 1.5855405010006507
+    },
+    {
+      "condition": "baselineOk",
+      "start_s": 1292.9334127260004,
+      "end_s": 1293.5294375589997,
+      "duration_s": 0.5960248329993192
+    },
+    {
+      "condition": "heading",
+      "start_s": 1176.3325302340004,
+      "end_s": 1349.993297689,
+      "duration_s": 173.6607674549996
+    },
+    {
+      "condition": "fixed",
+      "start_s": 1183.9241983489997,
+      "end_s": 1349.993297689,
+      "duration_s": 166.06909934000032
+    }
+  ],
+  "source": [
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_181837_901922Z/encoders.jsonl",
+      "sha256": "aaa8f55223b2e780829bfc7b7c52ad36d8a133a1d7b62bd4b3f0d08b0a521cef"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_181837_901922Z/events.jsonl",
+      "sha256": "945230e71052795f39e2da65a817fa6463948effca4416b49cb22a37d534907d"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_181837_901922Z/field.csv",
+      "sha256": "3645ef8bb23f4ee48d732574468518f1310357237572a95f035fc00dc127e6fe"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_181837_901922Z/gnss.jsonl",
+      "sha256": "1d8c926d67ea4d35e071bc6e5bfbba5e33cda16f7c7b1457403b0c87ace8a30a"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_181837_901922Z/imu.jsonl",
+      "sha256": "0858ed60a4af830760264e7119be453c072c19e596706a8a8cfbeafb467548e1"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_181837_901922Z/metadata.json",
+      "sha256": "c5e9d2e0dc532bfb91ad6a081870fc7db5ea207f941284700d06c700d13949b2"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_181837_901922Z/pose.jsonl",
+      "sha256": "f4e9c54955acc862f8445969f5dae8c765b12a00a608995aaf537bbec2bc90fc"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_181837_901922Z/router.jsonl",
+      "sha256": "0c8401ad1a2b75a1adaaacb8962e8fb7d8621f82a0854b0ca808cad1ee65adb3"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_181837_901922Z/SHA256SUMS",
+      "sha256": "f51a2cb62631e2da0a2ec7c59cc3e27a59f0da6c9044d88e40f2d0c95bb1746d"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_181837_901922Z/status.jsonl",
+      "sha256": "2b5561ee68ea10d57faec07dbe328313f6e48dd050075bb5617114f726c6db8b"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_183337_929460Z/encoders.jsonl",
+      "sha256": "0c4f6292d52a84d6d300dd198d27941a3794eaca6c7ac75280711ff423f86d5b"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_183337_929460Z/events.jsonl",
+      "sha256": "c642f3caaddc1ee5fad2917ff9f13d44d17cae0c41e86950d87fb1eefbf466e3"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_183337_929460Z/field.csv",
+      "sha256": "29daca95a6cee4778a36209967e295c883509e8d3c3d642ae30d1c44a397a0ef"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_183337_929460Z/gnss.jsonl",
+      "sha256": "92653847b425d94f80c30cfecbee42653bf8f0dd91d272ca6d2bc34e519c5ac4"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_183337_929460Z/imu.jsonl",
+      "sha256": "d706b3d873b6aeab002cfd5ca6da4a154b702d690e32c3221c098e437f6c68dd"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_183337_929460Z/metadata.json",
+      "sha256": "7548cd1526ab576f00f2c5905396f46e243041e6dfc0f52e739ce0c60c950742"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_183337_929460Z/pose.jsonl",
+      "sha256": "27b576a873ba5bd025cb97566679fcd32b162836d2700886e2eb7106c2207fe3"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_183337_929460Z/router.jsonl",
+      "sha256": "df1fbf6138f0eb4991e85d9103c07d88e26af874e0d761cbc894a44661c5a395"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_183337_929460Z/SHA256SUMS",
+      "sha256": "29335f52ee173706d71f0181b18021c6fcef2d889a56090be8d6e74a9737f694"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_183337_929460Z/status.jsonl",
+      "sha256": "6b09ef28a2bd556a36752cbaf1862735c648e7f450da81484e7ec0150cced1bb"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_184837_930759Z/encoders.jsonl",
+      "sha256": "b1e11241665635fad70cb43fb7c0a618df2a60cd2c1ea48b2433fde18e2342c4"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_184837_930759Z/events.jsonl",
+      "sha256": "4f5f0012e6326f7dae38f0806d6b2bcad2752912212d3036e973aaa7d8a213f8"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_184837_930759Z/field.csv",
+      "sha256": "c9cf811f9382ad19a96e31d9f0f3d4cdfb515ed129173f7ba74889751a87dae7"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_184837_930759Z/gnss.jsonl",
+      "sha256": "64fcdcba9523d5ed6f048cf9ba37c8a959c8a1c654849bb756cde9d8b4ff544a"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_184837_930759Z/imu.jsonl",
+      "sha256": "9accce70af9ec103867d927e4b8f20082b1f93b6a5019b7ee50b7ede5f4a3a39"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_184837_930759Z/metadata.json",
+      "sha256": "b3a37f5938ea0a67875a658a749e7f6f91dc1c9c5361e540de656b8b68bca45f"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_184837_930759Z/pose.jsonl",
+      "sha256": "be87a758e599c766f54bf1fb5c8ce008438fcdf83f63a67acffe46962bab0eec"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_184837_930759Z/router.jsonl",
+      "sha256": "d57ca7a2789a463646abb22019ef012c164ad355f0bcf3c3ed393cebe4606d13"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_184837_930759Z/SHA256SUMS",
+      "sha256": "76ddf88781591e6fa3bc74bac2490653e185dc45e051cb43c76c18fc702ed2e5"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_184837_930759Z/status.jsonl",
+      "sha256": "e517e18ac721c2e50af33b1cfd5d93e7ea4d4f7843fe25c39ae98eb63d8490d2"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_185841_484248Z/encoders.jsonl",
+      "sha256": "58b9ce690ce3e3818701a36d8f9b30d53f4ada457b03e1fab0034bc1161087f8"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_185841_484248Z/events.jsonl",
+      "sha256": "8062a46e80a5bac1bf03a01c0f42b9f42f75892da29878d37960326a67825e28"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_185841_484248Z/field.csv",
+      "sha256": "79cae909538df3d169cacca4ec2821b7eaadd51b5551adad678aad092d70677e"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_185841_484248Z/gnss.jsonl",
+      "sha256": "5df0999f96e0a2967ee476f6a3d389d3a92d0d2c7bbfda8b093821783c734301"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_185841_484248Z/imu.jsonl",
+      "sha256": "14a69b1135e46d8245f4ba07792ce20b0e0dc9065b15e5352600a9cf5c80e0fe"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_185841_484248Z/metadata.json",
+      "sha256": "427114e835a024fa7e890e268c84d72bc363af1fa98b3a2275b6b85b0910de24"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_185841_484248Z/pose.jsonl",
+      "sha256": "ffad21be74fe5725d94f6e041b70661be505de0ebf8cf81bb2fe63d8c699b28b"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_185841_484248Z/router.jsonl",
+      "sha256": "5d9dd5006ee73ff51156301374f7703d7febf479c0de531c82dbe49ac52c8ed1"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_185841_484248Z/SHA256SUMS",
+      "sha256": "056e675607e7f8c34b4756d2f9506a22aaa414af1d33cf7b59c96051f30d3fb8"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_185841_484248Z/status.jsonl",
+      "sha256": "6fa1ee2b305fb0ec1ea86833d7c2b952a8922201b412e17c5ea7257fd5e102d5"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_191341_504243Z/encoders.jsonl",
+      "sha256": "4f310261e9a17c71e44c4ee330fab618a7e57588687fa9de776697d476516662"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_191341_504243Z/events.jsonl",
+      "sha256": "b2d94015495e6a64640ed73ebf0d0eabaa3cd724811db33cd49c7aa3ecbea9f2"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_191341_504243Z/field.csv",
+      "sha256": "ce947a212681153ce85ccca687b7a7e5fafd203f9fa3eb799ab570e59ff8ebf7"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_191341_504243Z/gnss.jsonl",
+      "sha256": "31bdcc94c79b9b580dc3ddf90915e976158588f3d0e208e5f3da0987f9133544"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_191341_504243Z/imu.jsonl",
+      "sha256": "1ab156c765b37c585c1da2bbb77fc2ddfc4295883d3c4a409b7d2eb3326c6b99"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_191341_504243Z/metadata.json",
+      "sha256": "0bbb75cb4063e55cfcfdedff744aa5f2a9f6dfa6f68b58be732e52f6a58bc20d"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_191341_504243Z/pose.jsonl",
+      "sha256": "ceba63e7878656e903bec28ceff7270d1dbecf24c93a7d012aa6eec38f71ab6c"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_191341_504243Z/router.jsonl",
+      "sha256": "d6b70099c34bbce4b1080085a9215071dff5b47887707739b2726bc50900e11b"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_191341_504243Z/SHA256SUMS",
+      "sha256": "feccf3b59edeef9711ea56618839f0d5409aac6934095171655f737195703c49"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_191341_504243Z/status.jsonl",
+      "sha256": "c96111f389290d54c0fd3e90ffd0654ad1f09c023c309c38a603aba5f73c0da0"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_192841_534743Z/encoders.jsonl",
+      "sha256": "83e480941c23955e1cd89e50e8228fff2ea671eadc1b82f917182a57580cc08d"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_192841_534743Z/events.jsonl",
+      "sha256": "24833323f1e0dd8ce9bc5fedc974040054dbf0b59b2db0e4cadbf96578b3ddde"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_192841_534743Z/field.csv",
+      "sha256": "8d20376ea369bd95672079c2eac144acb574cce12c9ade9603188af28d8dd42c"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_192841_534743Z/gnss.jsonl",
+      "sha256": "8e19a3722a6f1728c96ae483e5f36fc6315995411deea1699692f1e4a6d34c25"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_192841_534743Z/imu.jsonl",
+      "sha256": "0ccd03445f9e8ba2b66110c80b0a24861266c9f953e3646bfe104175ca6493a2"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_192841_534743Z/metadata.json",
+      "sha256": "593bdff6e4ff0e25d6d3c41b1bfcc769cfc37cc7a5d6af7c3947b2ef8bcf7795"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_192841_534743Z/pose.jsonl",
+      "sha256": "2f7a394ba64655aff0e39f82a0cc86d615d3d26a44c098d943226db4267680e1"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_192841_534743Z/router.jsonl",
+      "sha256": "51d0be39b7f2922dcadd648896e4083cb86fe2a0746cc4cb65546d1f2a92144e"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_192841_534743Z/SHA256SUMS",
+      "sha256": "627226d8f7e30b4dad82d309c517dbc2b36d048391a9a2368db5597f11693a41"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_192841_534743Z/status.jsonl",
+      "sha256": "3b5a50a85e50dad85aee2705ecfa011704a060ef4791c42dc764044d7a9ce58f"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_194341_536142Z/encoders.jsonl",
+      "sha256": "d6e097dfa3c6fdefb77b8bb79a6edf39281c280ee0cefdbe14dac932bcb2285d"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_194341_536142Z/events.jsonl",
+      "sha256": "929083d5b8a27b1b425744dac2edb123ce1573f2d6ce0931eb41f1f6d12827e1"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_194341_536142Z/field.csv",
+      "sha256": "f9bdc63697cd98c9b38067f215632e30c9ac9fa3755f3c5f8567aca4e8fdfdf9"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_194341_536142Z/gnss.jsonl",
+      "sha256": "d8e15d2f1b5e5014af8841beab6f7c95ef07d27b46e902b46c2f183b90af57a2"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_194341_536142Z/imu.jsonl",
+      "sha256": "99c67c181e45c1fe9c5ef5806d36890118d4c1f09a4b9b5ef4668f9ac093be64"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_194341_536142Z/metadata.json",
+      "sha256": "979a98de379f9a1ae4112b455f9f24de5085e1fbbecc00fd669ee52a62d57b65"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_194341_536142Z/pose.jsonl",
+      "sha256": "b7589c9818543175ba381c130ed68a380e06cf49d70485b7feeae753b8568d6e"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_194341_536142Z/router.jsonl",
+      "sha256": "ac00c0d810ec239768ec363ea09fd7020b28c0cc385eddeabaf1e0832920cfcf"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_194341_536142Z/SHA256SUMS",
+      "sha256": "8cd065cda0725ea2b66fcc6e047bf6ca17ab024f03f461f41add84b24895c0cf"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/telemetry_194341_536142Z/status.jsonl",
+      "sha256": "82c9232aa0932230b59d535825846b699911fc7df3e3b428cb2dd3395c83ed23"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/tools/build_tractor01_sensor_replay_20261128.py",
+      "sha256": "6b9fd562de5c0870f396375c2917e4cb7cf1e07e3d20645bb4e4526480c34a06"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/tools/tractor-sensor-replay-template.html",
+      "sha256": "587170723665c37bc72c34ed50f49e27a591686350f878c76cd041a5fd3df4c1"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/tools/build_tractor01_imu_replay_20261117.py",
+      "sha256": "8f0ef88ef99f1e632a407241f627fcddb6fd769e6b3ff97e03c7886e044ccc4c"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/tools/tractor-mission-replay-template.html",
+      "sha256": "9047b9dc0c665e0fdbbc180a4045810be094d84b23952135272af3ab95af7e82"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/tools/build_tractor_mission_replays_20260919.py",
+      "sha256": "108f2ea19feba28d11c19d37e7485da535c13e06321e37161cb4bb3c05334d93"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/tools/check_sensor_replay_ui_20261128.cjs",
+      "sha256": "3685e9f3cdcd1e33565c8abf26bc616d213a8ff472c563096511bb1d6f98628d"
+    },
+    {
+      "name": "C:/Repos/tractor2025/tractor_rpi/tools/export_telemetry_run.py",
+      "sha256": "fea710b1fc3fa227ed74a99ff146464635eb79d29e76b2eec7860a6771430f29"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/preflight_133154_997304.txt",
+      "sha256": "b102ae8c35fe9fe15b27dab951e61bc13caea5ebc31d353302a9cdac81b7c101"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/preflight_133940_780089.txt",
+      "sha256": "6760036b4529d1cd2da5f0a7861c370986118ff619ab1bf02ed9619d098fc6cc"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/preflight_135531_196167.txt",
+      "sha256": "1de2e3669722004d12cb1c4882a239bf66b04a2fc2518e4f6dbf09a9f5b57ecf"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/preflight_135602_285271.txt",
+      "sha256": "bbc58d2210dfb04daebc4d906bea80a0fa547b8d52c3827e4f65321ddb1cbd45"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/preflight_140210_711065.txt",
+      "sha256": "c15c651cf018375afdefb4c9002989a59a9746e9e843729676ed31dd02193e9c"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/tools/tractor-sensor-replay-template-20261130.html",
+      "sha256": "2438eedd70bc7f3552860ea67b356d324dd33395a3e4322ba88cd9866f4eac88"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/2026-11-30/operator_notes_2026-11-30.txt",
+      "sha256": "3b0ccc2c5ee729061a554450745d33c55a42e8bceb3b256bb5d950227a2c47fd"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/tools/build_tractor01_sensor_replay_20261130.py",
+      "sha256": "eee6a07435b449fe43ad3cf28196108ee3989024b9731460c561c32e5d8f67f7"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/tools/analyze_manual_segments_20261130.py",
+      "sha256": "0a6cf6de345333821f4c1982ff412b41c97fdf91e9dced8242fdf7f3ed6c8979"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/analysis/20261130_manual_sensor_replay/segments_20261130.json",
+      "sha256": "bd8e37faf112ccdd2baa94902fef8c509c6c11efc72ed2d38a7b49bbd26b5a1e"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/analysis/20261130_manual_sensor_replay/pause_investigation_20261130.json",
+      "sha256": "f017d1d2d298348f82f62037cd600cad9190eec673f74f4b705f16183ee3843c"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261130_manual/archive_verification.json",
+      "sha256": "60a29970493a968f9393caa41d25b994440ae1e2237f197b0ea305f24ccba771"
+    }
+  ]
+}

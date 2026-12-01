@@ -1,0 +1,270 @@
+[
+  {
+    "date": "2026-11-28",
+    "window_eastern": [
+      "13:29:21",
+      "13:37:42"
+    ],
+    "complete_events": 22,
+    "median_s": 0.9998879825000131,
+    "p95_s": 2.6002692380002372,
+    "maximum_s": 3.39996561199996,
+    "incomplete_events": 0,
+    "events": [
+      {
+        "loss_eastern": "2026-11-28T13:29:21.931-05:00",
+        "recovery_eastern": "2026-11-28T13:29:22.731-05:00",
+        "complete_in_window": true,
+        "duration_s": 0.7999418510003125,
+        "observed_in_window_s": 0.7998201847076416,
+        "position_healthy_throughout": false
+      },
+      {
+        "loss_eastern": "2026-11-28T13:29:25.931-05:00",
+        "recovery_eastern": "2026-11-28T13:29:27.531-05:00",
+        "complete_in_window": true,
+        "duration_s": 1.6002304990001903,
+        "observed_in_window_s": 1.6002850532531738,
+        "position_healthy_throughout": false
+      },
+      {
+        "loss_eastern": "2026-11-28T13:29:34.731-05:00",
+        "recovery_eastern": "2026-11-28T13:29:36.731-05:00",
+        "complete_in_window": true,
+        "duration_s": 2.0000494850000905,
+        "observed_in_window_s": 2.000058889389038,
+        "position_healthy_throughout": false
+      },
+      {
+        "loss_eastern": "2026-11-28T13:29:41.331-05:00",
+        "recovery_eastern": "2026-11-28T13:29:41.531-05:00",
+        "complete_in_window": true,
+        "duration_s": 0.19992379199993593,
+        "observed_in_window_s": 0.1999340057373047,
+        "position_healthy_throughout": true
+      },
+      {
+        "loss_eastern": "2026-11-28T13:30:59.331-05:00",
+        "recovery_eastern": "2026-11-28T13:31:00.131-05:00",
+        "complete_in_window": true,
+        "duration_s": 0.799960707000082,
+        "observed_in_window_s": 0.7999601364135742,
+        "position_healthy_throughout": false
+      },
+      {
+        "loss_eastern": "2026-11-28T13:31:05.531-05:00",
+        "recovery_eastern": "2026-11-28T13:31:06.331-05:00",
+        "complete_in_window": true,
+        "duration_s": 0.7999205669998446,
+        "observed_in_window_s": 0.7999119758605957,
+        "position_healthy_throughout": false
+      },
+      {
+        "loss_eastern": "2026-11-28T13:31:16.331-05:00",
+        "recovery_eastern": "2026-11-28T13:31:17.331-05:00",
+        "complete_in_window": true,
+        "duration_s": 0.9999072969999361,
+        "observed_in_window_s": 0.9999139308929443,
+        "position_healthy_throughout": true
+      },
+      {
+        "loss_eastern": "2026-11-28T13:31:20.531-05:00",
+        "recovery_eastern": "2026-11-28T13:31:21.331-05:00",
+        "complete_in_window": true,
+        "duration_s": 0.8001289700000598,
+        "observed_in_window_s": 0.8001499176025391,
+        "position_healthy_throughout": false
+      },
+      {
+        "loss_eastern": "2026-11-28T13:33:17.131-05:00",
+        "recovery_eastern": "2026-11-28T13:33:19.331-05:00",
+        "complete_in_window": true,
+        "duration_s": 2.200041625999802,
+        "observed_in_window_s": 2.200068950653076,
+        "position_healthy_throughout": false
+      },
+      {
+        "loss_eastern": "2026-11-28T13:34:13.331-05:00",
+        "recovery_eastern": "2026-11-28T13:34:13.931-05:00",
+        "complete_in_window": true,
+        "duration_s": 0.5998440429998482,
+        "observed_in_window_s": 0.5998280048370361,
+        "position_healthy_throughout": true
+      },
+      {
+        "loss_eastern": "2026-11-28T13:34:14.131-05:00",
+        "recovery_eastern": "2026-11-28T13:34:14.531-05:00",
+        "complete_in_window": true,
+        "duration_s": 0.4001057930004208,
+        "observed_in_window_s": 0.4000890254974365,
+        "position_healthy_throughout": true
+      },
+      {
+        "loss_eastern": "2026-11-28T13:34:20.931-05:00",
+        "recovery_eastern": "2026-11-28T13:34:23.531-05:00",
+        "complete_in_window": true,
+        "duration_s": 2.6002692380002372,
+        "observed_in_window_s": 2.6002919673919678,
+        "position_healthy_throughout": false
+      },
+      {
+        "loss_eastern": "2026-11-28T13:34:23.931-05:00",
+        "recovery_eastern": "2026-11-28T13:34:25.332-05:00",
+        "complete_in_window": true,
+        "duration_s": 1.4001887770000394,
+        "observed_in_window_s": 1.4002368450164795,
+        "position_healthy_throughout": true
+      },
+      {
+        "loss_eastern": "2026-11-28T13:34:32.131-05:00",
+        "recovery_eastern": "2026-11-28T13:34:35.531-05:00",
+        "complete_in_window": true,
+        "duration_s": 3.39996561199996,
+        "observed_in_window_s": 3.3999240398406982,
+        "position_healthy_throughout": false
+      },
+      {
+        "loss_eastern": "2026-11-28T13:34:36.931-05:00",
+        "recovery_eastern": "2026-11-28T13:34:38.931-05:00",
+        "complete_in_window": true,
+        "duration_s": 1.9997405479998633,
+        "observed_in_window_s": 1.9997138977050781,
+        "position_healthy_throughout": false
+      },
+      {
+        "loss_eastern": "2026-11-28T13:34:39.731-05:00",
+        "recovery_eastern": "2026-11-28T13:34:42.331-05:00",
+        "complete_in_window": true,
+        "duration_s": 2.600044302999777,
+        "observed_in_window_s": 2.6000099182128906,
+        "position_healthy_throughout": false
+      },
+      {
+        "loss_eastern": "2026-11-28T13:36:20.531-05:00",
+        "recovery_eastern": "2026-11-28T13:36:22.731-05:00",
+        "complete_in_window": true,
+        "duration_s": 2.2000049639996178,
+        "observed_in_window_s": 2.200014114379883,
+        "position_healthy_throughout": true
+      },
+      {
+        "loss_eastern": "2026-11-28T13:36:23.732-05:00",
+        "recovery_eastern": "2026-11-28T13:36:24.932-05:00",
+        "complete_in_window": true,
+        "duration_s": 1.1999010519998592,
+        "observed_in_window_s": 1.199828863143921,
+        "position_healthy_throughout": true
+      },
+      {
+        "loss_eastern": "2026-11-28T13:36:26.531-05:00",
+        "recovery_eastern": "2026-11-28T13:36:27.331-05:00",
+        "complete_in_window": true,
+        "duration_s": 0.800042699000187,
+        "observed_in_window_s": 0.8000290393829346,
+        "position_healthy_throughout": true
+      },
+      {
+        "loss_eastern": "2026-11-28T13:37:01.531-05:00",
+        "recovery_eastern": "2026-11-28T13:37:02.331-05:00",
+        "complete_in_window": true,
+        "duration_s": 0.799989805000223,
+        "observed_in_window_s": 0.7999911308288574,
+        "position_healthy_throughout": true
+      },
+      {
+        "loss_eastern": "2026-11-28T13:37:29.932-05:00",
+        "recovery_eastern": "2026-11-28T13:37:30.132-05:00",
+        "complete_in_window": true,
+        "duration_s": 0.20011213599991606,
+        "observed_in_window_s": 0.20003604888916016,
+        "position_healthy_throughout": true
+      },
+      {
+        "loss_eastern": "2026-11-28T13:37:30.332-05:00",
+        "recovery_eastern": "2026-11-28T13:37:31.331-05:00",
+        "complete_in_window": true,
+        "duration_s": 0.9998686680000901,
+        "observed_in_window_s": 0.9997889995574951,
+        "position_healthy_throughout": true
+      }
+    ]
+  },
+  {
+    "date": "2026-11-30",
+    "window_eastern": [
+      "14:27:40",
+      "14:39:44"
+    ],
+    "complete_events": 7,
+    "median_s": 1.2498451270002988,
+    "p95_s": 2.6502301419996,
+    "maximum_s": 2.6502301419996,
+    "incomplete_events": 1,
+    "events": [
+      {
+        "loss_eastern": "2026-11-30T14:31:48.583-05:00",
+        "recovery_eastern": "2026-11-30T14:31:49.983-05:00",
+        "complete_in_window": true,
+        "duration_s": 1.4001531500007331,
+        "observed_in_window_s": 1.400156021118164,
+        "position_healthy_throughout": true
+      },
+      {
+        "loss_eastern": "2026-11-30T14:31:59.983-05:00",
+        "recovery_eastern": "2026-11-30T14:32:02.633-05:00",
+        "complete_in_window": true,
+        "duration_s": 2.6502301419996,
+        "observed_in_window_s": 2.6502010822296143,
+        "position_healthy_throughout": false
+      },
+      {
+        "loss_eastern": "2026-11-30T14:32:45.133-05:00",
+        "recovery_eastern": "2026-11-30T14:32:47.383-05:00",
+        "complete_in_window": true,
+        "duration_s": 2.2500441679994765,
+        "observed_in_window_s": 2.2500951290130615,
+        "position_healthy_throughout": false
+      },
+      {
+        "loss_eastern": "2026-11-30T14:33:23.783-05:00",
+        "recovery_eastern": "2026-11-30T14:33:24.733-05:00",
+        "complete_in_window": true,
+        "duration_s": 0.9500233700000535,
+        "observed_in_window_s": 0.9499399662017822,
+        "position_healthy_throughout": false
+      },
+      {
+        "loss_eastern": "2026-11-30T14:34:25.583-05:00",
+        "recovery_eastern": "2026-11-30T14:34:26.383-05:00",
+        "complete_in_window": true,
+        "duration_s": 0.800044188999891,
+        "observed_in_window_s": 0.7999849319458008,
+        "position_healthy_throughout": false
+      },
+      {
+        "loss_eastern": "2026-11-30T14:36:05.933-05:00",
+        "recovery_eastern": "2026-11-30T14:36:06.783-05:00",
+        "complete_in_window": true,
+        "duration_s": 0.8498225719995389,
+        "observed_in_window_s": 0.8498280048370361,
+        "position_healthy_throughout": false
+      },
+      {
+        "loss_eastern": "2026-11-30T14:36:24.533-05:00",
+        "recovery_eastern": "2026-11-30T14:36:25.783-05:00",
+        "complete_in_window": true,
+        "duration_s": 1.2498451270002988,
+        "observed_in_window_s": 1.2498421669006348,
+        "position_healthy_throughout": true
+      },
+      {
+        "loss_eastern": "2026-11-30T14:38:06.333-05:00",
+        "recovery_eastern": null,
+        "complete_in_window": false,
+        "duration_s": null,
+        "observed_in_window_s": 97.6662769317627,
+        "position_healthy_throughout": false
+      }
+    ]
+  }
+]

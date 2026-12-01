@@ -19,6 +19,11 @@ import build_tractor01_imu_replay_20261117 as previous
 HERE = Path(__file__).resolve().parent
 
 
+def file_digest(path):
+    with path.open('rb') as handle:
+        return hashlib.file_digest(handle, 'sha256').hexdigest()
+
+
 def load(root, channel, start, end):
     rows = []
     count = 0
@@ -45,7 +50,11 @@ def lookup(rows):
     return at
 
 
-def build(root, output, start, end):
+def build(root, output, start, end, *, run_date='2026-11-28', operator_notes=None,
+          extra_events=(), template_path=None, additional_sources=()):
+    date_text = dt.date.fromisoformat(run_date).strftime('%B %d, %Y')
+    compact_date = run_date.replace('-', '')
+    replay_name = f'replay_{compact_date}_manual.html'
     if output == root or root in output.parents:
         raise ValueError('Keep derived output outside raw evidence')
     manifests = {p.name: verify(p) for p in sorted(root.glob('telemetry_*'))}
@@ -53,7 +62,7 @@ def build(root, output, start, end):
         raise ValueError('No verified segments')
     for archive in root.glob('*.tgz'):
         expected = archive.with_name(archive.name+'.sha256').read_text().split()[0]
-        if hashlib.sha256(archive.read_bytes()).hexdigest() != expected:
+        if file_digest(archive) != expected:
             raise ValueError('Archive checksum mismatch')
     loaded = {c: load(root, c, start, end) for c in ('imu', 'encoders', 'status', 'pose', 'events', 'gnss')}
     channels = {c: pair[0] for c, pair in loaded.items()}
@@ -108,7 +117,16 @@ def build(root, output, start, end):
                  actual=arb.get('actual_serial_output'),requested=arb.get('requested_mode'),
                  drive=arb.get('joined_drive') if arb.get('joined_mode')==1 else 0 if arb.get('joined_mode')==0 else None,
                  voltage=(st.get('transmission',{}).get('vin_voltage_mV',0)/1000 or None))
-        s['shadowHeading'] = pose(stamp).get('pose',{}).get('heading_deg')
+        observation = pose(stamp)
+        shadow = observation.get('pose',{})
+        s['shadowHeading'] = shadow.get('heading_deg')
+        s['anchorAge'] = shadow.get('heading_anchor_age_s')
+        s['predictionMode'] = observation.get('heading_prediction_mode')
+        s['predictionError'] = ((s['shadowHeading']-s['heading']+180)%360-180
+                                if s['shadowHeading'] is not None and s['heading'] is not None
+                                and shadow.get('quality',{}).get('heading_healthy') is True else None)
+        s['phoneFresh'] = arb.get('phone_link_fresh')
+        s['decisionReason'] = arb.get('exact_reason')
         bucket = math.floor(s['t']/.1)
         changed = pending and (pending['health']!=s['health'] or pending['segment']!=s['segment'])
         if pending and (bucket != last_bucket or changed):
@@ -128,12 +146,18 @@ def build(root, output, start, end):
         name = p.get('event','')
         if start<=stamp<=end and (name=='candidate_ten_second_stop' or 'calibration' in name or 'gap' in name or 'error' in name or 'stale' in name):
             events.append(dict(t=stamp-epoch0,category='recorded',label=name.replace('_',' ')))
-    notes = [('2026-11-28T10:59:00-05:00','Engine off Â· manual steering check, then Pause'),
-             ('2026-11-28T11:01:00-05:00','Engine running Â· two start attempts reported'),
-             ('2026-11-28T11:14:00-05:00','Parked Â· engine off Â· Pause (approximate)')]
+    notes = (operator_notes if operator_notes is not None else
+             [('2026-11-28T13:25:00-05:00','Approximate start of two manual squares'),
+              ('2026-11-28T13:40:00-05:00','Manual run ended; engine off before mask'),
+              ('2026-11-28T13:40:08-05:00','12-second estimator heading mask requested')])
     for stamp,label in notes:
         t = previous.epoch(stamp)-epoch0
-        events.append(dict(t=t,category='operator',label=label+' Â· minute precision',uncertainUntil=t+60))
+        if start <= previous.epoch(stamp) <= end:
+            events.append(dict(t=t,category='operator',label=label))
+    for item in extra_events:
+        stamp = previous.epoch(item['utc'])
+        if start <= stamp <= end:
+            events.append(dict(t=stamp-epoch0,category=item.get('category','analysis'),label=item['label']))
     for g in gaps:
         events.append(dict(t=g['t'],category='gap',label=f"IMU timing gap {g['dt_s']*1000:.1f} ms"))
     times = [s['t'] for s in samples]
@@ -150,23 +174,27 @@ def build(root, output, start, end):
                 HERE/'check_sensor_replay_ui_20261128.cjs',
                 HERE.parents[1]/'tractor_rpi/tools/export_telemetry_run.py']
     sources += list(root.glob('preflight*')) + list(root.glob('*.tgz*'))
-    provenance = [dict(name=p.as_posix(),sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in sources]
+    if template_path is not None:
+        sources.append(template_path)
+    sources += list(root.glob('operator_notes_*.txt'))
+    sources += list(additional_sources)
+    provenance = [dict(name=p.as_posix(),sha256=file_digest(p)) for p in sources]
     deltas = [p['dt_s'] for _,p in imu if p.get('dt_s') is not None]
     summary = dict(rawRows=len(imu),playbackSamples=len(samples),duration_s=samples[-1]['t'],
                    startEpoch=epoch0,median_dt_s=statistics.median(deltas),max_dt_s=max(deltas),
                    counts=counts,health_fraction={k:v/len(imu) for k,v in health_counts.items()},
                    verified_manifests=manifests,origin=list(origin[:2]))
-    payload = dict(title='November 28, 2026 Â· Manual GPS / IMU / encoder replay',run=root.name,
+    payload = dict(title=date_text+' · Manual GPS / IMU / encoder replay',run=root.name,
                    samples=samples,events=events,episodes=episodes,gaps=gaps,metadata=metadata,
                    summary=summary,source=provenance)
-    template = (HERE/'tractor-sensor-replay-template.html').read_text(encoding='utf-8')
+    template = (template_path or HERE/'tractor-sensor-replay-template.html').read_text(encoding='utf-8')
     # Reuse the established shared style/geometry renderer without changing its template global.
     shared = previous.SHARED_TEMPLATE.read_text(encoding='utf-8')
     page = template.replace('__SHARED_STYLE__',shared.split('<style>',1)[1].split('</style>',1)[0])
     page = page.replace('__SHARED_GEOMETRY__',shared[shared.index('function viewport('):shared.index('function drawMap(')])
     page = page.replace('__DATA__',json.dumps(payload,separators=(',',':'),allow_nan=False).replace('<','\\u003c'))
     output.mkdir(parents=True,exist_ok=True)
-    (output/'replay_20261128_manual.html').write_text(page,encoding='utf-8',newline='\n')
+    (output/replay_name).write_text(page,encoding='utf-8',newline='\n')
     (output/'summary.json').write_text(json.dumps(dict(summary=summary,gaps=gaps,episodes=episodes,source=provenance),indent=2)+'\n',encoding='utf-8',newline='\n')
     report = f'''# November 28 manual sensor replay
 

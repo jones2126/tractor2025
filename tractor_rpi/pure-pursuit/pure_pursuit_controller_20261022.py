@@ -130,6 +130,12 @@ CSV_COLUMNS = [
     ("lookahead_dist_m",    "Lookahead distance ld in use this cycle meters"),
     ("yt_m",                "Lateral error signed: + = target left of heading - = right meters"),
     ("cross_track_err_m",   "Absolute cross-track error abs(yt) meters"),
+    # 2026-11-30: additive true route-distance metric; retain legacy yt field.
+    ("route_cross_track_err_m", "Distance from estimated rear axle to active route polyline m"),
+    ("heading_source", "GNSS or IMU_ASSISTED for the heading actually used"),
+    ("heading_assisted_elapsed_s", "Elapsed assisted-heading incident seconds"),
+    ("heading_correction_age_s", "Seconds since software applied heading anchor"),
+    ("heading_measurement_age_s", "Age of GNSS heading used by fallback anchor"),
     ("alpha_deg",           "Heading error angle alpha = asin(yt/ld) degrees"),
     ("delta_deg",           "Steering angle delta: + = turn left - = turn right degrees"),
     ("steer_normalized",    "Normalized steer command sent: +1.0=full left -1.0=full right"),
@@ -594,6 +600,7 @@ class PurePursuit:
 
         # Internal state set by compute_steering(), read by run_live() for logging
         self._last_yt = 0.0
+        self._last_route_cte = None
         self._last_ld = 0.0
         self._last_delta = 0.0
         self._last_target_idx = 0
@@ -820,8 +827,10 @@ class PurePursuit:
 
         end_s = min(self.cumulative_s[-1], self.progress_s + self.tracking_window_m)
         candidates = self._projection_candidates(curr_x, curr_y, curr_h, end_s=end_s)
+        self._last_route_cte = None
         if candidates:
             nearest = min(candidates, key=lambda candidate: candidate["distance"])
+            self._last_route_cte = nearest['distance']
             self.progress_s = max(self.progress_s, nearest["s"])
             self.idx = nearest["segment"]
 
@@ -1045,6 +1054,11 @@ class PurePursuit:
                 }
 
                 if pose is not None:
+                    nav=pose.get('phase1_navigation', {})
+                    row.update(heading_source='IMU_ASSISTED' if nav.get('heading_assisted') else 'GNSS',
+                        heading_assisted_elapsed_s=nav.get('assisted_elapsed_s'),
+                        heading_correction_age_s=nav.get('heading_anchor_age_s'),
+                        heading_measurement_age_s=nav.get('heading_measurement_age_s'))
                     row.update({
                         'lat':                 f"{pose['lat']:.8f}",
                         'lon':                 f"{pose['lon']:.8f}",
@@ -1177,7 +1191,7 @@ class PurePursuit:
                     steer_cmd = self.angle_to_normalized(delta)
                     speed_cmd = self.clamp_speed(v)
                     if pose.get('phase1_navigation', {}).get('heading_assisted') and speed_cmd > 0:
-                        speed_cmd = 0.5
+                        speed_cmd = min(speed_cmd, 0.5)
                     self.send_cmd_vel(speed_cmd, steer_cmd)
 
                     # Recover target lat/lon from local frame for the log
@@ -1201,6 +1215,7 @@ class PurePursuit:
                         'lookahead_dist_m':  f"{self._last_ld:.3f}",
                         'yt_m':              f"{self._last_yt:.4f}",
                         'cross_track_err_m': f"{abs(self._last_yt):.4f}",
+                        'route_cross_track_err_m': self._last_route_cte,
                         'alpha_deg':         f"{alpha_deg:.3f}",
                         'delta_deg':         f"{math.degrees(self._last_delta):.3f}",
                         'steer_normalized':  f"{steer_cmd:+.4f}",

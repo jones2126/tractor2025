@@ -20,7 +20,7 @@ class LatestAnchorTests(unittest.TestCase):
         self.assertEqual(m.heading_anchor,0.)
 
     def test_latest_updates_once_per_native_measurement(self):
-        m=self.model(0.);healthy(m,.2,heading=105.)
+        m=self.model(0.);m.last_imu=.2;healthy(m,.2,heading=105.)
         self.assertEqual(m.heading,105.)
         anchor=m.heading_anchor
         m.correct_from_gnss(.21)
@@ -32,7 +32,7 @@ class LatestAnchorTests(unittest.TestCase):
         m.heading_masked=True;healthy(m,.3,heading=110.)
         self.assertEqual(m.heading,100.)
 
-    def test_fallback_integrates_and_retains_ten_second_budget(self):
+    def test_fallback_integrates_and_retains_five_second_budget(self):
         m=self.model(0.);healthy(m,.01,heading=105.)
         m.heading_masked=True
         nav=None

@@ -1,0 +1,23 @@
+{
+  "status": "DRAFT - UNTESTED IN THE FIELD",
+  "created": "2026-11-30",
+  "source": "field_testing/sites/62_Collins_multi_boundary_20260915/mission_plans/20260928_outer_perimeter_field_test/generated/62_Collins_outer_perimeter_field_test_1mps_20260928.txt",
+  "source_sha256": "b47660b4c74d5e26ca5d9448f069fd7193c068cf62e3c0b62d5c083d9aed4d64",
+  "route_sha256": "b47660b4c74d5e26ca5d9448f069fd7193c068cf62e3c0b62d5c083d9aed4d64",
+  "audit_source": "field_testing/sites/62_Collins_multi_boundary_20260915/mission_plans/20260928_outer_perimeter_field_test/generated/62_Collins_outer_perimeter_field_test_1mps_20260928_audit.csv",
+  "audit_sha256": "54072d526370447f4efd22a84052798543135fc45298e6bda80e983178f5cf25",
+  "waypoints": 3462,
+  "length_m": 689.9494763422143,
+  "geometry": "Byte-identical full boundary used by November 4/11 Auto package; no new coordinates or lookaheads",
+  "maximum_speed_mps": 1.0,
+  "assisted_speed_cap_mps": 0.5,
+  "assisted_limit_s": 5.0,
+  "blades": "OFF",
+  "position_requirement": "RTK Fixed; no encoder position assistance",
+  "assisted_auto_approved": true,
+  "approval_scope": "Al November 30: reuse previously driven boundary for supervised Auto heading-assistance/CTE test; 5 s and 0.5 m/s during assistance",
+  "field_clearance": "Operator re-inspects original route, start and obstacles before motion; no new swept-envelope survey",
+  "primary_measure": "route_cross_track_err_m with heading source, actual output and steering feedback",
+  "legacy_corridor": "Existing 2 m supervisor threshold on legacy lookahead lateral-error field unchanged; it is not surveyed obstacle clearance",
+  "commissioning": "Not field validated; no unattended or blade authorization"
+}

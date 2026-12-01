@@ -90,6 +90,14 @@ closed segments covering preparation, drive and parking, with preflight/pilog
 files; selecting only the last segment can omit the squares. Use the actual
 run date and segment names when packaging. No need to decide those names now.
 
+**Mandatory before shutdown:** follow the
+[field shutdown evidence checklist](../../field_testing/FIELD_SHUTDOWN_EVIDENCE_CHECKLIST.md).
+Copy BOTH `wifi_primary_control_*.jsonl` and `phone_flight_recorder_*.jsonl`
+sessions overlapping the run from the installed phone log directory (default
+`/home/al/field_logs`) into the daily `phone_logs/` folder. Include them with
+operator notes in the archive and verify the off-Pi copy before shutdown.
+Recorder sealing alone does not collect these logs.
+
 ## Review afterward
 
 - Confirm correction ages follow native heading updates, then grow during
