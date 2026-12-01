@@ -9,6 +9,23 @@ service changes, or a mission.
 
 ## December 1 current field checkpoint
 
+**Verified offline result:** downloaded full-day archive130774783bytes matches
+SHA25643ef4e1f83d5bd39a52b064e8ed2511259ee26f6f114960c265a64815277f6b0.
+All121 daily input hashes/eight segment manifests verified; six phone logs.
+Replay/report: site analysis/20261201_imu_boundary_auto. Four actual Auto stops:
+14:34:49.488,14:36:12.611,14:36:45.727 (positionDGPS, healthy heading), and
+14:39:10.017 (RTKFloat plus heading degraded). Phone fresh at all four. Extra
+retry14:36:53.952 was~0.18s before controller stability and latched Auto-not-running;
+Pause14:37:02.901 thenAuto14:37:06.040 resumed. Final five-second pose budget
+expired while already stopped; toggling could not restore support. Both GNSS
+healthy14:41:42.118, but after Manual relocation next2m recovery window was
+11.51m away; a same-phase point~13.58m ahead lay outside permitted progress.
+LaterAuto14:42:46.739 failed inside_route_corridor. Manual return data must not
+be treated as AutoCTE. Actual assisted output observed in three short intervals,
+88rows (~4.4s), CTE median0.103/P950.191/max0.214m; not validation of moving5s
+expiry or full boundary completion. No control policy/code changed in analysis.
+All30 accepted mode selections and timing/geometry limits are in the report.
+
 **Collection interrupted:** ebc15e2 stopped phone, producer, pilog and recorder,
 then incorrectly rejected pilog.timer for lacking MainPID. No archive claimed.
 Initial safe Pause snapshot/diagnostics and all raw files are retained in today's

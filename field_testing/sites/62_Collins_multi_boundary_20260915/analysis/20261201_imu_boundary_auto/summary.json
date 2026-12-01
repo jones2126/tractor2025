@@ -1,0 +1,579 @@
+{
+  "summary": {
+    "rawRows": 115764,
+    "playbackSamples": 10827,
+    "duration_s": 1079.995148856,
+    "startEpoch": 1796153400.002366,
+    "median_dt_s": 0.009413572000084969,
+    "max_dt_s": 0.01418595300015113,
+    "counts": {
+      "imu": 433816,
+      "encoders": 62486,
+      "status": 88417,
+      "pose": 80661,
+      "events": 13096,
+      "gnss": 80661
+    },
+    "health_fraction": {
+      "fresh": 1.0,
+      "fixed": 0.8744601084965965,
+      "heading": 0.6677464496734736,
+      "baselineOk": 0.9773936629694896
+    },
+    "verified_manifests": {
+      "telemetry_180912_474104Z": "74553f3e1a7bd03fb1cc01112b32770adb125c4078609f06af3c7d7997a4b29c",
+      "telemetry_182412_482207Z": "f8c1cb5d4200fbee569c8aade89c39140475cee683064dc0152ca37c53843f15",
+      "telemetry_183912_791682Z": "4ac649a51c0100ebc056bbdbf4c95ce72e67c54f60459cf2492c1bee385e535f",
+      "telemetry_185414_132062Z": "8ab8f46045a1fa7ac3b46b82362896e66e720939475eb84042f9a65974938763",
+      "telemetry_185857_332814Z": "85b6bf139dddc088cc8198a036fad5f40d43fd442f63feec95cd8c52dd813fd7",
+      "telemetry_191506_045588Z": "f8019866aeb5167b26fc7f02e081fc5a140d0809a54656f5323195a9d5cf002e",
+      "telemetry_193006_070494Z": "c22782f7f356e79409c163c2e725cf946b7aaa5fe22cb68fc1347480ba9f5d49",
+      "telemetry_194506_071661Z": "8e9234e75b45642d38642d4bd63a51af8bd3ee589cd80b0207edc146bcbd40ee"
+    },
+    "origin": [
+      40.485752000000005,
+      -80.3321835
+    ]
+  },
+  "gaps": [],
+  "episodes": [
+    {
+      "condition": "heading",
+      "start_s": 289.7009370159999,
+      "end_s": 290.7076395280001,
+      "duration_s": 1.0067025120001745
+    },
+    {
+      "condition": "baselineOk",
+      "start_s": 289.7009370159999,
+      "end_s": 290.7076395280001,
+      "duration_s": 1.0067025120001745
+    },
+    {
+      "condition": "fixed",
+      "start_s": 289.3747057360001,
+      "end_s": 290.89512658600006,
+      "duration_s": 1.5204208499999368
+    },
+    {
+      "condition": "fixed",
+      "start_s": 372.48113610500013,
+      "end_s": 372.89221332399984,
+      "duration_s": 0.41107721899970784
+    },
+    {
+      "condition": "baselineOk",
+      "start_s": 385.1045256039997,
+      "end_s": 385.9063165479997,
+      "duration_s": 0.801790944000004
+    },
+    {
+      "condition": "heading",
+      "start_s": 385.1045256039997,
+      "end_s": 386.7186393769998,
+      "duration_s": 1.6141137730000992
+    },
+    {
+      "condition": "baselineOk",
+      "start_s": 406.11417648099996,
+      "end_s": 406.69361636099984,
+      "duration_s": 0.5794398799998817
+    },
+    {
+      "condition": "heading",
+      "start_s": 406.11417648099996,
+      "end_s": 407.7100863159999,
+      "duration_s": 1.5959098349999294
+    },
+    {
+      "condition": "fixed",
+      "start_s": 405.6761776909998,
+      "end_s": 409.09958774100005,
+      "duration_s": 3.423410050000257
+    },
+    {
+      "condition": "heading",
+      "start_s": 511.70638855900006,
+      "end_s": 512.9188062929998,
+      "duration_s": 1.2124177339997004
+    },
+    {
+      "condition": "fixed",
+      "start_s": 549.9011017309999,
+      "end_s": 550.116520515,
+      "duration_s": 0.21541878400012138
+    },
+    {
+      "condition": "heading",
+      "start_s": 548.3148184450001,
+      "end_s": 684.7208597459999,
+      "duration_s": 136.40604130099973
+    },
+    {
+      "condition": "baselineOk",
+      "start_s": 664.9151403199999,
+      "end_s": 684.7208597459999,
+      "duration_s": 19.805719425999996
+    },
+    {
+      "condition": "heading",
+      "start_s": 691.7084431949997,
+      "end_s": 695.9072376999998,
+      "duration_s": 4.1987945050000235
+    },
+    {
+      "condition": "fixed",
+      "start_s": 575.0994562259998,
+      "end_s": 702.111114457,
+      "duration_s": 127.01165823100018
+    },
+    {
+      "condition": "fixed",
+      "start_s": 753.8883395130001,
+      "end_s": 755.8944956370001,
+      "duration_s": 2.006156123999972
+    },
+    {
+      "condition": "heading",
+      "start_s": 754.9058383189999,
+      "end_s": 757.1268279860001,
+      "duration_s": 2.22098966700014
+    },
+    {
+      "condition": "baselineOk",
+      "start_s": 754.9058383189999,
+      "end_s": 757.1268279860001,
+      "duration_s": 2.22098966700014
+    },
+    {
+      "condition": "fixed",
+      "start_s": 867.1109114759997,
+      "end_s": 868.1086362880001,
+      "duration_s": 0.9977248120003424
+    },
+    {
+      "condition": "heading",
+      "start_s": 844.1324106500001,
+      "end_s": 877.5121322079999,
+      "duration_s": 33.3797215579998
+    },
+    {
+      "condition": "heading",
+      "start_s": 879.5095295289998,
+      "end_s": 883.5120467900001,
+      "duration_s": 4.002517261000321
+    },
+    {
+      "condition": "heading",
+      "start_s": 901.3123439219999,
+      "end_s": 1074.510296429,
+      "duration_s": 173.19795250700008
+    }
+  ],
+  "source": [
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_180912_474104Z/encoders.jsonl",
+      "sha256": "85886f556ec536cf682dcfbe09a78a6cf206fa15338b67c61eecebd571205995"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_180912_474104Z/events.jsonl",
+      "sha256": "aee49b217d85fa357b44f57656759cdc6a323bd29a60e151ff89174f89a2815c"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_180912_474104Z/field.csv",
+      "sha256": "ad775c1bdc82ac671bf96dc21431c8819b40ead27afdf40fc1920c6acc9ad5ff"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_180912_474104Z/gnss.jsonl",
+      "sha256": "5d22ed5b3c96ff232e1544f9fb1f8162f205ce7fe0f7cc3952af2a84bdf69c9d"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_180912_474104Z/imu.jsonl",
+      "sha256": "48389735c4348b3f591b7daaa249887dd0c5fae1c360c284ba14a6db6889d9c2"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_180912_474104Z/metadata.json",
+      "sha256": "736f04b46474edf074c79bc567cd09031cc7a64e0947d2dff69431fc9246dc9f"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_180912_474104Z/pose.jsonl",
+      "sha256": "e94323a63dd834a408178f8087c75e2f48af6474ee6e3c63185ab766f0957bab"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_180912_474104Z/router.jsonl",
+      "sha256": "1819e8a6c9b300d1d91f50ec48037d3c76e7348b3e65fbeb3a06bb4794f10a59"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_180912_474104Z/SHA256SUMS",
+      "sha256": "74553f3e1a7bd03fb1cc01112b32770adb125c4078609f06af3c7d7997a4b29c"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_180912_474104Z/status.jsonl",
+      "sha256": "764550d1ef7f52441aa73075ea0c397e762ae629e46d7b39e5b6db1f9a1a02b8"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_182412_482207Z/encoders.jsonl",
+      "sha256": "2aa95de29beebc652821267f1d8a71d12c3cba986dd95a25546029e965ef3e9a"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_182412_482207Z/events.jsonl",
+      "sha256": "6b670b274e068d1a3dec2606b85d34f8a6aadb6b677747beee575339cf906b47"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_182412_482207Z/field.csv",
+      "sha256": "27ae9ec90637ae9af4cabaa7fd6c64660e8944a4d51b8f654bae569cc80b7d0d"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_182412_482207Z/gnss.jsonl",
+      "sha256": "c884baf87c82d76769b66272466004bc4f4b626e12e7b1908f686efdaad79735"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_182412_482207Z/imu.jsonl",
+      "sha256": "83c95f171f0b3fc3f8a3b1b3192440fccd771b520c61be4977d77c81a201054d"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_182412_482207Z/metadata.json",
+      "sha256": "1d8c09ce52fa21ed93571b3cf22b1c54e006182c2ce6442e345b506491987bc5"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_182412_482207Z/pose.jsonl",
+      "sha256": "bc440ca5db2811342741c8d9d339fceba0d0e0ccda47c7a11c440d5894f9cf3d"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_182412_482207Z/router.jsonl",
+      "sha256": "95bcafbb3e6663b64224d40af86aafbf3e1fa180c9b9d83806549e11cfbdc5ba"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_182412_482207Z/SHA256SUMS",
+      "sha256": "f8c1cb5d4200fbee569c8aade89c39140475cee683064dc0152ca37c53843f15"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_182412_482207Z/status.jsonl",
+      "sha256": "cee557a9e2fddea3c994d56ca7c0ef15e6c0302015d83e3c8df593ce24632160"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_183912_791682Z/encoders.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_183912_791682Z/events.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_183912_791682Z/field.csv",
+      "sha256": "c3a59b193590485102596204aaf6d57d3f2a1acefec5ca4a7895f55a4deaf2d8"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_183912_791682Z/gnss.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_183912_791682Z/imu.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_183912_791682Z/metadata.json",
+      "sha256": "5e2c96a051a8cae850bbaf16a5a0a44df6f3533a077601409fbaa700e63aa7d5"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_183912_791682Z/pose.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_183912_791682Z/router.jsonl",
+      "sha256": "01dc7b633dcdeba3ff2be4d9948874ce7ef921518a3f2fa51e9f83f463b21de8"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_183912_791682Z/SHA256SUMS",
+      "sha256": "4ac649a51c0100ebc056bbdbf4c95ce72e67c54f60459cf2492c1bee385e535f"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_183912_791682Z/status.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_185414_132062Z/encoders.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_185414_132062Z/events.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_185414_132062Z/field.csv",
+      "sha256": "c3a59b193590485102596204aaf6d57d3f2a1acefec5ca4a7895f55a4deaf2d8"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_185414_132062Z/gnss.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_185414_132062Z/imu.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_185414_132062Z/metadata.json",
+      "sha256": "913268e9e09e3d5fe6a866a16b9c4c1257b9729b7f831a0d237cb0fdd65e8bae"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_185414_132062Z/pose.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_185414_132062Z/router.jsonl",
+      "sha256": "65f8d834c780beb41fd1cea2c33c97aec3b38177987c4f17f029b74228634377"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_185414_132062Z/SHA256SUMS",
+      "sha256": "8ab8f46045a1fa7ac3b46b82362896e66e720939475eb84042f9a65974938763"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_185414_132062Z/status.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_185857_332814Z/encoders.jsonl",
+      "sha256": "d12e280341df5cab084d27cae9d127d62a41cba18897036a3ec1717fbeaf5b9e"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_185857_332814Z/events.jsonl",
+      "sha256": "6eeb218487928949f43c055f0152f6673efa3ae0299f6734ea061120d6320dd0"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_185857_332814Z/field.csv",
+      "sha256": "03307a1dae58f04111230931d2b8d5621851f5eaf7e51188944957bd42a616ee"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_185857_332814Z/gnss.jsonl",
+      "sha256": "cc3e12ecec0192cd7b319264c39e73740998b620ca2eb132337dffc1802b0e3a"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_185857_332814Z/imu.jsonl",
+      "sha256": "6e7227cc1f0d93c8828ea07f024d57548627e9c9885d91e7654a5c2611d9c954"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_185857_332814Z/metadata.json",
+      "sha256": "3278524d4bc98e597540f6a3ccfba0aa7e79b2417c1cb1688015d96b1083a1a1"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_185857_332814Z/pose.jsonl",
+      "sha256": "6ab98a21aacd449abfdfba4568bde87b4e0d1c714dc1d23008250938f0802250"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_185857_332814Z/router.jsonl",
+      "sha256": "285b1eaff10382564a805fd44100566cc5c1e5edc72a30ab6937ac3e435ffe17"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_185857_332814Z/SHA256SUMS",
+      "sha256": "85b6bf139dddc088cc8198a036fad5f40d43fd442f63feec95cd8c52dd813fd7"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_185857_332814Z/status.jsonl",
+      "sha256": "37a038bbb153f58cc533a24cc0515624a1805f8c3417a3c19f203e91337e71d9"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_191506_045588Z/encoders.jsonl",
+      "sha256": "3cc69bd28fd9e377cab21c82e1ee5d506583add673441eeb94536a6adb00ac9c"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_191506_045588Z/events.jsonl",
+      "sha256": "fe6b67dde86bbdab26bae95da0894653c476fefd3954ec0be5312013c81480f6"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_191506_045588Z/field.csv",
+      "sha256": "228903b47345adcfb34dc55d46f1717e6a0c93e2eeebf7fe68f39da5b0e51a49"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_191506_045588Z/gnss.jsonl",
+      "sha256": "265a9f65bb3ec5ed503cc48d01e7fcd02cc2d21911150a5da989c46be63276d5"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_191506_045588Z/imu.jsonl",
+      "sha256": "fb3733b761bf03bf3b9ca41420078acfe2ceb4dccf5704fbb1728e13737a4cb0"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_191506_045588Z/metadata.json",
+      "sha256": "afd6354943602481d40b7b2089bb96b42a45ef24da9afe34425ed7b8aa8e9051"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_191506_045588Z/pose.jsonl",
+      "sha256": "9a2814b1b9c0585847835f48f4eb8ea4822344d4dcfe7160d1491b4a9c5b128a"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_191506_045588Z/router.jsonl",
+      "sha256": "12def073d97f8b9d313c3c6536776882ce56ab92bfd8b6a3683fc80e3b59a6d9"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_191506_045588Z/SHA256SUMS",
+      "sha256": "f8019866aeb5167b26fc7f02e081fc5a140d0809a54656f5323195a9d5cf002e"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_191506_045588Z/status.jsonl",
+      "sha256": "30d5ad6cf34f1f4b1a26d6040836726835e589c864a05b655b1a29d89c78cbd7"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_193006_070494Z/encoders.jsonl",
+      "sha256": "056b455eb7d1254a01f2aa4d398d1fd806965d6415228df7b515c15fae0b3fc8"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_193006_070494Z/events.jsonl",
+      "sha256": "a3af0bec9ea08af68cf4cd609271c616293a220439199a050e5e7fc65cf9ff8b"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_193006_070494Z/field.csv",
+      "sha256": "4aaf3f8f4f67a34a0bf1ce22b1b7a2230e80b54cd18fa3d0ffd4f9b587845b45"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_193006_070494Z/gnss.jsonl",
+      "sha256": "3aff2f0d6bc301576f8d2557b8b73143a27c27638d91c701bb60f2eaa199b2f1"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_193006_070494Z/imu.jsonl",
+      "sha256": "f72c51056852904d035b621e256990b078e26bf0e6c0479130a2cc024876f779"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_193006_070494Z/metadata.json",
+      "sha256": "e62de4e7a5d3b99fc6fa1c1c18a605c36783e98869f9ae31c572223516eefd67"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_193006_070494Z/pose.jsonl",
+      "sha256": "d05a3dacf7c048f62a534ca507c83f54219a723447ab58081693edbfedf1942b"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_193006_070494Z/router.jsonl",
+      "sha256": "a2220561377207dd6923677c79e231ca2f251ba93f19902d8e27511057711611"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_193006_070494Z/SHA256SUMS",
+      "sha256": "c22782f7f356e79409c163c2e725cf946b7aaa5fe22cb68fc1347480ba9f5d49"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_193006_070494Z/status.jsonl",
+      "sha256": "a15f8e0b1815b2f78a16fbc49191f47c4f48d168cf049d13ed0913b90040619e"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_194506_071661Z/encoders.jsonl",
+      "sha256": "b1184535dfa20b9b0b3757c484c048648ca74de267dde32a74dfdb480af47046"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_194506_071661Z/events.jsonl",
+      "sha256": "f8e79a40d7d77deb041e4e2fcac09e4e04f0a06c704a4fe8d5190d8d56ce95b8"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_194506_071661Z/field.csv",
+      "sha256": "769108dd0aa34c66e2b863d333443c38d617a2069bbc54e5a293b450d90e69e0"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_194506_071661Z/gnss.jsonl",
+      "sha256": "92660c9dd1424fe598ea589579755275a8ab1894fd2ddafa241268d3d51bd370"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_194506_071661Z/imu.jsonl",
+      "sha256": "14606e8ec9b4f1497bbc87298e9879193535852f8ad61e3b3aeb6caa2e04776c"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_194506_071661Z/metadata.json",
+      "sha256": "377631bac0d98643aab12237cbc747f3c4d061530637fb6b105352815aded692"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_194506_071661Z/pose.jsonl",
+      "sha256": "4c9ee057fac2ce388d10dd4b631803158da26702c53b1aa4c9449ccb825f4d72"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_194506_071661Z/router.jsonl",
+      "sha256": "a8788c7b7071476a71c8f32d0b2b5d07afd2d5f54f798b34de62f4f4f0fe1267"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_194506_071661Z/SHA256SUMS",
+      "sha256": "8e9234e75b45642d38642d4bd63a51af8bd3ee589cd80b0207edc146bcbd40ee"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/telemetry_194506_071661Z/status.jsonl",
+      "sha256": "f71e130902bcc385381357821b3e7abe80b9bc76393f535adf706ff7acf4eb81"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/tools/build_tractor01_sensor_replay_20261128.py",
+      "sha256": "828e5d35fd4ba8325e5a53e0436970dd7d7a03d14b2aa11e01be814a20766e71"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/tools/tractor-sensor-replay-template.html",
+      "sha256": "587170723665c37bc72c34ed50f49e27a591686350f878c76cd041a5fd3df4c1"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/tools/build_tractor01_imu_replay_20261117.py",
+      "sha256": "8f0ef88ef99f1e632a407241f627fcddb6fd769e6b3ff97e03c7886e044ccc4c"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/tools/tractor-mission-replay-template.html",
+      "sha256": "9047b9dc0c665e0fdbbc180a4045810be094d84b23952135272af3ab95af7e82"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/tools/build_tractor_mission_replays_20260919.py",
+      "sha256": "108f2ea19feba28d11c19d37e7485da535c13e06321e37161cb4bb3c05334d93"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/tools/check_sensor_replay_ui_20261128.cjs",
+      "sha256": "3685e9f3cdcd1e33565c8abf26bc616d213a8ff472c563096511bb1d6f98628d"
+    },
+    {
+      "name": "C:/Repos/tractor2025/tractor_rpi/tools/export_telemetry_run.py",
+      "sha256": "fea710b1fc3fa227ed74a99ff146464635eb79d29e76b2eec7860a6771430f29"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/preflight_132300_187958.txt",
+      "sha256": "d61c75f90845d0550ad6ab844198c8b4b79efdc4604db566e6bb3bef067ec0f2"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/preflight_135908_827960.txt",
+      "sha256": "95ec155d665a89b45711c5596df76face97f8003a2484814b29388b89adf9399"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/preflight_140308_650905.txt",
+      "sha256": "bfcf6519bb8f2a19cafb2ffbfcc461604673f96ac329c3195e943348eee51f9e"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/preflight_141726_199578.txt",
+      "sha256": "492afd5dc88f63cba9b570e1070597f50192ce4f8610c860a4c06c862d5a4f14"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/preflight_141757_482882.txt",
+      "sha256": "4159eb448ab1dfbd93fbd1cbb4369ebc40fc96f64a2ad094d5ea1ab6a3200dfd"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/preflight_143248_310267.txt",
+      "sha256": "d9c23f5a327ff6105c573f0a29a196a807e782e9fd94129e3f55d55836417184"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/tools/tractor-sensor-replay-template-20261201.html",
+      "sha256": "c70e70740f8f5de8d0e4f85215c66c304b464b5c56acd8b2b8a5b3c1d52e9ebb"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/tools/build_boundary_auto_replay_20261201.py",
+      "sha256": "17dfd9b3c528e810102b5f09cba5a7f31e0343f1853a2becda65c3ce9985e47e"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/tools/analyze_boundary_auto_20261201.py",
+      "sha256": "3c79155cddd373a4e19ca82f69ee85fa55cd82912e5e8e06ffa2e557963619af"
+    },
+    {
+      "name": "C:/Repos/tractor2025/field_testing/tools/write_boundary_auto_report_20261201.py",
+      "sha256": "1988da8576a2332d29b7b4e43db8d6b14f917ccfe483840bb8ac359654a34023"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/analysis/20261201_imu_boundary_auto/analysis.json",
+      "sha256": "336df1fc1691755bfcc9773990c05c4af0e6cc50d26c147c044300f5640cb0a3"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/archive_verification.json",
+      "sha256": "80de8b0cb7ba1b3eeb2b093a591b10168b0e76fde8e18e35459cfe71a6879cd1"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/phase1_dashboard_193300Z.txt",
+      "sha256": "f7611d49887f8e79ad6d9064ecd0132838691f9d0702b8f4a7c4ed86de391878"
+    },
+    {
+      "name": "field_testing/sites/62_Collins_multi_boundary_20260915/runs/20261201_imu_boundary_auto/2026-12-01/phase1_pursuit_193300Z.csv",
+      "sha256": "1ac01244e98f08e6af36cc1770dffd462d6747610527b5f0ffe1ce00e04233b9"
+    }
+  ]
+}

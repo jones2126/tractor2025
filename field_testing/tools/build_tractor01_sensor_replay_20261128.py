@@ -51,10 +51,11 @@ def lookup(rows):
 
 
 def build(root, output, start, end, *, run_date='2026-11-28', operator_notes=None,
-          extra_events=(), template_path=None, additional_sources=()):
+          extra_events=(), template_path=None, additional_sources=(),
+          sample_enricher=None,payload_extra=None,replay_label='Manual',replay_filename=None):
     date_text = dt.date.fromisoformat(run_date).strftime('%B %d, %Y')
     compact_date = run_date.replace('-', '')
-    replay_name = f'replay_{compact_date}_manual.html'
+    replay_name = replay_filename or f'replay_{compact_date}_manual.html'
     if output == root or root in output.parents:
         raise ValueError('Keep derived output outside raw evidence')
     manifests = {p.name: verify(p) for p in sorted(root.glob('telemetry_*'))}
@@ -127,6 +128,7 @@ def build(root, output, start, end, *, run_date='2026-11-28', operator_notes=Non
                                 and shadow.get('quality',{}).get('heading_healthy') is True else None)
         s['phoneFresh'] = arb.get('phone_link_fresh')
         s['decisionReason'] = arb.get('exact_reason')
+        if sample_enricher is not None:s.update(sample_enricher(stamp))
         bucket = math.floor(s['t']/.1)
         changed = pending and (pending['health']!=s['health'] or pending['segment']!=s['segment'])
         if pending and (bucket != last_bucket or changed):
@@ -184,9 +186,10 @@ def build(root, output, start, end, *, run_date='2026-11-28', operator_notes=Non
                    startEpoch=epoch0,median_dt_s=statistics.median(deltas),max_dt_s=max(deltas),
                    counts=counts,health_fraction={k:v/len(imu) for k,v in health_counts.items()},
                    verified_manifests=manifests,origin=list(origin[:2]))
-    payload = dict(title=date_text+' · Manual GPS / IMU / encoder replay',run=root.name,
+    payload = dict(title=date_text+' · '+replay_label+' GPS / IMU / encoder replay',run=root.name,
                    samples=samples,events=events,episodes=episodes,gaps=gaps,metadata=metadata,
                    summary=summary,source=provenance)
+    if payload_extra is not None:payload.update(payload_extra(summary))
     template = (template_path or HERE/'tractor-sensor-replay-template.html').read_text(encoding='utf-8')
     # Reuse the established shared style/geometry renderer without changing its template global.
     shared = previous.SHARED_TEMPLATE.read_text(encoding='utf-8')

@@ -29,6 +29,7 @@ field_testing/sites/**/analysis/20261119_manual_sensor_replay/** -text -eol
 field_testing/sites/**/analysis/20261128_manual_sensor_replay/** -text -eol
 field_testing/sites/**/analysis/20261130_manual_sensor_replay/** -text -eol
 field_testing/sites/**/analysis/20261130_heading_readiness/** -text -eol
+field_testing/sites/**/analysis/20261201_imu_boundary_auto/** -text -eol
 field_testing/sites/**/analysis/20261120_*/** -text -eol
 obsidian_vault/**/20261117_pose_producer_review/current_navigation_udp_fields_20261117.csv -text -eol
 
