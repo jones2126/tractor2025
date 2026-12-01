@@ -531,6 +531,59 @@ collection paths. Legacy archive and all 33 file hashes were independently verif
 
 ### Mission compatibility boundary
 
+#### Current operator mission-start sequence — December 1, 2026
+
+Use this sequence for the IMU-assisted boundary test. Al explicitly requires
+dashboard and voice guidance before driving to the start, and physical
+transmission disengagement while starting/checking the mission controller.
+
+1. Engine OFF, stopped, blades OFF, handheld PAUSE: current startup hooks and
+   `enable --boundary-auto --stationary-engine-off-pause` must finish with the
+   final canonical preflight PASS. Calibration and both encoders must pass.
+2. Start engine, blades remain OFF. Start the current boundary dashboard in a
+   dedicated PuTTY window with
+   `python3 -m tractor_rpi.tools.phase1_heading.field_test_20261125 dashboard --boundary-auto`.
+   Keep the window open; open its keyed URL (local LAN preferred) and click
+   **START VOICE GUIDANCE**. Voice is browser speech from this dashboard, not
+   the NAS voice-note proof of concept or a separate control service.
+3. Inspect the start/route, then use handheld MANUAL with transmission engaged
+   to reach the known start using the dashboard/voice guidance. Stop securely,
+   return handheld to PAUSE, then physically disengage the transmission using
+   the established mechanical release procedure. Only operate the release
+   while stopped. Physical disengagement differs from JRK neutral or software
+   Pause and is not sensed/verified by the dashboard.
+4. Click **Start Mission** in the current boundary dashboard and accept its
+   confirmation. This starts the current proposal-only Pure Pursuit controller
+   in PAUSE, performs fresh preflight without restarting calibration/services,
+   and records the pursuit CSV/transcript in the dated folder. It does not
+   select AUTO. Do not additionally run a second controller in another PuTTY.
+5. Keep transmission disengaged and handheld PAUSE until the dashboard reports
+   **READY FOR GUARDED AUTO**, with fresh controller/status, preflight PASS and
+   healthy control path. Before controller startup, no controller telemetry is
+   expected; after startup its absence is a fault to resolve.
+6. While still stopped in handheld PAUSE, physically engage the transmission,
+   ensure the route ahead is clear, then select **AUTO on the handheld**. Start
+   Mission and AUTO are separate operations. If any check fails, stay in Pause;
+   do not engage for Auto or force progress by cycling Auto.
+7. Mission uses confirmed RTK position, healthy GNSS heading or <5 s IMU heading
+   assistance capped at0.5m/s. Observe route CTE, actual steering and status.
+   Voice guides/informs; it never grants or restores motion authority.
+
+The dashboard adapter is
+`tractor_rpi/tools/phase1_heading/boundary_dashboard_20261201.py`, loaded by the
+existing field tool. It reuses existing dashboard/voice and authenticated Start
+handling, launches the current boundary starter and uses the continuous boot
+recorder. It does NOT call the old private-logger launcher. Existing frozen
+production/review dashboards are historical for this test. Closing this current
+dashboard stops its child controller; keep both handheld and window available.
+Pause readiness includes a read-only geometry/zero-proposal health feed. When
+the supported-pose controller is otherwise ready and waiting only for operator
+Pause to change, the safety transport reports an active controller process with
+zero speed/steer; dashboard state remains WAITING. It cannot promote a positive
+proposal or select Auto. This prevents startup health from depending on prior
+Auto motion. Existing bridge service/authority is unchanged.
+Desktop tests are not field commissioning. Blades remain OFF throughout.
+
 The frozen November 4 launcher/controller/dashboard package is retained for
 provenance. Its launcher starts a private logger and uses an old UDP-binding
 preflight, so **do not run it unchanged with the boot recorder**. A reviewed

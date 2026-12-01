@@ -9,6 +9,23 @@ service changes, or a mission.
 
 ## December 1 current field checkpoint
 
+**Latest field result:** startup revision3ed029a installed by Al. On service
+restart it found no owner, saw initial silence, reauthorized only left5879620,
+and reported LEFT_RECOVERED with41 advancing ENC samples. Subsequent boundary
+enable passed initial and post-restart canonical preflights at14:17/14:18 Eastern:
+both wheels50samples/5s, calibrated IMU, latest-native anchors, EKF OFF and recorder
+healthy. This proves stationary recovery, not a successful new cold boot.
+
+Al corrected the operator sequence: engine start; dashboard; START VOICE GUIDANCE;
+Manual drive to start; stop/handheld PAUSE; physically disengage transmission;
+dashboard Start Mission; wait for preflight PASS and READY FOR GUARDED AUTO;
+while still PAUSE engage transmission; then select handheld AUTO. Never operate
+the mechanical release while moving. It is not sensed by JRK telemetry.
+Dashboard/voice adapter and current-starter integration prepared December1;
+not yet field tested. Use `field_test_20261125 dashboard --boundary-auto`, not
+the frozen old dashboard/private-logger launcher. See AGENTS.md's current
+operator mission-start sequence. Voice is dashboard browser speech, not voice notes.
+
 **Latest:** Al uploaded left_encoder_dual_address_20261201 successfully, then
 captured regular 100 ms ENC,L rows, valid0x40, discovery_attempts=1 and no errors.
 This verifies normal acquisition, not retry-after-delay behavior. Al then fully

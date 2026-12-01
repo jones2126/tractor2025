@@ -63,34 +63,54 @@ is still settling, remain engine OFF and follow the reported failed check; do
 not start the engine until IMU calibration/alignment and both encoders pass.
 No new firmware upload is needed. Reboot removes the temporary test settings.
 
-4. Inspect route/start/obstacles and ensure space for stopping. Start engine;
-   use Manual to reach the known mission start, then return to Pause. Keep the
-   handheld connected through the GL router. Confirm local steering control.
-5. Start the controller while still in Pause (as `al`, not sudo):
+4. Start engine with blades OFF. Open a dedicated PuTTY window and start the
+   current dashboard (as `al`, not sudo):
 
 ```bash
-cd /home/al/tractor2025 && python3 -m tractor_rpi.tools.phase1_heading.field_test_20261125 run --boundary-auto
+cd /home/al/tractor2025 && python3 -m tractor_rpi.tools.phase1_heading.field_test_20261125 dashboard --boundary-auto
 ```
 
-The tool checks fresh supported confirmed heading, revised 5 s/source-alignment
-contract, runtime route hash/settings, duplicate controller and full preflight
-without rearming engine-off calibration. It requests the existing typed run
-confirmation, starts proposal-only Pure Pursuit and writes a dated pursuit CSV.
-Start the controller in Pause, wait for its ready/healthy feedback, then select
-Auto on the handheld. Do not start motion merely because verification passed.
+Open the printed keyed dashboard URL (local192.168.8.20:8088 preferred on GL
+router; ZeroTier192.168.193.76:8088 for maintenance access). Keep PuTTY open.
+Click **START VOICE GUIDANCE** and confirm it is audible. This is browser speech,
+not the separate voice-note project. Before controller start, absent controller
+telemetry is expected. The dashboard itself does not start movement.
 
-6. Observe actual CTE/steering. Pause immediately for unexpected steering, route
+5. Inspect route/start/obstacles and use handheld MANUAL, transmission engaged,
+   to reach the known start with dashboard/voice guidance. Stop securely, select
+   handheld PAUSE, then physically disengage the transmission using the established
+   mechanical release procedure. Do not operate the release while moving. It is
+   separate from JRK neutral/software Pause and not sensed by this software.
+6. Click **Start Mission** in this dashboard and accept its confirmation. The
+   current starter checks fresh confirmed pose, revised 5 s/source-alignment
+   contract, runtime route identity, duplicate controller and full preflight
+   without rearming calibration. It starts proposal-only Pure Pursuit, writes
+   dated pursuit CSV/transcript and keeps actual output in handheld PAUSE. Do
+   not start another controller from PuTTY. Do not use the old production
+   dashboard whose Start button calls the competing private-logger launcher.
+7. Leave transmission disengaged and handheld PAUSE until preflight PASS and
+   **READY FOR GUARDED AUTO**, with fresh controller/bridge health. Then, while
+   still stopped in PAUSE, physically engage transmission, ensure clear route,
+   and select AUTO on the handheld. Start Mission is not an Auto command.
+
+8. Observe actual CTE/steering. Pause immediately for unexpected steering, route
    departure, speed, obstacle approach or control-link trouble. Expect an Auto
    stop for RTK position loss or heading assistance lasting 5 s. After a safety
    latch, use the established stopped-Pause acknowledgement and controller
    reacquisition; never repeatedly switch to Auto to force progress.
-7. At completion select Pause before Manual, park, engine OFF, `mark` observations,
+9. At completion select Pause before Manual, park, engine OFF, `mark` observations,
    leave stationary capture, then close the controller. Seal/copy all recorder
    segments, pursuit CSV, preflight, pilog, operator notes and BOTH phone-log
    families. Follow `field_testing/FIELD_SHUTDOWN_EVIDENCE_CHECKLIST.md`; verify
    off-Pi archive before shutdown. No second UDP 6009 logger.
 
 ## Rollback
+
+December1 dashboard/voice integration: 74 targeted workflow, controller and safety
+tests passed, plus generated dashboard JavaScript syntax check. Real browser/
+field operation remains to be observed. Pulling this dashboard-only workflow
+update after a successful activation does not require repeating enable or
+restarting producer/bridge; new controller code is loaded when Start Mission runs.
 
 Desktop verification: **166 targeted tests passed** November 30, including
 delayed heading correction, exact 5 s expiry/latching, speed cap/zero preservation,

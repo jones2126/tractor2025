@@ -92,6 +92,17 @@ class SafetyDuplicatingSocket:
                 # proposal in those states.
                 payload.setdefault("speed_cmd_mps", 0.0)
                 payload.setdefault("steer_normalized", 0.0)
+                # 2026-12-01: armed process in operator Pause is actively
+                # producing a zero proposal. This avoids an Auto-transition
+                # race while the controller observes the new operator mode.
+                # Dashboard retains WAITING; only the safety-feed process
+                # state is RUNNING. No positive proposal is promoted here.
+                if (payload.get('ready_in_operator_pause') is True
+                        and payload.get('controller_state')=='WAITING'
+                        and payload.get('driving') is False
+                        and payload.get('speed_cmd_mps')==0
+                        and payload.get('steer_normalized')==0):
+                    payload['controller_state']='RUNNING'
                 self._socket.sendto(
                     json.dumps(payload, separators=(",", ":")).encode("utf-8"),
                     ("127.0.0.1", self._safety_port),

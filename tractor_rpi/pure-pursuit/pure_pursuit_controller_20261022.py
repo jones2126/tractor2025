@@ -815,6 +815,18 @@ class PurePursuit:
 
     # -- core Pure Pursuit ---------------------------------------------------
 
+    def tracking_preview(self, x, y, heading):
+        """2026-12-01: read-only Pause health; no route advance or motion proposal."""
+        candidates=self._projection_candidates(x,y,heading,
+            end_s=min(self.cumulative_s[-1],self.progress_s+self.tracking_window_m))
+        if not candidates:return {}
+        nearest=min(candidates,key=lambda c:c['distance'])
+        local,_=self._interpolate_path(nearest['s'])
+        target,_=self._interpolate_path(nearest['s']+max(.05,local[3]))
+        dx,dy=target[0]-x,target[1]-y
+        return dict(route_cross_track_err_m=nearest['distance'],
+                    cross_track_err_m=abs(-dx*math.sin(heading)+dy*math.cos(heading)))
+
     def compute_steering(self, curr_x, curr_y, curr_h):
         """Advance monotonically, then steer to an arc-length lookahead point."""
         if self.goal_reached or len(self.path) < 2:
@@ -1082,6 +1094,12 @@ class PurePursuit:
                         'gps_age_s':           f"{pose['age']:.3f}",
                         'actual_speed_mps':    pose.get('speed_mps'),
                     })
+                    if pose.get('phase1_navigation'):
+                        # Let the bridge/dashboard validate current geometry in
+                        # Pause; without this the safety feed waited for Auto,
+                        # while the dashboard waited for the feed to allow Auto.
+                        px,py,ph=self.gps_to_base(pose['lat'],pose['lon'],pose['heading_rad'])
+                        row.update(self.tracking_preview(px,py,ph))
 
                 if software_paused:
                     self.reacquire_state = "REQUIRED"
@@ -1259,6 +1277,9 @@ class PurePursuit:
                         'PAUSED' if software_paused else
                         ('WAITING' if (not ok or not handheld_ok) else 'RUNNING')
                     )
+                    live['ready_in_operator_pause']=bool(
+                        pose and pose.get('phase1_navigation') and ok and not software_paused
+                        and handheld_reason=='Wi-Fi control mode=PAUSE')
                     try:
                         telemetry_sock.sendto(
                             json.dumps(live).encode('utf-8'),

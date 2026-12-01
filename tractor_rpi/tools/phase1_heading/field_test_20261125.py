@@ -83,7 +83,8 @@ def require_boundary_runtime(meta):
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=['verify','enable','run','mask-heading','disable'])
+    parser.add_argument('action',choices=['verify','enable','run','mask-heading','disable','dashboard'])
+    parser.add_argument('--dashboard',action='store_true',help='Internal authenticated dashboard-start path; run only')
     parser.add_argument('--stationary-engine-off-pause',action='store_true')
     candidates = parser.add_mutually_exclusive_group()
     candidates.add_argument('--ekf-observation', action='store_true',
@@ -94,6 +95,8 @@ def main(argv=None):
     parser.add_argument('--boundary-auto',action='store_true',
                         help='2026-11-30 full previously driven boundary, 5 s IMU allowance, CTE/steering test')
     args=parser.parse_args(argv)
+    if args.dashboard and (args.action!='run' or not args.boundary_auto):
+        parser.error('--dashboard requires run --boundary-auto')
     if args.ekf_observation and args.action != 'enable':
         parser.error('--ekf-observation applies only to enable')
     if args.latest_heading_anchor and args.action != 'enable':
@@ -104,6 +107,10 @@ def main(argv=None):
     meta=verify(package) if args.boundary_auto else verify()
     if args.action=='verify':
         print(json.dumps(meta,indent=2));return
+    if args.action=='dashboard':
+        if not args.boundary_auto:parser.error('dashboard requires --boundary-auto')
+        from tractor_rpi.tools.phase1_heading.boundary_dashboard_20261201 import main as dashboard_main
+        dashboard_main();return
     if args.action in ('enable','disable'):
         if not args.stationary_engine_off_pause:
             parser.error('Stop, engine OFF, blades OFF, handheld Pause; supply --stationary-engine-off-pause')
@@ -164,11 +171,12 @@ def main(argv=None):
         # Engine may now be running: do not arm/restart calibration here.
         run(*[v for v in PREFLIGHT if v!='--confirm-engine-off'])
     # Run as al, never via sudo: keep controller logs operator-owned.
-    if input('Inspect route and start position; blades OFF. Type RUN PHASE1 BLADES OFF: ')!='RUN PHASE1 BLADES OFF':
+    if not args.dashboard and input('Inspect route and start position; blades OFF. Type RUN PHASE1 BLADES OFF: ')!='RUN PHASE1 BLADES OFF':
         raise SystemExit('Aborted')
     day=dt.datetime.now(ZoneInfo('America/New_York')).strftime('%Y-%m-%d')
     folder=Path('/home/al/field_logs')/day;folder.mkdir(parents=True,exist_ok=True)
     stamp=dt.datetime.now(dt.timezone.utc).strftime('%H%M%SZ')
+    if args.dashboard:print('RUN_TRANSCRIPT: '+str(folder/f'phase1_dashboard_{stamp}.txt'),flush=True)
     controller=ROOT/'tractor_rpi/pure-pursuit/pure_pursuit_arbitrator_feed_20261031.py'
     controller_args=[sys.executable,str(controller),str(package/'mission.txt'),
         '--arbitrator-safety-port','6015','--arbitrator-proposal-only','--phase1-supported-pose',
