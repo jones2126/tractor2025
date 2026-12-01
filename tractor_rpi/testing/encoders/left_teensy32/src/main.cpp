@@ -12,7 +12,7 @@
 
 #define WHEEL_LEFT 1   // 1 = left (sensor gear reversed), 0 = right
 
-// 2026-11-28: normal builds select exactly one validated startup address.
+// 2026-12-01: retry initial discovery indefinitely; lock after first selection.
 // AS5048_ADDRESS may still be defined by the explicit forensic build.
 constexpr uint8_t selectAddress(bool ack40, bool valid40, bool ack43, bool valid43) {
   return ack40 && !ack43 && valid40 ? 0x40 :
@@ -26,9 +26,20 @@ static_assert(selectAddress(true,true,true,true)==0, "two responders fail");
 static_assert(selectAddress(true,true,true,false)==0, "ambiguous responder fails");
 static_assert(selectAddress(true,false,false,false)==0, "invalid 0x40 fails");
 static_assert(selectAddress(false,false,true,false)==0, "invalid 0x43 fails");
-uint8_t sensorAddress = 0; // Assigned only at startup. Zero means locked fault.
+uint8_t sensorAddress = 0; // Zero means still discovering; never switch once selected.
 bool ack40=false, valid40=false, ack43=false, valid43=false;
 bool startupBusFault=false;
+const unsigned long DISCOVERY_RETRY_MS = 2000;
+constexpr bool discoveryDue(uint32_t now, uint32_t last, uint8_t selected) {
+  return selected==0 && uint32_t(now-last)>=2000;
+}
+static_assert(!discoveryDue(1999,0,0), "no busy discovery loop");
+static_assert(discoveryDue(2000,0,0), "retry every two seconds");
+static_assert(discoveryDue(65000,0,0), "retry continues beyond sixty seconds");
+static_assert(!discoveryDue(65000,0,0x40), "selected address stays locked");
+static_assert(discoveryDue(1000,0xFFFFFC18u,0), "retry timer tolerates millis wrap");
+unsigned long lastDiscoveryAttempt=0;
+uint32_t discoveryAttempts=0;
 #define AS5048B_ANGLMSB_REG 0xFE
 
 #if WHEEL_LEFT
@@ -128,22 +139,23 @@ bool probeCandidate(uint8_t address, bool &acknowledged) {
 }
 
 void reportAddress() {
-  Serial.print("# left_encoder_dual_address_20261128,side="); Serial.print(WHEEL_ID);
+  Serial.print("# left_encoder_dual_address_20261201,side="); Serial.print(WHEEL_ID);
   Serial.print(",addr=0x"); Serial.print(sensorAddress, HEX);
   Serial.print(",ack40="); Serial.print(ack40);
   Serial.print(",valid40="); Serial.print(valid40);
   Serial.print(",ack43="); Serial.print(ack43);
   Serial.print(",valid43="); Serial.print(valid43);
   Serial.print(",startup_bus_fault="); Serial.print(startupBusFault);
-  Serial.println(",selection_locked_until_restart=1");
+  Serial.print(",discovery_attempts="); Serial.print(discoveryAttempts);
+  Serial.print(",retry_ms="); Serial.print(DISCOVERY_RETRY_MS);
+  Serial.print(",selection_locked_until_restart="); Serial.println(sensorAddress ? 1 : 0);
 }
 
-void setup() {
-  Serial.begin(115200);
-  while (!Serial && millis() < 3000) {}
-  Wire.begin();
-  Wire.setClock(I2C_CLOCK_HZ);
-  delay(50); // Bounded startup settling; no discovery is retried while running.
+void discoverAddress() {
+  if (sensorAddress) return; // Never discover/switch another address after selection.
+  ++discoveryAttempts;
+  ack40=valid40=ack43=valid43=false;
+  startupBusFault=false; // Fault applies to this attempt, not every future attempt.
 #ifdef AS5048_ADDRESS
   // Retained explicit-address forensic build; never searches another address.
   bool acknowledged=false;
@@ -156,11 +168,33 @@ void setup() {
   valid43=probeCandidate(0x43, ack43);
   if (!startupBusFault) sensorAddress=selectAddress(ack40,valid40,ack43,valid43);
 #endif
+  lastDiscoveryAttempt=millis();
   reportAddress();
-  if (sensorAddress && readAngle(currentPosition)) {
-    lastPosition = currentPosition;
-    positionValid = true;
+  if (!sensorAddress) {
+    Serial.print("ERR,"); Serial.print(WHEEL_ID); Serial.print(',');
+    Serial.print(lastDiscoveryAttempt);
+    Serial.print(",address_discovery_wait attempt="); Serial.print(discoveryAttempts);
+    Serial.print(" retry_ms="); Serial.print(DISCOVERY_RETRY_MS);
+    Serial.print(" ack40="); Serial.print(ack40);
+    Serial.print(" valid40="); Serial.print(valid40);
+    Serial.print(" ack43="); Serial.print(ack43);
+    Serial.print(" valid43="); Serial.print(valid43);
+    Serial.print(" bus_fault="); Serial.println(startupBusFault);
+    return; // No ENC samples or fabricated distance while discovery is pending.
   }
+  positionValid=false; // First angle read establishes a new baseline; no old gap travel.
+  Serial.print("# address_selected,side="); Serial.print(WHEEL_ID);
+  Serial.print(",addr=0x"); Serial.print(sensorAddress,HEX);
+  Serial.print(",attempt="); Serial.println(discoveryAttempts);
+}
+
+void setup() {
+  Serial.begin(115200);
+  while (!Serial && millis() < 3000) {}
+  Wire.begin();
+  Wire.setClock(I2C_CLOCK_HZ);
+  delay(50);
+  discoverAddress();
 }
 
 void loop() {
@@ -175,13 +209,8 @@ void loop() {
     reportAddress(); lastAddressReport=currentTime;
   }
   if (!sensorAddress) {
-    if (currentTime-lastErrTime >= ERR_INTERVAL_MS) {
-      lastErrTime=currentTime;
-      Serial.print("ERR,"); Serial.print(WHEEL_ID); Serial.print(',');
-      Serial.print(currentTime);
-      Serial.println(",address_selection_failed restart_required; inspect # address status");
-    }
-    return; // No position samples or runtime address changes after startup failure.
+    if (discoveryDue(currentTime,lastDiscoveryAttempt,sensorAddress)) discoverAddress();
+    return; // Retry indefinitely before selection; never invent movement samples.
   }
 
   // Failed read: report (rate limited), skip this sample, re-baseline on recovery

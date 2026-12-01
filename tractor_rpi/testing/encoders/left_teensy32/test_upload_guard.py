@@ -59,6 +59,22 @@ class GuardTests(unittest.TestCase):
         actual = (ROOT / "src/main.cpp").read_text()
         self.assertEqual(actual[actual.index(marker):], original[original.index(marker):])
 
+    def test_discovery_wait_is_recorded_as_error_not_motion(self):
+        from tractor_rpi.position_model import parse_encoder,PoseModel
+        line=b'ERR,L,65000,address_discovery_wait attempt=33 retry_ms=2000 ack40=0 valid40=0 ack43=0 valid43=0 bus_fault=0'
+        kind,data=parse_encoder(line,'L')
+        self.assertEqual(kind,'err')
+        records=[];model=PoseModel(lambda channel,payload:records.append((channel,payload)))
+        model.apply_encoder(dict(source='L',kind=kind,data=data,mono=65.,utc='2026-12-01T18:00:00Z'))
+        self.assertEqual(model.wheels['L']['samples'],0)
+        self.assertFalse(model.wheels['L']['valid'])
+        self.assertEqual(records[-1][1]['event'],'encoder_err')
+        self.assertIn('address_discovery_wait',records[-1][1]['data']['raw'])
+
+    def test_selected_address_status_is_a_banner_not_a_sample(self):
+        from tractor_rpi.position_model import parse_encoder
+        self.assertEqual(parse_encoder(b'# address_selected,side=L,addr=0x40,attempt=33','L')[0],'banner')
+
 
 if __name__ == "__main__":
     unittest.main()

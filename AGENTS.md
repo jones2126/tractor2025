@@ -114,6 +114,17 @@ a repeated 20 Hz snapshot is not a new independent heading measurement.
 | 6015 | Pure Pursuit proposal and health feed to the RPi safety arbitrator |
 
 ### Current Firmware
+
+**Left encoder update prepared December 1:**
+`tractor_rpi/testing/encoders/left_teensy32/src/main.cpp` now retries initial
+0x40/0x43 discovery every 2 s indefinitely and emits trap-friendly
+`ERR,L,<ms>,address_discovery_wait ...` until exactly one sensor validates.
+It emits no ENC while waiting, locks the selected address thereafter and
+re-baselines before movement output. Identity `left_encoder_dual_address_20261201`.
+Pi parser already records these errors; readiness/calibration remain failed until
+real samples arrive. Both build targets compiled and 11 upload/parser/parity tests
+passed; field upload/validation pending. This supersedes the earlier one-time
+startup locked-failure behavior for this candidate. No main Teensy firmware change.
 | Board | File |
 |-------|------|
 | Tractor Teensy 4.1 (commissioned on hardware) | [`tractor_teensy/src/teensy_main_20261110.cpp`](tractor_teensy/src/teensy_main_20261110.cpp), firmware identity `teensy_main_20261110_rpi_command_lease_v5` |

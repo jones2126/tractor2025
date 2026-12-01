@@ -1,11 +1,38 @@
 # Tractor01 current field context
 
-Last updated: 2026-11-30 (manual run completed; verified home replay and pause review)
+Last updated: 2026-12-01 (field encoder discovery investigation; retry firmware prepared)
 
 This is durable operational context for assistants helping Al with Tractor01.
 Read it before proposing field commands. It records established facts and
 required command paths; it does not authorize motion, blades, firmware changes,
 service changes, or a mission.
+
+## December 1 current field checkpoint
+
+Al is in the field, engine OFF. Boundary verification passed but initial
+activation stopped before any Phase 1 service/settings changes: GNSS passed,
+left encoder silent, IMU uncalibrated. Boot recovery reported
+SKIPPED_PORT_OWNED_OR_CHECK_FAILED; after stopping producer, fuser exit 1 had no
+owner/errors. A manually scoped helper restored bytes but no ENC samples.
+Firmware reported neither 0x40 nor 0x43 acknowledged at its one-time startup scan
+and remained locked. This does not establish what blocked the boot ownership check.
+
+Producer, phone and bridge are stopped; main Teensy 4.1 disconnected. Al uploaded
+the diagnostic scanner to left serial 5879620. Repeated scan now finds exactly
+0x40, AGC38/diag0x01/magnitude4651–4655 and angle1026–1027. Upload restarted the
+MCU, so the cause of earlier missing responses remains unisolated. No permanent
+sensor address/configuration was changed. Left is currently running scanner,
+not normal encoder firmware; do not reconnect/start production until restored.
+
+Al requested indefinite discovery retry, not a 60 s timeout. Updated normal
+left firmware retries every 2 s until exactly one address is validated, reporting
+ERR address_discovery_wait and ACK/validation details. No ENC while waiting.
+Once selected, address stays locked; baseline established before movement output.
+Identity left_encoder_dual_address_20261201. Both normal/explicit-0x43 builds
+compiled locally; this version has not yet been uploaded to Tractor01's left
+board. Existing guarded upload still requires only left Teensy connected for
+automatic mode. Restore with left_encoder_auto, verify actual ENC,L/status,
+then reconnect 4.1 and restore services/preflight while engine off/Pause.
 
 ## November 30 current field checkpoint
 

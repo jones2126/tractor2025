@@ -104,6 +104,32 @@ References:
 - https://docs.platformio.org/en/latest/boards/teensy/teensy31.html
 - https://www.pjrc.com/teensy/loader_cli.html
 
+## December 1, 2026 — indefinite initial address discovery
+
+Normal `left_encoder_auto` now retries initial discovery of 0x40/0x43 every
+two seconds indefinitely, including beyond 60 seconds. Before success it emits
+`ERR,L,<device_ms>,address_discovery_wait attempt=N retry_ms=2000 ...` with ACK,
+validation and bus-fault fields. It emits no `ENC,L` or fabricated movement.
+The Pi already parses these as encoder errors and records them as events;
+preflight stays failed and stationary IMU calibration waits for valid wheels.
+
+Each attempt clears the previous attempt's probe results/bus-fault flag. Exactly
+one responding, validated sensor is required. Two responders, neither responder,
+invalid register data or a bus fault leaves discovery pending. After selection,
+`# address_selected,side=L,addr=0x...,attempt=N` is emitted and that address stays
+locked until restart. Ordinary read failures retry the selected address, never
+switch sensors. First successful angle establishes a baseline; earlier movement
+cannot be reconstructed. Existing signs, tick wrap, speed/filter and ENC format
+are unchanged. No configuration/OTP writes or automatic firmware flashing.
+
+The firmware identity is `left_encoder_dual_address_20261201`. Waiting discovery
+reports `selection_locked_until_restart=0`, changing to 1 after selection.
+The explicit `left_encoder_0x43_auto` forensic build retries only 0x43.
+Both targets compiled on Windows; upload/field verification is still required.
+The compile-time retry checks include >60 s and millis rollover; Python tests
+verify error/banner parser compatibility and original motion/output parity.
+This does not add a USB reconnect loop or fix unresponsive hardware/I2C calls.
+
 ## Temporary I2C diagnostic — November 28, 2026
 
 Al observed persistent `ERR,L,...i2c_fail err=2 addr=0x40` after physical USB
