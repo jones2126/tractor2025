@@ -595,7 +595,8 @@ startup procedure. The IMU does not infer engine-off from voltage or vibration.
    The producer requires fresh actual Pause, zero steering PWM, JRK requested and
    actual targets 2836, healthy Fixed stationary position with speed <=0.05 m/s,
    and both fresh valid quiet encoder streams continuously for **3 s**. Stationary
-   encoder noise allowance is 8 ticks per 100 ms, scaled by device interval; raw
+   encoder noise allowance is **32 ticks per 100 ms** (revised December 2 after
+   Al confirmed stationary readings up to 24 ticks), scaled by device interval; raw
    ticks are unchanged. Then **1 s settling + 10 s calibration**, at least 800
    samples with gyro/acceleration noise and magnitude checks. A calibration failure
    disarms it; no silent moving-engine recalibration. Bias calibration is separate

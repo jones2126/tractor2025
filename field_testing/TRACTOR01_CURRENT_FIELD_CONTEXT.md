@@ -2,6 +2,22 @@
 
 Last updated: 2026-12-02 (assisted-position field arrival commands)
 
+## December 2 live calibration correction
+
+Al confirmed tractor stationary, engine OFF, Pause/zero steering PWM, JRK neutral
+2836/2836, GPS speed at most 0.017 m/s, with encoder samples up to +24/-19 ticks
+per 100 ms. Previous +/-8-tick gate repeatedly prevented IMU calibration.
+Startup-only allowance raised to +/-32 ticks/100 ms, interval scaled; raw ticks,
+wheel scales, runtime assistance/lease limits and other calibration checks unchanged.
+Producer restart required to load the change; keep engine OFF and arm calibration
+with canonical --confirm-engine-off preflight afterward. Dashboard may stay open,
+but no mission start until initial and post-enable preflights pass.
+Cold boot earlier skipped left recovery because PID530 stty owned the port through
+all eight checks. stty later exited; a producer restart ran targeted USB recovery
+and restored 41 advancing samples. Source of boot-time stty remains unisolated.
+Assisted-pose activation has not yet succeeded; empty service environment and no
+navigation.json were observed. Do not assume the new assisted mode is active.
+
 ## December 2 immediate field procedure
 
 Read the field package's **December 2 field arrival — first commands** section:

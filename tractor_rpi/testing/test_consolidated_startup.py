@@ -291,10 +291,11 @@ class EvidenceTests(unittest.TestCase):
 
 class SensorTests(unittest.TestCase):
     def test_stationary_tick_jitter_is_bounded_and_interval_scaled(self):
-        for ticks in (-4, 0, 4, -8, 8):
+        for ticks in (-32, -24, -17, -8, 0, 8, 24, 32):
             self.assertTrue(producer.encoder_stationary(dict(valid=True, last_ticks=ticks, last_interval_ms=100)))
-        for wheel in (dict(valid=True, last_ticks=9, last_interval_ms=100),
-                      dict(valid=True, last_ticks=8, last_interval_ms=50),
+        self.assertTrue(producer.encoder_stationary(dict(valid=True, last_ticks=16, last_interval_ms=50)))
+        for wheel in (dict(valid=True, last_ticks=33, last_interval_ms=100),
+                      dict(valid=True, last_ticks=17, last_interval_ms=50),
                       dict(valid=False, last_ticks=0, last_interval_ms=100),
                       dict(valid=True, last_ticks=0, last_interval_ms=0)):
             self.assertFalse(producer.encoder_stationary(wheel))

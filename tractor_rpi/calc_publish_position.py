@@ -393,13 +393,15 @@ def encoder_stationary(wheel):
     """Startup-only noise allowance, not distance calibration or motion authority.
 
     Nov 18 parked capture showed +/-4 raw ticks per 100 ms. Use a bounded
-    allowance of 8 ticks per 100 ms, scaled by the actual device interval.
+    2026-12-02: allowance of 32 ticks per 100 ms, scaled by device interval.
+    Al confirmed stationary engine-off readings up to 24 ticks; 32 provides
+    bounded margin. Raw odometry and runtime assistance checks are unchanged.
     Fresh valid streams, GNSS stillness, Pause/neutral and IMU checks also apply.
     """
     interval = wheel.get("last_interval_ms")
     ticks = wheel.get("last_ticks")
     return bool(wheel.get("valid") and interval is not None and 0 < interval <= 500 and
-                ticks is not None and abs(ticks) <= 80 * interval / 1000)
+                ticks is not None and abs(ticks) <= 320 * interval / 1000)
 
 
 class BootPositionApp(PositionApp):
