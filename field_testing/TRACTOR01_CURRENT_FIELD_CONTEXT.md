@@ -2,6 +2,23 @@
 
 Last updated: 2026-12-02 (assisted-position field arrival commands)
 
+## December 2 end-of-day / home analysis
+
+Mission ended and full-day collector completed with107files,8phone logs,no warnings.
+Downloaded archive175555118bytes and SHA2560c52bf752ce05150ac8854bdcf56d23631fb712516a3d2d36d5d74dcea9142cc
+verified along with all daily/segment hashes. Pi clean atd02af34 at collection;
+Al subsequently pulled documentation825b2bf. No further live motion/service action
+is implied by the historical start instructions below; Al is home.
+Replay/report: sites/62_Collins_multi_boundary_20260915/analysis/20261202_assisted_boundary_auto.
+Actual assisted AUTO sample exposure45.25s across36degradation sub-episodes.
+Seven expiry stops; two legacy lookahead corridor stops; one phone-link stop.
+Both corridor stops had healthy GNSS. Second stopped at656.385m (~95.1% route
+progress), routeCTE0.292m versus lookahead2.035m. No later actual AUTO;
+controller progress662.586m includes Manual/non-AUTO. Full mission not completed.
+Assisted position routeCTE derives from estimated pose, not independent truth.
+No production code or stop-limit changes in offline review; source/authority/
+timing caveats in REPORT.md. Preserve original Pi daily evidence pending review.
+
 ## December 2 latest live checkpoint — activation PASS
 
 Al supplied initial preflight122143 and post-activation preflight122214 PASS.

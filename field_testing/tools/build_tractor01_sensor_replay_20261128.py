@@ -11,6 +11,7 @@ import math
 from pathlib import Path
 import statistics
 import sys
+import itertools
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tractor_rpi.tools.export_telemetry_run import verify
@@ -52,7 +53,8 @@ def lookup(rows):
 
 def build(root, output, start, end, *, run_date='2026-11-28', operator_notes=None,
           extra_events=(), template_path=None, additional_sources=(),
-          sample_enricher=None,payload_extra=None,replay_label='Manual',replay_filename=None):
+          sample_enricher=None,payload_extra=None,replay_label='Manual',replay_filename=None,
+          stream_imu=False,channel_loader=None,playback_interval=.1):
     date_text = dt.date.fromisoformat(run_date).strftime('%B %d, %Y')
     compact_date = run_date.replace('-', '')
     replay_name = replay_filename or f'replay_{compact_date}_manual.html'
@@ -65,7 +67,8 @@ def build(root, output, start, end, *, run_date='2026-11-28', operator_notes=Non
         expected = archive.with_name(archive.name+'.sha256').read_text().split()[0]
         if file_digest(archive) != expected:
             raise ValueError('Archive checksum mismatch')
-    loaded = {c: load(root, c, start, end) for c in ('imu', 'encoders', 'status', 'pose', 'events', 'gnss')}
+    loader=channel_loader or load
+    loaded = {c: loader(root, c, start, end) for c in ('imu', 'encoders', 'status', 'pose', 'events', 'gnss') if not (stream_imu and c=='imu')}
     channels = {c: pair[0] for c, pair in loaded.items()}
     counts = {c: pair[1] for c, pair in loaded.items()}
     # Verify the count of every consumed stream against its closed-segment metadata.
@@ -74,12 +77,30 @@ def build(root, output, start, end, *, run_date='2026-11-28', operator_notes=Non
                        for p in root.glob('telemetry_*'))
         if expected != count:
             raise ValueError(f'{c}: metadata count mismatch')
-    imu = [(t, p) for t, p in channels['imu'] if start <= t <= end]
-    if not imu:
-        raise ValueError('No IMU data in requested window')
-    epoch0, first = imu[0]
+    streamed_count=0
+    if stream_imu:
+        # 2026-12-02: retain native samples/extrema without loading a full day
+        # of IMU dictionaries into RAM. Existing default workflow is unchanged.
+        def native_imu():
+            nonlocal streamed_count
+            for path in sorted(root.glob('telemetry_*/imu.jsonl')):
+                for line in path.open(encoding='utf-8'):
+                    r=json.loads(line);streamed_count+=1;p=r['payload']
+                    t=previous.epoch(p.get('utc',r['utc']))
+                    if start<=t<=end:yield t,p
+        iterator=native_imu()
+        initial=next(iterator,None)
+        if initial is None:raise ValueError('No IMU data in requested window')
+        epoch0,first=initial
+        imu=itertools.chain([initial],iterator)
+        located=first
+        if first.get('gnss_lat') is None or first.get('gnss_lon') is None:raise ValueError('Streaming replay requires an initial GNSS origin')
+    else:
+        imu = [(t, p) for t, p in channels['imu'] if start <= t <= end]
+        if not imu:raise ValueError('No IMU data in requested window')
+        epoch0, first = imu[0]
+        located = next(p for _,p in imu if p.get('gnss_lat') is not None and p.get('gnss_lon') is not None)
     mono0 = first['monotonic_s']
-    located = next(p for _,p in imu if p.get('gnss_lat') is not None and p.get('gnss_lon') is not None)
     origin = (located['gnss_lat'], located['gnss_lon'],
               111320*math.cos(math.radians(located['gnss_lat'])))
     wheels = {side: lookup([(t,p) for t,p in channels['encoders'] if p['side']==side]) for side in 'LR'}
@@ -90,7 +111,10 @@ def build(root, output, start, end, *, run_date='2026-11-28', operator_notes=Non
     pending = None
     ranges = {}
     last = None
+    raw_rows=0;deltas=[]
     for stamp, payload in imu:
+        raw_rows+=1
+        if payload.get('dt_s') is not None:deltas.append(payload['dt_s'])
         row = dict(payload)
         # Direct-serial capture has no UDP socket. Reuse the earlier health helper
         # with the recorded position decode age, explicitly relabelled in the UI.
@@ -129,7 +153,7 @@ def build(root, output, start, end, *, run_date='2026-11-28', operator_notes=Non
         s['phoneFresh'] = arb.get('phone_link_fresh')
         s['decisionReason'] = arb.get('exact_reason')
         if sample_enricher is not None:s.update(sample_enricher(stamp))
-        bucket = math.floor(s['t']/.1)
+        bucket = math.floor(s['t']/playback_interval)
         changed = pending and (pending['health']!=s['health'] or pending['segment']!=s['segment'])
         if pending and (bucket != last_bucket or changed):
             pending['range'] = {k:[min(v),max(v)] for k,v in ranges.items()}
@@ -181,10 +205,13 @@ def build(root, output, start, end, *, run_date='2026-11-28', operator_notes=Non
     sources += list(root.glob('operator_notes_*.txt'))
     sources += list(additional_sources)
     provenance = [dict(name=p.as_posix(),sha256=file_digest(p)) for p in sources]
-    deltas = [p['dt_s'] for _,p in imu if p.get('dt_s') is not None]
-    summary = dict(rawRows=len(imu),playbackSamples=len(samples),duration_s=samples[-1]['t'],
+    if stream_imu:
+        counts['imu']=streamed_count
+        expected=sum(json.loads((p/'metadata.json').read_text(encoding='utf-8'))['counts'].get('imu',0) for p in root.glob('telemetry_*'))
+        if streamed_count!=expected:raise ValueError('Streaming IMU count differs from metadata')
+    summary = dict(rawRows=raw_rows,playbackSamples=len(samples),duration_s=samples[-1]['t'],
                    startEpoch=epoch0,median_dt_s=statistics.median(deltas),max_dt_s=max(deltas),
-                   counts=counts,health_fraction={k:v/len(imu) for k,v in health_counts.items()},
+                   counts=counts,health_fraction={k:v/raw_rows for k,v in health_counts.items()},
                    verified_manifests=manifests,origin=list(origin[:2]))
     payload = dict(title=date_text+' · '+replay_label+' GPS / IMU / encoder replay',run=root.name,
                    samples=samples,events=events,episodes=episodes,gaps=gaps,metadata=metadata,
@@ -205,7 +232,7 @@ Open replay_20261128_manual.html locally; no network or tractor connection requi
 
 Archive and all four closed segment manifests independently verified on Windows.
 All consumed channel counts match closed metadata. Raw originals are preserved.
-This replay includes {len(imu):,} full-rate IMU rows, displayed in 100 ms bins
+This replay includes {raw_rows:,} full-rate IMU rows, displayed in 100 ms bins
 with gyro/acceleration extrema and extra health/segment transition boundaries.
 Timeline starts {dt.datetime.fromtimestamp(epoch0,dt.timezone.utc).isoformat()}.
 

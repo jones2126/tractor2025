@@ -1,5 +1,25 @@
 # Codex Context — Tractor Robot Project
 
+## December 2 offline mission review — completed
+
+Downloaded full-day archive SHA2560c52bf752ce05150ac8854bdcf56d23631fb712516a3d2d36d5d74dcea9142cc,
+all107 daily input hashes, seven segment manifests and eight phone logs verified.
+[Replay and report](field_testing/sites/62_Collins_multi_boundary_20260915/analysis/20261202_assisted_boundary_auto/README.md)
+show supported positive actual AUTO during heading-only, position-only and both-assisted
+states:905samples (~45.25s),36 contiguous degradation sub-episodes. Estimated route
+CTE maximum0.430m during assistance; encoder-assisted CTE is not independent truth.
+Seven actual Auto stops were shared-allowance expiry, two were legacy abs(yt)>2m
+corridor failures, one was phone-link freshness. Both corridor stops had healthy
+GNSS:12:35:51.995 at progress380.857m (routeCTE0.980/lookahead2.188m),
+13:04:58.990 at656.385m (routeCTE0.292/lookahead2.035m).
+Actual Auto resumed after first corridor stop at12:59:51.693, not after second.
+Progress662.586m later includes non-AUTO activity; no full mission completion.
+Full findings, episode table, operator mode changes and authority distinctions
+are in REPORT.md/EVENTS.md/analysis.json. No production policy/code changed in
+this offline analysis. Review corridor metric and real speed settling before
+changing limits; selected0.5m/s is not instantaneous physical speed.
+Recorder metadata commit reflects recorder startup, not necessarily later pulls.
+
 ## December 2 field checkpoint — assisted activation passed
 
 Al supplied initial and post-activation preflight PASS (12:21/12:22 Eastern),
