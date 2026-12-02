@@ -1,5 +1,23 @@
 # Codex Context — Tractor Robot Project
 
+## December 2 first-corridor geometry finding — review before another run
+
+[Focused replay/report](field_testing/sites/62_Collins_multi_boundary_20260915/analysis/20261202_first_corridor_turn/README.md)
+locates an exact180-degree coordinate-direction reversal at file waypoint1908
+(index1907), progress380.856855m, positive1m/s. Outgoing path retraces61mirrored
+waypoint pairs (~12.2m). No finite continuous forward radius can follow this
+same-point cusp. Nearby non-cusp radius is roughly2m, wider than historical
+hard-circle antenna traces; do not mislabel the cusp as an ordinary too-small arc.
+Across it,2m arc-length lookahead yields a0.274m physical target chord and
+0.142m unclamped pursuit radius at12:35:49.845; full-left saturation precedes the
+12:35:51.995 corridor stop. AUTO resumed12:59:51.693 after Manual repositioning,
+not proof of forward AUTO traversal of the cusp. November11 maximum progress
+380.857m is corroborating repeated-location evidence.
+No mission/controller/limits changed. Review continuous connector feasibility,
+reference points, actual space and swept envelope before recommending another
+attempt; raising legacy CTE threshold alone does not fix this ordered reversal.
+Diagnostic comparison circles are not new route approval or obstacle clearance.
+
 ## December 2 offline mission review — completed
 
 Downloaded full-day archive SHA2560c52bf752ce05150ac8854bdcf56d23631fb712516a3d2d36d5d74dcea9142cc,

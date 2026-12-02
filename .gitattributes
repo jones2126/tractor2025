@@ -45,3 +45,5 @@ field_testing/sites/**/analysis/20261201_assisted_position/** -text -eol
 field_testing/sites/**/mission_plans/20261201_ASSISTED_POSE_BOUNDARY_DRAFT_UNTESTED/encoder_calibration.json text eol=lf
 
 field_testing/sites/**/analysis/20261202_assisted_boundary_auto/** -text -eol
+
+field_testing/sites/**/analysis/20261202_first_corridor_turn/** -text -eol

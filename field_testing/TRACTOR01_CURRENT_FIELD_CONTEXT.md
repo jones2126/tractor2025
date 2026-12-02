@@ -2,6 +2,19 @@
 
 Last updated: 2026-12-02 (assisted-position field arrival commands)
 
+## First corridor stop geometry review — December 2
+
+Focused replay/report: sites/62_Collins_multi_boundary_20260915/analysis/20261202_first_corridor_turn.
+Exact180-degree route reversal at fileWP1908/index1907, progress380.856855m;
+positive1m/s, outgoing route retraces61pairs (~12.2m), no continuous forward
+turnaround connector. Adjacent arcs ~2m radius are not the central impossibility.
+Lookahead target physically shrinks to0.274m, demanding0.142m unclamped pursuit
+radius at12:35:49.845; corridor stop12:35:51.995 followed; Manual repositioning
+enabled AUTO12:59:51.693. November11 maximum progress380.857m corroborates location.
+No route/controller changes. Review geometry/clearance before another attempt;
+do not simply raise CTE gate to bypass this cusp. Historical hard-turn radii are
+antenna traces, not surveyed chassis/deck clearance or a guaranteed planning limit.
+
 ## December 2 end-of-day / home analysis
 
 Mission ended and full-day collector completed with107files,8phone logs,no warnings.
