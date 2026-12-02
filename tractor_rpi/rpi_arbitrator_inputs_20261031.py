@@ -82,6 +82,9 @@ class PurePursuitHealthSample:
     heading_accuracy_deg: float
     route_progress_m: float
     cross_track_error_m: float
+    wait_reason: str = ''  # 2026-12-01 display only; never motion authority
+    reacquire_state: str = ''
+    resume_guidance: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -285,11 +288,14 @@ class RpiArbitratorInputCollector:
 
         requested_mode = phone.requested_mode if phone else RpiCommandMode.PAUSE
         phase1 = os.environ.get('TRACTOR_PHASE1_SUPPORTED_POSE') == '1'
+        position_assistance = os.environ.get('TRACTOR_POSITION_ASSISTANCE') == '1'
         navigation = read_navigation(now_monotonic_s) if phase1 else None
         if phase1:
             supported = bool(navigation and navigation.get('supported') is True)
             health = replace(health, gps_fresh=supported,
-                             rtk_fixed=bool(navigation and navigation.get('position_confirmed') is True),
+                             rtk_fixed=bool(navigation and (navigation.get('position_confirmed') is True
+                                 or (position_assistance and navigation.get('position_assistance_enabled') is True
+                                     and navigation.get('position_assisted') is True and supported))),
                              heading_valid_fixed=supported)
         return SupervisorInputs(
             now_monotonic_s=now_monotonic_s,
@@ -306,6 +312,7 @@ class RpiArbitratorInputCollector:
             health=health,
             additional_local_faults=tuple(additional_faults),
             phase1_enabled=phase1,
+            position_assistance_enabled=position_assistance,
             navigation=navigation,
         )
 

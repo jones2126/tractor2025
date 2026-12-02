@@ -26,6 +26,7 @@ from tractor_rpi.rpi_command_lease_runtime_20261031 import RpiCommandLeaseRuntim
 from tractor_rpi.rpi_safety_supervisor_20261031 import (
     RpiSafetySupervisor,
     SupervisorState,
+    operator_guidance,
 )
 from tractor_rpi.teensy_serial_bridge_rpi_arbitrator_motor_off_20261031 import (
     ArbitratorFeedReceiver,
@@ -158,6 +159,8 @@ class TeensySerialBridge(MotorOffBridge):
         with self.arbitrator_feeds._lock:
             inputs = self.arbitrator_feeds.collector.build(now_monotonic_s=now)
             input_fault = self.arbitrator_feeds.collector.input_fault
+            pursuit = self.arbitrator_feeds.collector.pure_pursuit_health
+            if pursuit and not 0<=now-pursuit.received_monotonic_s<=.5:pursuit=None
         with self._decision_lock:
             result = self._latest_result
         if result is None:
@@ -187,6 +190,7 @@ class TeensySerialBridge(MotorOffBridge):
             "joined_drive": decision.drive,
             "joined_steering": decision.steering,
             "exact_reason": decision.reason,
+            "operator_guidance": operator_guidance(inputs,decision,pursuit),
             "guard": None if decision.guard is None else asdict(decision.guard),
             "health": asdict(inputs.health),
             "additional_local_faults": list(inputs.additional_local_faults),

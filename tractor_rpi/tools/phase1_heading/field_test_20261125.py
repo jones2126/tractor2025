@@ -22,6 +22,8 @@ BRIDGE = 'tractor-teensy-bridge.service'
 PHONE = 'tractor-phone-arbitrator.service'
 ASSISTED_AUTO_APPROVED = False  # 2026-11-25 replay found up to 19.4 deg disagreement.
 BOUNDARY_PACKAGE = ROOT/'field_testing/sites/62_Collins_multi_boundary_20260915/mission_plans/20261130_IMU_BOUNDARY_AUTO_DRAFT_UNTESTED'
+POSITION_PACKAGE = ROOT/'field_testing/sites/62_Collins_multi_boundary_20260915/mission_plans/20261201_ASSISTED_POSE_BOUNDARY_DRAFT_UNTESTED'
+ENCODER_CALIBRATION = POSITION_PACKAGE/'encoder_calibration.json'
 SYSTEMD_RUNTIME = Path('/run/systemd/system')
 PREFLIGHT = [sys.executable, '-m', 'tractor_rpi.tractor_preflight', '--expected-firmware',
              'teensy_main_20261110_rpi_command_lease_v5', '--confirm-engine-off', '--heading-wait-seconds','120']
@@ -64,16 +66,22 @@ def verify(package=None):
         audit=ROOT/data['audit_source']
         if hashlib.sha256(audit.read_bytes().replace(b'\r\n',b'\n')).hexdigest()!=data['audit_sha256']:
             raise RuntimeError('Waypoint audit differs from boundary package manifest')
+    if data.get('encoder_calibration_sha256'):
+        from tractor_rpi.calc_publish_position import load_scales
+        _,digest=load_scales(package/'encoder_calibration.json')
+        if digest!=data['encoder_calibration_sha256']:raise RuntimeError('Encoder calibration differs from package manifest')
     return data
 
 
-def require_boundary_runtime(meta):
+def require_boundary_runtime(meta, position_assisted=False):
     """2026-11-30: reject a mixed old/new installation before live proposals."""
     for service in (PRODUCER,BRIDGE):
         result=subprocess.run(['systemctl','show',service,'--property=Environment','--value'],
                               capture_output=True,text=True,check=False)
         if result.returncode:raise RuntimeError('Cannot verify boundary runtime service settings')
         env=dict(item.split('=',1) for item in shlex.split(result.stdout) if '=' in item)
+        if (env.get('TRACTOR_POSITION_ASSISTANCE')=='1') != position_assisted:
+            raise RuntimeError('Position-assistance runtime differs from selected package')
         if env.get('TRACTOR_PHASE1_SUPPORTED_POSE')!='1':raise RuntimeError('Enable the boundary package first')
         if service==PRODUCER and (env.get('TRACTOR_LATEST_HEADING_ANCHOR')!='1' or env.get('TRACTOR_EKF_OBSERVATION')!='0'):
             raise RuntimeError('Boundary test requires latest native anchors and EKF OFF')
@@ -94,7 +102,9 @@ def main(argv=None):
     parser.add_argument('--seconds',type=float,default=6.)
     parser.add_argument('--boundary-auto',action='store_true',
                         help='2026-11-30 full previously driven boundary, 5 s IMU allowance, CTE/steering test')
+    parser.add_argument('--position-assisted',action='store_true',help='2026-12-01: reviewed encoder position, shared 5 s allowance; requires --boundary-auto')
     args=parser.parse_args(argv)
+    if args.position_assisted and not args.boundary_auto:parser.error('--position-assisted requires --boundary-auto')
     if args.dashboard and (args.action!='run' or not args.boundary_auto):
         parser.error('--dashboard requires run --boundary-auto')
     if args.ekf_observation and args.action != 'enable':
@@ -103,14 +113,14 @@ def main(argv=None):
         parser.error('--latest-heading-anchor applies only to enable')
     if args.boundary_auto and args.ekf_observation:parser.error('Boundary Auto requires EKF OFF')
     if args.boundary_auto and args.action=='enable':args.latest_heading_anchor=True
-    package=BOUNDARY_PACKAGE if args.boundary_auto else PACKAGE
+    package=POSITION_PACKAGE if args.position_assisted else BOUNDARY_PACKAGE if args.boundary_auto else PACKAGE
     meta=verify(package) if args.boundary_auto else verify()
     if args.action=='verify':
         print(json.dumps(meta,indent=2));return
     if args.action=='dashboard':
         if not args.boundary_auto:parser.error('dashboard requires --boundary-auto')
         from tractor_rpi.tools.phase1_heading.boundary_dashboard_20261201 import main as dashboard_main
-        dashboard_main();return
+        dashboard_main(position_assisted=args.position_assisted);return
     if args.action in ('enable','disable'):
         if not args.stationary_engine_off_pause:
             parser.error('Stop, engine OFF, blades OFF, handheld Pause; supply --stationary-engine-off-pause')
@@ -123,6 +133,9 @@ def main(argv=None):
             if args.action=='enable':
                 target.parent.mkdir(parents=True,exist_ok=True)
                 settings='[Service]\nEnvironment=TRACTOR_PHASE1_SUPPORTED_POSE=1\n'
+                settings+='Environment=TRACTOR_POSITION_ASSISTANCE='+('1' if args.position_assisted else '0')+'\n'
+                if service==PRODUCER and args.position_assisted:
+                    settings+=f'Environment=TRACTOR_ENCODER_CALIBRATION={ENCODER_CALIBRATION}\n'
                 if service==PRODUCER and args.ekf_observation:
                     settings+='Environment=TRACTOR_EKF_OBSERVATION=1\n'
                 if service==PRODUCER and args.latest_heading_anchor:
@@ -165,7 +178,13 @@ def main(argv=None):
         if nav.get('assisted_limit_s')!=5. or nav.get('heading_alignment')!='SOURCE_TIME_GYRO_ALIGNED':
             raise RuntimeError('Old producer or wrong assistance policy; update and re-enable while engine off')
         if not nav.get('heading_confirmed'):raise RuntimeError('Start boundary controller with healthy GNSS heading')
-        require_boundary_runtime(meta)
+        if args.position_assisted:
+            from tractor_rpi.calc_publish_position import load_scales
+            _,calibration_id=load_scales(ENCODER_CALIBRATION)
+            if (nav.get('position_assistance_enabled') is not True or not nav.get('position_confirmed')
+                    or not nav.get('position_assistance_ready') or nav.get('encoder_calibration_id')!=calibration_id):
+                raise RuntimeError('Position assistance not ready, confirmed or using reviewed scales')
+        require_boundary_runtime(meta, True) if args.position_assisted else require_boundary_runtime(meta)
         if subprocess.run(['pgrep','-f','[p]ure_pursuit.*20261031.py'],capture_output=True).returncode!=1:
             raise RuntimeError('Pure Pursuit already running or process ownership check unavailable')
         # Engine may now be running: do not arm/restart calibration here.

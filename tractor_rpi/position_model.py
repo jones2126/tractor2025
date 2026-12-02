@@ -1,18 +1,15 @@
 # Production placement reviewed 2026-11-20; Phase 1 runtime updated 2026-11-25.
-"""Position-service calculations; observation-only EKF added 2026-11-29.
+"""Position-service calculations; assisted position added 2026-12-01.
 
-Imported by calc_publish_position.py; no independent service or hardware owner.
-GNSS anchors and calibrated gyro prediction remain available as recorded shadow
-snapshots. navigation() additionally provides an opt-in Fixed-position/assisted-
-heading contract to Pure Pursuit and the safety supervisor via a same-boot atomic
-RAM file. The four raw GNSS UDP copies are unchanged. Only the supervisor grants
-motion. Assisted heading is capped at 0.5 m/s for less than 5 seconds from loss;
-position assistance is Phase 2 and is not enabled for control. Shadow snapshot
-valid_for_control remains False; never confuse it with the explicit navigation
-contract. Field validation is pending; replay found large heading disagreements.
-Optional wheel propagation requires installed calibration; default scales are
-unset. Wheel-derived heading is not used by the navigation contract. Optional
-EKF comparisons are recorded independently; they cannot change control inputs.
+Internal module of calc_publish_position.py, not another process. The opt-in
+same-boot navigation statement supplies Pure Pursuit and the bridge with the
+best supported pose. Phase 2 integrates signed, reviewed wheel distances with
+source-time gyro-aligned heading from the last Fixed position. One shared
+5-second allowance and 0.5 m/s cap apply when either source is assisted.
+The bridge alone grants motion; sensor continuity/freshness can stop assistance
+earlier. Both confirmed sources for 5 s reset the incident, not brief recovery.
+Raw GNSS UDP copies and historical shadow snapshots remain distinct. Wheel
+heading/EKF are not used for control. Field validation remains pending.
 """
 from __future__ import annotations
 
@@ -283,6 +280,14 @@ def read_navigation(now, path=NAVIGATION_PATH):
             return None
         if data['heading_confirmed'] == data['heading_assisted']:
             return None
+        if data['position_confirmed'] and data['position_assisted']: return None
+        if data['position_assisted']:
+            if data.get('position_assistance_enabled') is not True: return None
+            if data['supported'] and (data.get('position_assistance_ready') is not True
+                    or not isinstance(data.get('encoder_calibration_id'),str)
+                    or len(data['encoder_calibration_id'])!=64
+                    or not finite(data.get('odometry_age_s')) or not 0<=data['odometry_age_s']<=.25):
+                return None
         return data
     except (OSError, ValueError, KeyError, TypeError):
         return None
@@ -390,6 +395,14 @@ class PoseModel:
         self.baseline_min_m = .8
         self.baseline_max_m = 1.3
         self.heading_masked = False
+        # 2026-12-01: explicit Phase 2 opt-in; never changes raw GNSS copies.
+        self.position_assistance_enabled = False
+        self.position_masked = False
+        self.position_odometry = {s: deque() for s in ('L', 'R')}
+        self.odometry_path = deque()
+        self.odometry_anchor = None
+        self.odometry_last = None
+        self.odometry_reset_time = -math.inf
         self.assisted_since = None
         self.heading_healthy_since = None
         self.wheels={side:dict(last=None,device_ms=None,valid=False,continuous=False,
@@ -402,6 +415,7 @@ class PoseModel:
         g=self.gps
         position=(position_age is not None and 0<=position_age<=1 and g["fix_quality"]=="RTK Fixed"
                   and finite(g["lat"]) and finite(g["lon"]))
+        position = position and not self.position_masked
         heading=(heading_age is not None and 0<=heading_age<=1 and g["headValid"] is True
                  and g["carrier"]=="fixed" and g["relpos_valid"] is True and g["relpos_gnss_fix_ok"] is True
                  and g['relpos_diff_solution'] is True and g['relpos_moving'] is True
@@ -461,7 +475,7 @@ class PoseModel:
             for wheel in self.wheels.values():wheel["pending"]=0.;wheel["pending_samples"]=0
         # Native count prevents repeatedly anchoring to the same 20 Hz snapshot.
         if (self.bias is not None and self.last_imu is not None
-            and quality["position_healthy"] and quality["heading_healthy"]
+            and (quality["position_healthy"] or self.position_assistance_enabled) and quality["heading_healthy"]
             and (self.heading_anchor is None or now-self.heading_anchor>=self.heading_anchor_interval_s)
             and self.heading_anchor_count!=g["relposned_count"]):
             source_time=self.gps_times['heading']
@@ -528,6 +542,7 @@ class PoseModel:
             healthy=self.gps_quality(mono)
             gap,compass=self.yaw.update(corrected[2],delta,self.gps["heading_deg"] if healthy["position_healthy"] and healthy["heading_healthy"] else None)
             if gap:
+                if self.position_assistance_enabled: self.reset_position_odometry(mono)
                 self.heading=None;self.heading_anchor=None
                 self.heading_measurement_mono=None;self.yaw_history.clear()
                 self.log("events",dict(event="imu_gap",mono=mono,dt_s=delta,segment=self.yaw.segment))
@@ -545,6 +560,7 @@ class PoseModel:
         data,kind,mono=event["data"],event["kind"],event["mono"]
         if kind!="sample":
             if kind in ("err","warn","parse_error","stale"):
+                if self.position_assistance_enabled: self.reset_position_odometry(mono)
                 wheel.update(valid=False,continuous=False,pending=0.,pending_samples=0,suppress_next=True,error_mono=mono)
                 wheel["discontinuities"]+=1
             self.log("events",dict(event="encoder_"+kind,side=side,mono=mono,data=data))
@@ -572,6 +588,8 @@ class PoseModel:
         self.log("encoders",dict(utc=event["utc"],monotonic_s=mono,side=side,
             contiguous=int(contiguous),scale_calibrated=int(self.scales[side] is not None),
             computed_delta_m=delta_m,**data))
+        if self.position_assistance_enabled:
+            self.update_position_odometry(side, mono, delta_m, contiguous)
         if all(w["valid"] and w["continuous"] and w["pending_samples"]>0 and mono-w["last"]<=.5 for w in self.wheels.values()):
             if all(self.scales.values()) and self.heading is not None and self.position is not None:
                 distance=sum(w["pending"] for w in self.wheels.values())/2
@@ -582,6 +600,89 @@ class PoseModel:
                 self.position_method="CALIBRATED_WHEEL_IMU_EXPERIMENT"
                 self.travel_since_anchor+=abs(distance)
             for w in self.wheels.values():w["pending"]=0.;w["pending_samples"]=0
+
+    def reset_position_odometry(self, now):
+        """A missing increment cannot be recovered by treating it as zero."""
+        for history in self.position_odometry.values(): history.clear()
+        self.odometry_path.clear()
+        self.odometry_anchor = self.odometry_last = None
+        self.odometry_reset_time = now
+
+    @staticmethod
+    def interpolate(history, when):
+        """No extrapolation of wheel distance or motion across a data gap."""
+        if not history or when < history[0][0] or when > history[-1][0]: return None
+        previous = history[0]
+        for current in history:
+            if current[0] >= when:
+                if current[0] == previous[0]: return current[1:]
+                f = (when-previous[0])/(current[0]-previous[0])
+                return tuple(a+f*(b-a) for a,b in zip(previous[1:],current[1:]))
+            previous = current
+
+    def update_position_odometry(self, side, now, distance, contiguous):
+        """2026-12-01: align asynchronous wheel totals on a common time line.
+
+        Signed mean wheel travel follows source-time gyro-aligned heading. The
+        Fixed anchor is interpolated onto that same time line; GNSS corrections
+        never discard wheel increments merely because their arrivals overlap.
+        Estimates retain the GNSS antenna reference (no surveyed lever arm).
+        """
+        if not contiguous:
+            self.reset_position_odometry(now)
+        history = self.position_odometry[side]
+        total = (history[-1][1] if history else 0.) + (distance if contiguous else 0.)
+        history.append((now,total))
+        for h in self.position_odometry.values():
+            while len(h)>2 and now-h[1][0]>8: h.popleft()
+        if not all(self.position_odometry.values()): return
+        common = min(h[-1][0] for h in self.position_odometry.values())
+        start = max(h[0][0] for h in self.position_odometry.values())
+        if common < start: return
+        values = [self.interpolate(h,common)[0] for h in self.position_odometry.values()]
+        if self.odometry_last is None:
+            self.odometry_last = (common,*values)
+            self.odometry_path.append((common,0.,0.))
+        elif common > self.odometry_last[0]:
+            old,l,r = self.odometry_last
+            mid = (common+old)/2
+            yaw = self.yaw_at(mid)
+            q = self.quality(now)
+            if (common-old>.5 or yaw is None or not q['imu_fresh'] or not q['imu_calibrated']
+                    or self.heading is None or not all(self.scales.values())):
+                self.reset_position_odometry(now)
+                return
+            heading = math.radians(self.heading+self.yaw.yaw-yaw)
+            travel = ((values[0]-l)+(values[1]-r))/2
+            _,north,east = self.odometry_path[-1]
+            self.odometry_path.append((common,north+travel*math.cos(heading),east+travel*math.sin(heading)))
+            self.odometry_last = (common,*values)
+        while len(self.odometry_path)>2 and now-self.odometry_path[1][0]>8:
+            self.odometry_path.popleft()
+        self.anchor_position_odometry(now)
+
+    def anchor_position_odometry(self, now):
+        if not self.gps_quality(now)['position_healthy']: return
+        source = self.gps_times.get('position')
+        if source is None or source < self.odometry_reset_time: return
+        offset = self.interpolate(self.odometry_path,source)
+        if offset is not None:
+            self.odometry_anchor = (source,self.gps['lat'],self.gps['lon'],*offset)
+
+    def assisted_position(self, now):
+        self.anchor_position_odometry(now)
+        q = self.quality(now)
+        if (not self.odometry_anchor or not self.odometry_path or not q['imu_fresh']
+                or not q['imu_calibrated'] or not all(v['fresh'] and v['valid'] and v['continuous']
+                    and v['scale_calibrated'] for v in q['encoders'].values())):
+            return None
+        t,n,e = self.odometry_path[-1]
+        if not 0<=now-t<=.25: return None
+        at,lat,lon,an,ae = self.odometry_anchor
+        if abs(lat)>=85: return None
+        return dict(lat=lat+(n-an)/110540,
+                    lon=lon+(e-ae)/(111320*math.cos(math.radians(lat))),
+                    measurement_age_s=now-t,anchor_age_s=now-at)
 
     def quality(self, now):
         return dict(**self.gps_quality(now),imu_fresh=self.last_imu is not None and 0<=now-self.last_imu<=.1,
@@ -611,14 +712,15 @@ class PoseModel:
             note="Not fused into legacy ports; decode-time heading alignment remains experimental")
 
     def navigation(self, now):
-        """Phase 1: Fixed position plus GNSS or continuous calibrated gyro heading.
+        """GNSS pose or explicitly enabled wheel/IMU position and gyro heading.
 
         Loss time, rather than the last five-second correction, starts the budget.
-        Five seconds of confirmed heading clears an unexpired incident. Expiry
+        Five seconds of both confirmed sources clears a Phase 2 incident. Expiry
         remains latched by the supervisor until an acknowledged stopped Pause.
         """
         q = self.quality(now)
-        if q['heading_healthy']:
+        confirmed = q['heading_healthy'] and (q['position_healthy'] or not self.position_assistance_enabled)
+        if confirmed:
             if self.heading_healthy_since is None:
                 self.heading_healthy_since = now
             if now-self.heading_healthy_since >= 5:
@@ -628,15 +730,24 @@ class PoseModel:
             if self.assisted_since is None:
                 self.assisted_since = now
         assisted = not q['heading_healthy']
+        position_assisted = self.position_assistance_enabled and not q['position_healthy']
         gyro_ok = (q['imu_fresh'] and q['imu_calibrated']
                    and self.heading_anchor is not None and finite(self.heading))
         heading = self.heading if assisted else self.gps['heading_deg']
         elapsed = None if self.assisted_since is None else now-self.assisted_since
-        supported = bool(q['position_healthy'] and
+        estimate = self.assisted_position(now) if self.position_assistance_enabled else None
+        supported = bool((q['position_healthy'] or (position_assisted and estimate is not None)) and
                          (q['heading_healthy'] or (gyro_ok and elapsed < ASSISTED_LIMIT_S)))
+        if position_assisted and (elapsed is None or elapsed >= ASSISTED_LIMIT_S): supported = False
+        lat,lon = self.gps['lat'],self.gps['lon']
+        if position_assisted and estimate is not None: lat,lon = estimate['lat'],estimate['lon']
+        reason = ('assistance_expired' if (assisted or position_assisted) and elapsed is not None and elapsed>=ASSISTED_LIMIT_S
+                  else 'position_unsupported' if not q['position_healthy'] and not (position_assisted and estimate)
+                  else 'heading_unsupported' if not (q['heading_healthy'] or gyro_ok)
+                  else 'supported')
         return dict(schema=1, kind='phase1_navigation', monotonic_s=now,
-                    lat=self.gps['lat'], lon=self.gps['lon'], heading_deg=heading,
-                    position_confirmed=q['position_healthy'], position_assisted=False,
+                    lat=lat, lon=lon, heading_deg=heading,
+                    position_confirmed=q['position_healthy'], position_assisted=position_assisted,
                     heading_confirmed=q['heading_healthy'], heading_assisted=assisted,
                     assisted_since=self.assisted_since, assisted_elapsed_s=elapsed,
                     supported=supported, speed_mps=ASSISTED_SPEED_MPS,
@@ -644,4 +755,11 @@ class PoseModel:
                     heading_anchor_age_s=None if self.heading_anchor is None else now-self.heading_anchor,
                     heading_measurement_age_s=None if self.heading_measurement_mono is None else now-self.heading_measurement_mono,
                     position_age_s=q['position_age_s'], heading_age_s=q['heading_age_s'],
-                    reason=('supported' if supported else 'position/heading unsupported or 5 s expired'))
+                    position_assistance_enabled=self.position_assistance_enabled,
+                    position_assistance_ready=estimate is not None,
+                    position_source='ENCODER_ASSISTED' if position_assisted else 'GNSS',
+                    position_fix_quality=self.gps['fix_quality'],
+                    position_anchor_age_s=None if estimate is None else estimate['anchor_age_s'],
+                    odometry_age_s=None if estimate is None else estimate['measurement_age_s'],
+                    encoder_calibration_id=self.calibration_id,
+                    reason=reason)

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "reviewed_calibration": true,
+  "evidence_reference": "obsidian_vault/02-testing/20261120-two-square-encoder-calibration.md",
+  "created": "2026-12-01",
+  "ticks_per_sensor_revolution": 16384,
+  "L": {
+    "usb_serial": "5879620",
+    "ticks_per_metre": 11324.463159335863,
+    "metres_per_sensor_revolution": 1.4467793986766664
+  },
+  "R": {
+    "usb_serial": "F5CB3C7E51514A4E43202020FF142006",
+    "ticks_per_metre": 11303.42226070444,
+    "metres_per_sensor_revolution": 1.4494725245254116
+  }
+}

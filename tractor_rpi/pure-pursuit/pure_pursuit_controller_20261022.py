@@ -136,6 +136,10 @@ CSV_COLUMNS = [
     ("heading_assisted_elapsed_s", "Elapsed assisted-heading incident seconds"),
     ("heading_correction_age_s", "Seconds since software applied heading anchor"),
     ("heading_measurement_age_s", "Age of GNSS heading used by fallback anchor"),
+    ("position_source", "GNSS or ENCODER_ASSISTED for position used; 2026-12-01"),
+    ("pose_assisted_elapsed_s", "Shared position/heading assistance incident age seconds"),
+    ("position_anchor_age_s", "Age of last aligned Fixed position anchor seconds"),
+    ("odometry_age_s", "Age of common wheel measurement; no extrapolation"),
     ("alpha_deg",           "Heading error angle alpha = asin(yt/ld) degrees"),
     ("delta_deg",           "Steering angle delta: + = turn left - = turn right degrees"),
     ("steer_normalized",    "Normalized steer command sent: +1.0=full left -1.0=full right"),
@@ -313,7 +317,7 @@ class GPSReceiver:
     def is_drivable(self, pose):
         if getattr(self, 'phase1_supported_pose', False):
             return (bool(pose and pose['phase1_navigation'].get('supported') is True),
-                    'Phase 1 producer pose support')
+                    'Producer pose: '+str(pose['phase1_navigation'].get('reason','unsupported')) if pose else 'No fresh producer pose')
         if pose is None or pose['age'] > GPS_STALE_TIMEOUT_S:
             return False, "stale or no GPS"
         if pose['fatal_error']:
@@ -720,6 +724,7 @@ class PurePursuit:
         A near-tie far apart along the mission is rejected instead of guessing at
         crossings, parallel passes, or later phases that happen to be nearby.
         """
+        self.resume_guidance=None
         if len(self.path) < 2:
             self.reacquire_state = "BLOCKED"
             self.reacquire_detail = "path has fewer than two waypoints"
@@ -741,6 +746,20 @@ class PurePursuit:
             )
         ]
         if not candidates:
+            # Advisory point in the SAME progress/phase window. This does not
+            # widen acquisition or command a return maneuver (2026-12-01).
+            nearby=[p for p in self._projection_candidates(x,y,heading,end_s=end_s)
+                    if current_phase is None or self._segment_phase(p['segment'])==current_phase]
+            nearby.sort(key=lambda p:(p['distance'],p['s']))
+            self.resume_guidance=None
+            if nearby:
+                best=nearby[0]
+                ambiguous=any(p['distance']<=best['distance']+self.ambiguity_distance_m
+                    and abs(p['s']-best['s'])>=self.ambiguity_progress_m for p in nearby[1:])
+                if not ambiguous:
+                    self.resume_guidance=dict(distance_m=best['distance'],
+                        bearing_deg=math.degrees(math.atan2(best['x']-x,best['y']-y))%360,
+                        face_deg=(90-math.degrees(best['heading']))%360)
             self.reacquire_state = "BLOCKED"
             self.reacquire_detail = (
                 f"no forward path within {self.reacquire_distance_m:.2f} m "
@@ -764,6 +783,7 @@ class PurePursuit:
                 f"{abs(other['s'] - best['s']):.1f} m of mission progress")
             return False
         self.progress_s = max(self.progress_s, best["s"])
+        self.resume_guidance=None
         self.idx = best["segment"]
         self.reacquire_state = "TRACKING"
         self.reacquire_detail = (
@@ -1068,6 +1088,10 @@ class PurePursuit:
                 if pose is not None:
                     nav=pose.get('phase1_navigation', {})
                     row.update(heading_source='IMU_ASSISTED' if nav.get('heading_assisted') else 'GNSS',
+                        position_source=nav.get('position_source','GNSS'),
+                        pose_assisted_elapsed_s=nav.get('assisted_elapsed_s'),
+                        position_anchor_age_s=nav.get('position_anchor_age_s'),
+                        odometry_age_s=nav.get('odometry_age_s'),
                         heading_assisted_elapsed_s=nav.get('assisted_elapsed_s'),
                         heading_correction_age_s=nav.get('heading_anchor_age_s'),
                         heading_measurement_age_s=nav.get('heading_measurement_age_s'))
@@ -1188,6 +1212,7 @@ class PurePursuit:
                                 logger.write(row)
                             if telemetry_sock:
                                 live = dict(row)
+                                live['resume_guidance']=getattr(self,'resume_guidance',None)
                                 live['controller_state'] = 'WAITING_REACQUIRE'
                                 try:
                                     telemetry_sock.sendto(
@@ -1208,7 +1233,7 @@ class PurePursuit:
                     delta, v = self.compute_steering(bx, by, bh)
                     steer_cmd = self.angle_to_normalized(delta)
                     speed_cmd = self.clamp_speed(v)
-                    if pose.get('phase1_navigation', {}).get('heading_assisted') and speed_cmd > 0:
+                    if (pose.get('phase1_navigation', {}).get('heading_assisted') or pose.get('phase1_navigation', {}).get('position_assisted')) and speed_cmd > 0:
                         speed_cmd = min(speed_cmd, 0.5)
                     self.send_cmd_vel(speed_cmd, steer_cmd)
 
@@ -1271,6 +1296,7 @@ class PurePursuit:
 
                 if telemetry_sock:
                     live = dict(row)
+                    if self.reacquire_state=='BLOCKED':live['resume_guidance']=getattr(self,'resume_guidance',None)
                     if pose and pose.get('phase1_navigation'):
                         live['phase1_navigation'] = pose['phase1_navigation']
                     live['controller_state'] = (

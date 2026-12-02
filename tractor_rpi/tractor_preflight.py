@@ -508,6 +508,13 @@ def sensor_recording_checks():
         pose = latest_pose.get("pose", {})
         q = pose.get("quality", {})
         source_fresh = bool(records["pose"] and 0 <= now - latest_pose["monotonic_s"] <= 1)
+        nav=latest_pose.get('navigation',{})
+        if nav.get('position_assistance_enabled') is True:
+            checks.append(Check('Assisted position readiness',source_fresh and nav.get('position_confirmed') is True
+                and nav.get('heading_confirmed') is True and nav.get('position_assistance_ready') is True
+                and all(v.get('scale_calibrated') is True for v in q.get('encoders',{}).values())
+                and bool(nav.get('encoder_calibration_id')),
+                f"ready={nav.get('position_assistance_ready')}; calibration={nav.get('encoder_calibration_id')}; shared allowance=5 s; speed cap=0.5 m/s"))
         checks.append(Check("IMU calibration and heading alignment",
                             source_fresh and q.get("imu_fresh") is True and
                             q.get("imu_calibrated") is True and pose.get("heading_anchor_age_s") is not None and

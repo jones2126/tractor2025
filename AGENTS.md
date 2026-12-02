@@ -1,5 +1,50 @@
 # Codex Context — Tractor Robot Project
 
+## Latest direction — December 1 assisted position candidate
+
+Al approved the next supervised boundary test with encoder-assisted position
+in addition to IMU-assisted heading. **One shared 5-second time-only allowance,
+0.5 m/s positive speed cap whenever either or both are assisted.** This supersedes
+the heading-only requirement for continuous RTK Fixed **only when the new package
+is explicitly enabled**. Default boot and heading-only operation remain separate.
+No new service or Teensy firmware. Not installed or field validated yet.
+
+Read [the assisted-pose field package](field_testing/sites/62_Collins_multi_boundary_20260915/mission_plans/20261201_ASSISTED_POSE_BOUNDARY_DRAFT_UNTESTED/README.md).
+Use the existing field tool with **both `--boundary-auto --position-assisted`**
+for verify, engine-off enable, dashboard and rollback. It selects the byte-identical
+boundary, loads the reviewed November 19 scales (left 11324.463159335863 ticks/m,
+right 11303.42226070444 ticks/m), and checks package/runtime/calibration identity.
+The old commands without the added flag select heading-only behavior.
+
+`calc_publish_position.py` owns acquisition and pose output; its internal
+`position_model.py` now aligns signed cumulative wheel distances to a common
+sample time and propagates from the last Fixed GNSS anchor using gyro-aligned
+heading. This is not another process. No odometry extrapolation. Fresh valid
+continuous wheels, reviewed scales, fresh calibrated IMU and a post-gap Fixed
+anchor are required. Missing distance is never zero travel. Healthy native GNSS
+heading may anchor the gyro during position assistance. Both sources confirmed
+for 5 s reset the shared incident; briefly recovering either does not renew it.
+The supervisor independently enforces statement age, allowance and speed cap,
+then retains the existing stopped-Pause acknowledgement. Manual/leases/E-stop unchanged.
+Preflight adds **Assisted position readiness** for this opt-in mode.
+
+129 targeted software tests passed; 29 eligible December 1 4.9-second position
+masks gave endpoint disagreement median 0.094 m/P95 0.222 m/max 0.235 m versus
+recorded Fixed GNSS, using existing scales without fitting. Reconstructed source
+timing, wheel slip and antenna lever arm remain limitations; not field commissioning.
+See [replay evidence](field_testing/sites/62_Collins_multi_boundary_20260915/analysis/20261201_assisted_position/REPORT.md).
+
+Handheld reads additive bridge `operator_guidance`: sensor waiting, stability,
+assistance time/source, ready, or blocked route. Only fresh controller display
+fields may provide distance/bearing/required facing heading to an unambiguous
+same-phase resume point inside the existing next-2-m progress window. Advisory
+Manual reposition only, no path-clearance guarantee or automatic return. Stale
+guidance suppressed; actuator/link faults retain priority. Reload handheld page
+after update. Browser/field message layout and actual response need validation.
+Pursuit CSV adds position source, shared assistance age, anchor age and wheel age.
+Raw GNSS UDP copies remain unchanged; control consumes navigation.json, not Float coordinates.
+Earlier dated Phase 1/no-position-assistance statements below are historical.
+
 ## Working Directory
 Use the permanent checkout for the machine running Codex:
 
@@ -273,10 +318,10 @@ flowchart TD
     Phone -->|Local-control URL notice| Ntfy
     Logs --> Replay[Verified offline replay and analysis]
     PoseFile[Opt-in Phase 1 navigation.json in RAM - same boot - age at most 250 ms]
-    Position -->|Fixed position and GNSS or IMU heading| PoseFile
+    Position -->|GNSS or opt-in encoder position; GNSS or IMU heading| PoseFile
     PoseFile -->|Opt-in supported pose| PP
     PoseFile -->|Direct pose status to internal safety supervisor| Bridge
-    Phase2[Phase 2 encoder position - not implemented for control] -.-> Position
+    Phase2[Phase 2 candidate - explicit opt-in - shared 5 s and 0.5 m/s - field pending] -.-> Position
 ```
 
 ### November 25 agreed ownership and Phase 1 candidate

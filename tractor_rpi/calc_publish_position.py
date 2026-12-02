@@ -105,6 +105,7 @@ class PositionApp:
         self.last_diagnostics = None
         self.udp_sent = {port: 0 for port in PORTS}
         self.phase1 = os.environ.get('TRACTOR_PHASE1_SUPPORTED_POSE') == '1'
+        self.model.position_assistance_enabled = os.environ.get('TRACTOR_POSITION_ASSISTANCE') == '1'
         self.boot_id = boot_identity() if self.phase1 else None
         # 2026-11-29: optional comparison only; never substitutes navigation.
         self.heading_observation = (HeadingObservationCandidates()
@@ -385,7 +386,7 @@ def load_scales(path):
         if item['usb_serial'] != serial_number or isinstance(value, bool) or (not isinstance(value, (int, float))) or (not 0 < value < 20):
             raise ValueError('Invalid or wrong-device encoder calibration')
         scales[side] = value
-    return (scales, hashlib.sha256(path.read_bytes()).hexdigest())
+    return (scales, hashlib.sha256(path.read_bytes().replace(b'\r\n',b'\n')).hexdigest())
 
 
 def encoder_stationary(wheel):
@@ -492,7 +493,8 @@ class BootPositionApp(PositionApp):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--encoder-calibration", type=Path)
+    parser.add_argument("--encoder-calibration", type=Path,
+                        default=os.environ.get('TRACTOR_ENCODER_CALIBRATION'))
     parser.add_argument('--heading-baseline-min-m', type=float, default=.8)
     parser.add_argument('--heading-baseline-max-m', type=float, default=1.3)
     parser.add_argument("--runtime-dir", type=Path, default=Path("/run/tractor-position"))
@@ -512,6 +514,8 @@ def main(argv=None):
         from serial.tools import list_ports
         from smbus2 import SMBus
         scales, calibration_id = load_scales(args.encoder_calibration)
+        if os.environ.get('TRACTOR_POSITION_ASSISTANCE') == '1' and not all(scales.values()):
+            raise RuntimeError('Position assistance requires reviewed encoder calibration')
         ports = list(list_ports.comports())
         paths = dict(base="/dev/gps-base-link", heading="/dev/gps-heading",
                      L=encoder_device(ports, LEFT_SERIAL), R=encoder_device(ports, RIGHT_SERIAL))

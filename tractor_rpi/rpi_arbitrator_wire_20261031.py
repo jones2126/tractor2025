@@ -116,5 +116,18 @@ def parse_pure_pursuit_safety(
         heading_accuracy_deg=_finite_float(data, "heading_accuracy_deg"),
         route_progress_m=_finite_float(data, "path_progress_m"),
         cross_track_error_m=_finite_float(data, "cross_track_err_m"),
+        wait_reason=str(data.get('wait_reason',''))[:240],
+        reacquire_state=str(data.get('reacquire_state',''))[:32],
+        resume_guidance=resume_guidance(data.get('resume_guidance')),
     )
     return command, health
+
+
+def resume_guidance(value):
+    """2026-12-01: bounded display fields, separate from safety decisions."""
+    if not isinstance(value,dict): return None
+    try:
+        result={k:_finite_float(value,k) for k in ('distance_m','bearing_deg','face_deg')}
+        if not (0<=result['distance_m']<=10000 and 0<=result['bearing_deg']<360 and 0<=result['face_deg']<360): return None
+        return result
+    except (KeyError,ValueError,TypeError): return None

@@ -5,7 +5,7 @@ from unittest.mock import patch,Mock
 from tractor_rpi.tools.phase1_heading.boundary_dashboard_20261201 import configure
 from tractor_rpi.testing.test_phone_outer_perimeter_dashboard_20261109 import FakeState,good_arbitrator
 
-NAV=dict(supported=True,heading_confirmed=True,assisted_limit_s=5.,heading_alignment='SOURCE_TIME_GYRO_ALIGNED')
+NAV=dict(supported=True,position_confirmed=True,heading_confirmed=True,assisted_limit_s=5.,heading_alignment='SOURCE_TIME_GYRO_ALIGNED')
 
 class DashboardTests(unittest.TestCase):
     def setUp(self):self.d=configure()

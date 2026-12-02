@@ -39,3 +39,7 @@ tractor_rpi/archive/rtcm_servers/rtcm_server_20260828.py -text -eol
 tractor_rpi/archive/service_tools/check_services.sh -text -eol
 tractor_rpi/testing/battery_voltage/battery_voltage_logger_20261111.py -text -eol
 tractor_rpi/variants/tractor02_x20d/rtcm_server_x20d_20260702.py -text -eol
+
+# December 1 assisted-pose evidence and reviewed calibration.
+field_testing/sites/**/analysis/20261201_assisted_position/** -text -eol
+field_testing/sites/**/mission_plans/20261201_ASSISTED_POSE_BOUNDARY_DRAFT_UNTESTED/encoder_calibration.json text eol=lf

@@ -1,0 +1,268 @@
+{
+  "status": "OFFLINE IMPLEMENTATION CHECK - NOT FIELD VALIDATED",
+  "source": "field_testing\\sites\\62_Collins_multi_boundary_20260915\\runs\\20261201_imu_boundary_auto\\2026-12-01",
+  "verified_manifests": {
+    "telemetry_180912_474104Z": "74553f3e1a7bd03fb1cc01112b32770adb125c4078609f06af3c7d7997a4b29c",
+    "telemetry_182412_482207Z": "f8c1cb5d4200fbee569c8aade89c39140475cee683064dc0152ca37c53843f15",
+    "telemetry_183912_791682Z": "4ac649a51c0100ebc056bbdbf4c95ce72e67c54f60459cf2492c1bee385e535f",
+    "telemetry_185414_132062Z": "8ab8f46045a1fa7ac3b46b82362896e66e720939475eb84042f9a65974938763",
+    "telemetry_185857_332814Z": "85b6bf139dddc088cc8198a036fad5f40d43fd442f63feec95cd8c52dd813fd7",
+    "telemetry_191506_045588Z": "f8019866aeb5167b26fc7f02e081fc5a140d0809a54656f5323195a9d5cf002e",
+    "telemetry_193006_070494Z": "c22782f7f356e79409c163c2e725cf946b7aaa5fe22cb68fc1347480ba9f5d49",
+    "telemetry_194506_071661Z": "8e9234e75b45642d38642d4bd63a51af8bd3ee589cd80b0207edc146bcbd40ee"
+  },
+  "calibration_id": "7ae17b8b5373ac742d46826d571e2a83edf146c6dca3984213830b4d7f472b98",
+  "selection": "4.9 s position masks every 10 s; existing calibration, no tuning; healthy Fixed reference and heading required throughout",
+  "limitations": [
+    "GNSS snapshots reconstruct source arrivals, not raw receiver epochs. Shared timestamp field prevents exact independent GGA timing.",
+    "Position is compared at the common wheel sample time; no wheel extrapolation.",
+    "Fixed GNSS is the comparison reference, not surveyed truth; antenna lever arm and wheel slip remain unmodelled.",
+    "Reported sample windows are not independent field trials."
+  ],
+  "windows": [
+    {
+      "start": "2026-12-01T14:33:30-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.0340168521051633,
+      "max_error_m": 0.0957561425320256
+    },
+    {
+      "start": "2026-12-01T14:33:40-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.04418817944646987,
+      "max_error_m": 0.05232813860112327
+    },
+    {
+      "start": "2026-12-01T14:33:50-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.11841842162653739,
+      "max_error_m": 0.12164732273100716
+    },
+    {
+      "start": "2026-12-01T14:34:00-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.04225084014924521,
+      "max_error_m": 0.08041017348142436
+    },
+    {
+      "start": "2026-12-01T14:34:10-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.13250954728831202,
+      "max_error_m": 0.1550028086039148
+    },
+    {
+      "start": "2026-12-01T14:34:20-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.12756897196904465,
+      "max_error_m": 0.1697216961618096
+    },
+    {
+      "start": "2026-12-01T14:34:30-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.026623207490850516,
+      "max_error_m": 0.12645285183755167
+    },
+    {
+      "start": "2026-12-01T14:34:40-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.08860098979791277,
+      "max_error_m": 0.11187541571137184
+    },
+    {
+      "start": "2026-12-01T14:34:50-05:00",
+      "eligible": false,
+      "supported_fraction": 0.8761904761904762,
+      "endpoint_error_m": 0.1957776033840772,
+      "max_error_m": 0.19811012791080748
+    },
+    {
+      "start": "2026-12-01T14:35:00-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.014645056541121368,
+      "max_error_m": 0.015745679062933202
+    },
+    {
+      "start": "2026-12-01T14:35:10-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.0034265363859350174,
+      "max_error_m": 0.004142922860142882
+    },
+    {
+      "start": "2026-12-01T14:35:20-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.003877684653447327,
+      "max_error_m": 0.004407031700428974
+    },
+    {
+      "start": "2026-12-01T14:35:30-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.05324837051058514,
+      "max_error_m": 0.08780949286185917
+    },
+    {
+      "start": "2026-12-01T14:35:40-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.09442018924453541,
+      "max_error_m": 0.09442018924453541
+    },
+    {
+      "start": "2026-12-01T14:35:50-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.06000370161397351,
+      "max_error_m": 0.10432011796397597
+    },
+    {
+      "start": "2026-12-01T14:36:00-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.22174002931285208,
+      "max_error_m": 0.2412031914134025
+    },
+    {
+      "start": "2026-12-01T14:36:10-05:00",
+      "eligible": false,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.19694607522845028,
+      "max_error_m": 0.2095151820186299
+    },
+    {
+      "start": "2026-12-01T14:36:20-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.09091109351916672,
+      "max_error_m": 0.1541051418607234
+    },
+    {
+      "start": "2026-12-01T14:36:30-05:00",
+      "eligible": false,
+      "supported_fraction": 0.0,
+      "endpoint_error_m": null,
+      "max_error_m": null
+    },
+    {
+      "start": "2026-12-01T14:36:40-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.06297660749578775,
+      "max_error_m": 0.06297660749578775
+    },
+    {
+      "start": "2026-12-01T14:36:50-05:00",
+      "eligible": false,
+      "supported_fraction": 0.0,
+      "endpoint_error_m": null,
+      "max_error_m": null
+    },
+    {
+      "start": "2026-12-01T14:37:00-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.006874454791102945,
+      "max_error_m": 0.011270819801505284
+    },
+    {
+      "start": "2026-12-01T14:37:10-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.1549578561806545,
+      "max_error_m": 0.17526053190103047
+    },
+    {
+      "start": "2026-12-01T14:37:20-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.0913827950063386,
+      "max_error_m": 0.1266699548266631
+    },
+    {
+      "start": "2026-12-01T14:37:30-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.14484844858351573,
+      "max_error_m": 0.14484844858351573
+    },
+    {
+      "start": "2026-12-01T14:37:40-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.23463790044044835,
+      "max_error_m": 0.24334869372306853
+    },
+    {
+      "start": "2026-12-01T14:37:50-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.2044184121065461,
+      "max_error_m": 0.2044184121065461
+    },
+    {
+      "start": "2026-12-01T14:38:00-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.16950687974809814,
+      "max_error_m": 0.16950687974809814
+    },
+    {
+      "start": "2026-12-01T14:38:10-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.11417390773996389,
+      "max_error_m": 0.11919925188644533
+    },
+    {
+      "start": "2026-12-01T14:38:20-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.17822305273349015,
+      "max_error_m": 0.18252678622069432
+    },
+    {
+      "start": "2026-12-01T14:38:30-05:00",
+      "eligible": false,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.08330157163510679,
+      "max_error_m": 0.08330157163510679
+    },
+    {
+      "start": "2026-12-01T14:38:40-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.10355906328846361,
+      "max_error_m": 0.10355906328846361
+    },
+    {
+      "start": "2026-12-01T14:38:50-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.2049557320662189,
+      "max_error_m": 0.2124868636711369
+    },
+    {
+      "start": "2026-12-01T14:39:00-05:00",
+      "eligible": true,
+      "supported_fraction": 1.0,
+      "endpoint_error_m": 0.09943113886214365,
+      "max_error_m": 0.09943113886214365
+    }
+  ],
+  "eligible_windows": 29,
+  "candidate_windows": 34,
+  "endpoint_median_m": 0.09442018924453541,
+  "endpoint_p95_m": 0.22174002931285208,
+  "endpoint_max_m": 0.23463790044044835,
+  "minimum_supported_fraction": 1.0
+}

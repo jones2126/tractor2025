@@ -2,6 +2,35 @@
 
 Last updated: 2026-12-01 (field encoder discovery investigation; retry firmware prepared)
 
+## Latest home preparation — assisted position, December 1
+
+This section supersedes historical live-state/next-action checkpoints below.
+December 1 archive is downloaded and independently verified. No Tractor01
+deployment or service operation occurred during this home preparation.
+Al approved encoder-assisted position with retained IMU heading, one shared
+5-second allowance and 0.5 m/s cap whenever either source is assisted.
+Same boundary package is prepared under mission_plans/
+20261201_ASSISTED_POSE_BOUNDARY_DRAFT_UNTESTED; read its README before field commands.
+
+Existing field tool `tractor_rpi.tools.phase1_heading.field_test_20261125` gains
+`--position-assisted` together with `--boundary-auto` on verify/enable/dashboard.
+Engine-off enable loads reviewed November 19 scales and requires assisted-position
+readiness in preflight. No new service or firmware. Temporary boot-only settings;
+default/old heading-only command is not silently upgraded to assisted position.
+Same start sequence: engine-off PASS, engine on, dashboard/voice, Manual to start,
+stop/PAUSE, transmission mechanically disengaged, Start Mission, PASS/READY,
+engage while PAUSE, then AUTO. Do not start a second UDP 6009 recorder.
+
+Desktop replay: 29 eligible 4.9 s position masks, existing scales unchanged,
+endpoint disagreement median0.094/P950.222/max0.235m against recorded Fixed GNSS.
+129 targeted software tests passed; field behavior unvalidated. IMU/encoder
+gaps fail support and require a new Fixed position anchor; shared incident cannot
+be renewed by losing the second source. Handheld adds action-first guidance and
+advisory distance/bearing/facing heading to an unambiguous permitted resume point.
+Route recovery bounds remain unchanged; no automatic return or path-clearance proof.
+Pull next field day, activate while engine OFF, require full PASS and refresh
+handheld. Follow the new package, not historical commands below.
+
 This is durable operational context for assistants helping Al with Tractor01.
 Read it before proposing field commands. It records established facts and
 required command paths; it does not authorize motion, blades, firmware changes,
