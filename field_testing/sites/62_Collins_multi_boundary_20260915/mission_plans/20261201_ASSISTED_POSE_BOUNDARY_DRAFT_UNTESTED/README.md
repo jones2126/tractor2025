@@ -6,6 +6,48 @@ Same 3,462-waypoint / 689.949 m boundary as December 1; geometry, speeds and loo
 This package adds encoder-assisted position to the already exercised IMU-heading path.
 No firmware, new service, route widening or EKF is introduced.
 
+## December 2 field arrival — first commands
+
+Run one command at a time. Engine OFF, stationary, blades OFF, handheld PAUSE.
+If a step fails, remain stopped and review the failure before continuing.
+If the first command prints local edits, preserve/review them; do not reset or discard.
+
+1. Synchronize:
+```bash
+cd /home/al/tractor2025 && git status --short && git pull --ff-only origin main
+```
+2. Verify the assisted-position package:
+```bash
+cd /home/al/tractor2025 && python3 -m tractor_rpi.tools.phase1_heading.field_test_20261125 verify --boundary-auto --position-assisted
+```
+3. Enable and require initial AND follow-up preflight PASS:
+```bash
+cd /home/al/tractor2025 && sudo python3 -m tractor_rpi.tools.phase1_heading.field_test_20261125 enable --boundary-auto --position-assisted --stationary-engine-off-pause
+```
+This restarts producer/bridge and restores phone control. Left USB recovery is conditional,
+not an unconditional reset; a completed check/recovery earlier this boot is not repeated.
+If encoder readiness fails, collect the startup result instead of repeatedly restarting:
+```bash
+sudo journalctl -b -u calc-publish-position.service --no-pager -o cat | grep -E 'LEFT ENCODER STARTUP|Encoder L'
+```
+4. Only after PASS, start engine (blades OFF), then start dashboard in a dedicated PuTTY:
+```bash
+cd /home/al/tractor2025 && python3 -m tractor_rpi.tools.phase1_heading.field_test_20261125 dashboard --boundary-auto --position-assisted
+```
+Open printed dashboard URL, click START VOICE GUIDANCE, refresh handheld; keep PuTTY open.
+MANUAL to start → stop/PAUSE → disengage transmission → Start Mission →
+PASS/READY FOR GUARDED AUTO → engage transmission while PAUSE → handheld AUTO.
+Do not manipulate the mechanical release while moving.
+
+At the end: park, motor OFF, blades OFF, handheld PAUSE; mark observations; leave about
+20 seconds stationary capture; Ctrl+C dashboard and wait for its prompt. Then:
+```bash
+cd /home/al/tractor2025 && history -a && sudo python3 -m tractor_rpi.tools.collect_field_day_20261201 --date 2026-12-02 --parked-engine-off-pause
+```
+Keep 20261201 in the module name; --date selects today's folder. Collection disconnects
+phone control and stops recording. No further driving. Download archive AND .sha256,
+verify the downloaded hash, then shut down. No separate manual seal required with collector.
+
 ## Policy
 
 - Healthy position/heading: direct GNSS, existing route speeds up to 1.0 m/s.
