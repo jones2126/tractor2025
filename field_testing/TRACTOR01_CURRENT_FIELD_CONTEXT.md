@@ -2,6 +2,28 @@
 
 Last updated: 2026-12-02 (assisted-position field arrival commands)
 
+## December 2 latest live checkpoint — activation PASS
+
+Al supplied initial preflight122143 and post-activation preflight122214 PASS.
+Assisted position readiness=True, reviewed calibration digest7ae17b8b5373ac742d46826d571e2a83edf146c6dca3984213830b4d7f472b98,
+shared5s/cap0.5m/s, IMU calibrated with fresh heading anchor, both wheels healthy.
+Recorder session cfc83d263ecb4623bc1070e0e5640783, segment telemetry_171610_879678Z,
+error=None/losses0. Earlier session also exists; collect all December2 data.
+The package is NOW enabled for this boot; earlier 'activation not succeeded'
+statements below describe the prior checkpoint. No AUTO completion claimed.
+Next: engine on/bladesOFF, Manual to start, stop/PAUSE/disengage, dashboard
+Start Mission, PASS/READY, engage while PAUSE, handheld AUTO.
+Dashboard remains open; no code change or service restart required by this note.
+
+Morning root causes and pending improvements are recorded in
+[December 2 startup review](../obsidian_vault/02-testing/20261202-startup-debugging-and-assisted-position-activation.md).
+Observed blockers: transient PID530 stty prevented boot USB recovery; later
+restart recovered41 samples; startup +/-8-tick quiet gate rejected operator-confirmed
+stationary +/-24-tick variation. Al approved +/-32 (d02af34), then calibration
+and initial/post-activation preflights passed. Generic missing-pose message
+obscured that the activation had aborted before enabling navigation.json.
+No further code changes requested; document/review before improving startup.
+
 ## December 2 live calibration correction
 
 Al confirmed tractor stationary, engine OFF, Pause/zero steering PWM, JRK neutral

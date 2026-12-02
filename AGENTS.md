@@ -1,5 +1,21 @@
 # Codex Context — Tractor Robot Project
 
+## December 2 field checkpoint — assisted activation passed
+
+Al supplied initial and post-activation preflight PASS (12:21/12:22 Eastern),
+including assisted position readiness, reviewed scales, calibrated IMU and both
+encoders. This is stationary activation, not a completed AUTO field validation.
+The morning delays are documented in
+[startup findings](obsidian_vault/02-testing/20261202-startup-debugging-and-assisted-position-activation.md):
+PID530 stty held the left port through all boot ownership checks; after it exited,
+a service restart recovered41 samples by USB reauthorization. IMU calibration
+then remained blocked by the +/-8-tick startup bound despite confirmed stillness;
+Al approved +/-32 ticks/100ms (d02af34), and calibration/activation passed.
+The stty launcher and underlying cold-boot silence remain unresolved. A fixed16s
+calibration wait is brittle, but was not the demonstrated primary blocker here.
+Al requests documentation/review, **no further code changes at this checkpoint**.
+Read the current field context before suggesting service restarts or field steps.
+
 ## Latest direction — December 1 assisted position candidate
 
 Al approved the next supervised boundary test with encoder-assisted position
