@@ -168,7 +168,9 @@ It emits no ENC while waiting, locks the selected address thereafter and
 re-baselines before movement output. Identity `left_encoder_dual_address_20261201`.
 Pi parser already records these errors; readiness/calibration remain failed until
 real samples arrive. Both build targets compiled and 11 upload/parser/parity tests
-passed; field upload/validation pending. This supersedes the earlier one-time
+passed. Al uploaded it December 1 and verified regular 10 Hz ENC,L output at
+0x40. Delayed-sensor retry and cold-boot reliability remain unverified. This
+supersedes the earlier one-time
 startup locked-failure behavior for this candidate. No main Teensy firmware change.
 | Board | File |
 |-------|------|
@@ -213,8 +215,11 @@ telemetry including JRK VIN millivolts. Commissioned steering values are right
 6. Left encoder Teensy 3.2 USB serial `5879620` repeatedly enumerates after a cold
    Pi boot but sends no serial rows. Rebinding cdc_acm did not help; targeted USB
    deauthorization/reauthorization restored output without reflashing or resetting
-   its running device clock. Root cause remains unisolated; no automatic recovery
-   is installed. Firmware loss is not established. Never hardcode ttyACM numbers.
+   its running device clock. Revised automatic pre-start recovery was installed
+   December 1 and restored 41 advancing samples on a service restart. It acts
+   only on silence, once per completed check/recovery per boot; a fresh cold boot
+   with that revision remains unverified. Firmware loss is not established.
+   Never hardcode ttyACM numbers.
 7. GNSS Float persisted despite fresh corrections and about 31 used satellites.
    Recovery followed service/base restarts in different trials; no isolated root
    cause is established. A November 19 move to less perceived multipath coincided
@@ -429,27 +434,120 @@ The separately selected November 30 boundary package is now the prepared Auto te
 
 ### Startup sequence, waits, Pause and notices
 
-December 1 left-encoder startup revision: installed hook had skipped ownership
-checks instead of applying USB recovery. Revised helper waits eight checks with
-2 s spacing, retains fuser exit/stdout/stderr and PID/process-name evidence, and
-does not consume recovery on an ownership/missing-device/initial-probe skip.
-Only a silent, unused, identity-verified left device can be reauthorized. Once
-checked or a USB recovery attempted, no repeated resets that boot. Revised marker
-is left-encoder-startup-checked-20261201; updated drop-in TimeoutStartSec=180.
-No new service or running reset loop. Prepared/tested locally; Tractor01 install
-and cold-boot validation pending. Firmware retry and USB silence are separate issues.
+**Status reviewed December 2, 2026:** Al installed the revised left-encoder
+startup helper/drop-in December 1. Its service-restart journal reported
+`LEFT_RECOVERED`, initial bytes=0, final samples=41 and distinct_clocks=41.
+Subsequent initial and post-activation preflights passed. This proves one
+successful automatic pre-start recovery, not reliable fresh cold-boot behavior.
+No startup behavior is changed by this documentation update.
 
-November 30 addition, prepared but not yet field validated: optional installed
-drop-in `20-left-encoder-startup.conf` adds a root-only pre-start check to the
-existing producer. It runs once per boot using a preserved `/run/tractor-position`
-marker, probes left USB serial 5879620, and permits one targeted USB
-reauthorization only on complete silence and verified identity/no serial owner.
-Any bytes (including ERR/banner output) prevent reconnect. No firmware upload,
-I2C configuration, main-controller/hub reset or runtime retry loop. Failure does
-not block GPS acquisition; canonical encoder/calibration checks still fail.
-Git pull alone does not install this drop-in. See
+The installed [20-left-encoder-startup.conf](tractor_rpi/setup/20-left-encoder-startup.conf)
+adds root-only `ExecStartPre` execution of
+[left_startup_20261130.py](tractor_rpi/tools/encoders/left_startup_20261130.py)
+before `calc_publish_position.py` starts. The producer itself still runs as `al`.
+The existing Heading-F9P pre-start hook runs first; an F9P hook failure therefore
+prevents the left helper and producer from being reached on that start attempt.
+The producer start timeout with this drop-in is 180 s.
+
+The helper checks that the producer has no main process, discovers only left USB
+serial **5879620** with vendor/product **16c0:0483**, and waits through up to eight
+ownership checks with 2 s spacing if necessary. It retains `fuser` exit/output
+and PID/process-name evidence. Device discovery waits up to approximately 10 s.
+It then probes serial output for **4 s** at 115200 baud:
+
+- Any bytes, including ERR/banner/malformed output: **no USB reconnect**.
+  Three distinct sample clocks produce `LEFT_REPORTING`; other bytes produce
+  `LEFT_BYTES_WITHOUT_HEALTHY_SAMPLES`. Neither substitutes for preflight.
+- Complete silence with the port still unowned: dynamically find the same USB
+  device, reverify identity, write `authorized=0`, wait **2 s**, then
+  `authorized=1`. Rediscover/recheck ownership and probe another **4 s**.
+  At least three distinct sample clocks give `LEFT_RECOVERED`; otherwise it
+  reports unhealthy/missing/ownership failure.
+- Producer active, owner present, missing device or failed initial probe:
+  skip without forcing access. Ownership/missing-device/initial-probe skips
+  release the marker so a later start can assess again.
+
+The marker `/run/tractor-position/left-encoder-startup-checked-20261201` survives
+service restarts and disappears on reboot. A completed assessment, including
+receiving error bytes, or a USB recovery attempt consumes this boot's opportunity:
+later service starts normally report `ALREADY_CHECKED_THIS_BOOT`. There is no
+running reset loop. A failed recovery does not automatically retry on every
+service restart. An unexpected helper exception is reported as
+`LEFT_STARTUP_CHECK_FAILED`; inspect the journal rather than assuming a retry.
+The helper exits successfully even when the encoder remains unhealthy so that
+GNSS acquisition can start; encoder/calibration/preflight checks still fail.
+
+This is the same Linux USB deauthorization/reauthorization used manually,
+**not guaranteed electrical power removal, MCU reset, firmware upload or I2C
+reconfiguration**. Firmware 0x40/0x43 discovery retry is a separate mechanism.
+Only the identity-verified left device is targeted; not the hub or main Teensy.
+Git pull alone does not install a missing drop-in. See
 [startup recovery instructions](tractor_rpi/setup/LEFT_ENCODER_STARTUP_20261130.md).
-The firmware's 0x40/0x43 discovery is separate from this USB recovery.
+
+### Startup checks and script ownership diagram — December 2, 2026
+
+This complements the high-level system diagram. Branches run concurrently where
+systemd permits; arrows into preflight indicate ordering/data dependencies,
+not proof that each source is healthy. Keep engine OFF, tractor stationary,
+blades OFF and handheld PAUSE throughout startup/calibration. PASS and notices
+do not authorize motion.
+
+```mermaid
+flowchart TD
+    Boot["RPi boot: filesystems, udev and network ordering"]
+    Boot --> Recorder["tractor-telemetry-recorder.service<br/>telemetry_recorder.py<br/>Daily files and recorder IPC start independently"]
+    Boot --> Bridge["tractor-teensy-bridge.service<br/>teensy_serial_bridge_rpi_arbitrator_20261104.py<br/>Own main Teensy, send Pause, verify acknowledgement and lease"]
+    Boot --> Heading["calc-publish-position.service: first ExecStartPre<br/>configure_dual_f9p_5hz_profile_20260923.py<br/>Wait devices up to 30 s; RAM write, ACK, 22-value readback"]
+    Recorder --> Heading
+    Heading --> HPass{"Heading startup verified?"}
+    HPass -->|No| HFail["Producer start fails; inspect journal<br/>Left helper not reached on this attempt"]
+    HPass -->|Yes| Left["20-left-encoder-startup.conf: next ExecStartPre<br/>left_startup_20261130.py as root"]
+    Left --> Once{"Already checked or recovery attempted this boot?"}
+    Once -->|Yes| Skip["Report skip or result; allow GNSS startup<br/>Preflight still checks actual encoder health"]
+    Once -->|No| Identify["Producer absent; find serial 5879620<br/>Verify identity; wait/check serial ownership"]
+    Identify --> Free{"Device present and port unowned?"}
+    Free -->|No| Retry["Report skip; release unused opportunity<br/>No forced USB operation"]
+    Retry --> Skip
+    Free -->|Yes| Probe["probe(): read serial for 4 s"]
+    Probe --> Bytes{"Any bytes received?"}
+    Bytes -->|Yes| NoReset["No reconnect, including ERR/banner bytes<br/>Report samples or unhealthy bytes; mark checked"]
+    Bytes -->|No| Reset["Recheck ownership and identity<br/>authorized=0; wait 2 s; authorized=1"]
+    Reset --> Reprobe["Rediscover and check ownership; probe 4 s<br/>LEFT_RECOVERED or failure; attempt consumed"]
+    NoReset --> Skip
+    Reprobe --> Skip
+    Skip --> Producer["calc_publish_position.py<br/>Read F9Ps, RTCM, IMU and both encoders<br/>Record raw samples; publish raw GNSS"]
+    Producer --> Cal["BootPositionApp + internal position_model.py<br/>Engine-off armed; fresh Pause, PWM 0, JRK neutral 2836<br/>Fixed speed at most 0.05 m/s and quiet valid wheels for 3 s<br/>Then 1 s settling and 10 s gyro calibration"]
+    Bridge --> Cal
+    Cal --> Anchor["position_model.py: heading alignment and pose quality<br/>Default 5 s anchors; field package uses latest native anchors<br/>Phase 2 opt-in requires reviewed scales and continuous odometry"]
+    Bridge --> Phone["tractor-phone-arbitrator.service<br/>wifi_rpi_arbitrator_control_20261104.py<br/>Inherited wifi_primary_control_20261022.py<br/>Local Ethernet and TLS readiness; handheld starts Pause"]
+    Phone --> URL["ntfy: local control ready with URL<br/>Poll network every 3 s; failed notice retry after 15 s<br/>Not a preflight PASS"]
+    Producer --> Wait["tractor-startup-preflight.service<br/>tractor_preflight.py --startup: wait_for_readiness()<br/>Services, network, recorder and sensor readiness<br/>Poll every 3 s; default 300 s; overall unit timeout 600 s"]
+    Recorder --> Wait
+    Phone --> Wait
+    Anchor --> Wait
+    Wait -.-> Settling["Once services and network pass:<br/>ntfy startup sources settling"]
+    Wait --> Starting["After readiness succeeds or times out:<br/>ntfy full preflight starting"]
+    Starting --> Full["tractor_preflight.py: full checks even after readiness timeout<br/>5 s stable GNSS window; default wait 60 s<br/>RTCM, network, firmware, Pause, JRK, recorder, IMU and wheels<br/>Assisted position readiness when explicitly enabled"]
+    Full --> Report["Daily report + best-effort ntfy PASS or FAILED<br/>3 attempts, 5 s HTTP timeout, 2 s between failures<br/>One-shot; no automatic motion or completed-failure rerun"]
+    Boot --> Power["pilog.timer then pilog.service: pilog.sh<br/>About 30 s after boot, then every 2 min<br/>Daily 5 V, throttling, load, clock and temperature CSV"]
+    Power --> Notice["Power ntfy: initial measured 5 V report<br/>Current notifier keeps pending report on network failure<br/>Retries on later samples; never gates capture or control"]
+```
+
+Script references: [producer](tractor_rpi/calc_publish_position.py),
+[pose calculations](tractor_rpi/position_model.py),
+[Heading startup](tractor_rpi/testing/configure_dual_f9p_5hz_profile_20260923.py),
+[left USB recovery](tractor_rpi/tools/encoders/left_startup_20261130.py),
+[bridge](tractor_rpi/teensy_serial_bridge_rpi_arbitrator_20261104.py),
+[phone entry point](tractor_rpi/testing/webrtc/wifi_rpi_arbitrator_control_20261104.py),
+[phone implementation](tractor_rpi/testing/webrtc/wifi_primary_control_20261022.py),
+[recorder](tractor_rpi/telemetry_recorder.py),
+[preflight](tractor_rpi/tractor_preflight.py),
+[power logger](tractor_rpi/setup/pilog/pilog.sh).
+Power-notifier retries describe the current repository script. Al reported
+receiving its notice November 19; this does not claim a newly inspected installed
+hash or a fresh offline-boot delivery test.
+
+### Detailed startup sequence
 
 These are the implemented paths, not a promise that every boot is healthy.
 Engine OFF, tractor stationary, blades disengaged and handheld in Pause are the
@@ -472,7 +570,9 @@ startup procedure. The IMU does not infer engine-off from voltage or vibration.
    --device-wait-seconds 30` waits for devices, writes the established moving-base
    Heading profile to volatile RAM, requires ACK and independent 22-value readback,
    then releases the serial device. Failure prevents producer startup. This hook
-   runs at every successful producer service start, not just once per boot.
+   runs on every producer start attempt, not just once per boot. After it passes,
+   the installed left-encoder hook runs as described above; then the producer
+   starts. Left-hook health failure does not block GNSS acquisition.
 4. **Bridge and phone:** bridge starts after network ordering, claims the Teensy
    using Pause, and requires matching fresh acknowledgement before Manual/Auto.
    The phone service requires the bridge alias, readable TLS files and the local
@@ -500,8 +600,11 @@ startup procedure. The IMU does not infer engine-off from voltage or vibration.
    samples with gyro/acceleration noise and magnitude checks. A calibration failure
    disarms it; no silent moving-engine recalibration. Bias calibration is separate
    from compass alignment. Healthy position AND heading permit experimental
-   heading anchoring every **5 s**; gyro prediction runs between anchors. This
-   affects shadow pose only, not the four raw GNSS feeds or motion authority.
+   heading anchoring every **5 s** by default; the field package explicitly
+   selects each latest healthy native heading with source-time gyro alignment.
+   With Phase 2 enabled, healthy GNSS heading can also anchor during position
+   assistance. Opt-in navigation feeds the controller/supervisor; historical
+   shadow output stays invalid for control. The four raw GNSS feeds are unchanged.
 7. **Startup preflight readiness wait:** systemd orders the one-shot after network,
    producer, bridge, phone and recorder start jobs; overall service timeout is
    **600 s**. `wait_for_readiness()` checks recorder health, services, Heading-hook
