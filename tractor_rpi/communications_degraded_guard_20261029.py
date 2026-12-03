@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Bounded supervisory guard for a future COMMUNICATIONS DEGRADED state.
+"""2026-12-03: five-second time-only AUTO communication-loss guard.
 
 This module does not send motion commands and does not change the 500 ms
 Pi-to-Teensy or Pure Pursuit command watchdogs.  It only decides whether an
-already-running AUTO mission is inside a pre-authorized time-and-distance
+already-running AUTO mission is inside a pre-authorized time-only
 envelope while every required local safety input remains healthy.
 
 The incident budget is deliberately sticky.  Brief phone reconnects do not
-reset it.  Reset requires an explicit operator acknowledgement while stopped
-in Pause, preventing reconnect churn from extending degraded travel forever.
+reset it.  Five healthy seconds clear an unexpired incident; a latched stop requires
+explicit operator acknowledgement while stopped in Pause.
 """
 
 from __future__ import annotations
@@ -50,20 +50,18 @@ class GuardResult:
     elapsed_s: float
     distance_m: float
     remaining_s: float
-    remaining_m: float
+    remaining_m: float | None
     incident_id: int
 
 
 class CommunicationsDegradedGuard:
-    """Track one bounded incident until a stopped operator reset occurs."""
+    """Keep brief reconnects in one incident; latched stops require stopped reset."""
 
-    def __init__(self, max_seconds: float = 30.0, max_distance_m: float = 30.0):
-        if not 0 < max_seconds <= 30.0:
-            raise ValueError("max_seconds must be in (0, 30]")
-        if not 0 < max_distance_m <= 30.0:
-            raise ValueError("max_distance_m must be in (0, 30]")
+    def __init__(self, max_seconds: float = 5.0):
+        if not 0 < max_seconds <= 5.0:
+            raise ValueError("max_seconds must be in (0, 5]")
         self.max_seconds = float(max_seconds)
-        self.max_distance_m = float(max_distance_m)
+        self._recovered_since: float | None = None
         self._incident_started_at: float | None = None
         self._incident_start_progress_m: float | None = None
         self._incident_start_local_travel_m: float | None = None
@@ -97,7 +95,7 @@ class CommunicationsDegradedGuard:
             elapsed_s=elapsed,
             distance_m=distance,
             remaining_s=max(0.0, self.max_seconds - elapsed),
-            remaining_m=max(0.0, self.max_distance_m - distance),
+            remaining_m=None,
             incident_id=self._incident_id,
         )
 
@@ -163,10 +161,22 @@ class CommunicationsDegradedGuard:
             route_progress_m,
             local_travel_m,
         )
-        if result.elapsed_s >= self.max_seconds:
+        if phone_link_fresh:
+            if self._recovered_since is None:
+                self._recovered_since = now
+            if now - self._recovered_since >= 5.0:
+                self._incident_started_at = None
+                self._incident_start_progress_m = None
+                self._incident_start_local_travel_m = None
+                self._recovered_since = None
+                return self._result(
+                    GuardDecision.NORMAL, "phone link stable for 5 seconds",
+                    now, route_progress_m, local_travel_m,
+                )
+        else:
+            self._recovered_since = None
+        if not phone_link_fresh and result.elapsed_s >= self.max_seconds:
             self._latched_pause_reason = "communications degraded time envelope exhausted"
-        elif result.distance_m >= self.max_distance_m:
-            self._latched_pause_reason = "communications degraded distance envelope exhausted"
         if self._latched_pause_reason:
             return self._result(
                 GuardDecision.PAUSE_REQUIRED,
@@ -181,7 +191,7 @@ class CommunicationsDegradedGuard:
                     **result.__dict__,
                     "reason": (
                         "phone link recovered; incident budget remains active until "
-                        "operator reset while stopped in Pause"
+                        "5 seconds of continuously healthy communication"
                     ),
                 }
             )
@@ -198,4 +208,5 @@ class CommunicationsDegradedGuard:
         self._incident_start_progress_m = None
         self._incident_start_local_travel_m = None
         self._latched_pause_reason = None
+        self._recovered_since = None
 

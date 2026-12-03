@@ -1,3 +1,23 @@
+## December 3 phone communication policy — prepared, not installed
+
+Al approved five-second time-only AUTO phone-loss tolerance, replacing 30 s/30 m.
+Base bridge unit and field activation select TRACTOR_COMMUNICATIONS_DEGRADED=5S_TIME_ONLY.
+The independent phone freshness threshold remains 500 ms. Timer starts when the
+supervisor detects stale phone; elapsed >=5 s while stale latches Pause. No distance
+limit or new phone-only speed cap. All other local safety checks must remain green.
+The phone timer is separate from the shared heading/position assistance budget.
+Brief reconnects retain the incident origin. Five continuously fresh and locally
+healthy seconds clear an unexpired incident. A latched stop requires stopped Pause
+acknowledgement. Manual phone loss still stops. Independent Pure Pursuit and Teensy
+watchdogs are unchanged. No firmware change. Not installed or field validated.
+
+Install the reviewed bridge unit and re-enable the selected field package only
+while parked, engine off, blades off and handheld Pause. Verify effective setting,
+communications_degraded_preauthorized=true, and preflight. Old installed 30S_30M
+settings fail closed with new code unless overridden by updated field activation.
+Do not use full phase1 disable as a communications rollback: it removes pose settings.
+December 2 cusp findings remain in force; this is not approval to retry that route.
+
 # Tractor01 current field context
 
 Last updated: 2026-12-02 (assisted-position field arrival commands)

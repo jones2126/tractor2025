@@ -1,5 +1,26 @@
 # Codex Context — Tractor Robot Project
 
+## December 3 phone communication policy — prepared, not installed
+
+Al approved five-second time-only AUTO phone-loss tolerance, replacing 30 s/30 m.
+Base bridge unit and field activation select TRACTOR_COMMUNICATIONS_DEGRADED=5S_TIME_ONLY.
+The independent phone freshness threshold remains 500 ms. Timer starts when the
+supervisor detects stale phone; elapsed >=5 s while stale latches Pause. No distance
+limit or new phone-only speed cap. All other local safety checks must remain green.
+The phone timer is separate from the shared heading/position assistance budget.
+Brief reconnects retain the incident origin. Five continuously fresh and locally
+healthy seconds clear an unexpired incident. A latched stop requires stopped Pause
+acknowledgement. Manual phone loss still stops. Independent Pure Pursuit and Teensy
+watchdogs are unchanged. No firmware change. Not installed or field validated.
+
+Install the reviewed bridge unit and re-enable the selected field package only
+while parked, engine off, blades off and handheld Pause. Verify effective setting,
+communications_degraded_preauthorized=true, and preflight. Old installed 30S_30M
+settings fail closed with new code unless overridden by updated field activation.
+Do not use full phase1 disable as a communications rollback: it removes pose settings.
+December 2 cusp findings remain in force; this is not approval to retry that route.
+
+
 ## December 2 first-corridor geometry finding — review before another run
 
 [Focused replay/report](field_testing/sites/62_Collins_multi_boundary_20260915/analysis/20261202_first_corridor_turn/README.md)
@@ -890,10 +911,11 @@ The current RPi supervisor selects or latches Pause for:
 
 Phone freshness is the one deliberately bounded exception in an already
 running Auto mission. When the production package explicitly preauthorizes
-`COMMUNICATIONS_DEGRADED`, a stale phone link may continue for at most 30
-seconds and 30 m while **all** local health checks above remain good. Manual
-does not use that exception. Reconnection does not reset the incident budget;
-a stopped operator-acknowledged Pause is required.
+`COMMUNICATIONS_DEGRADED`, a stale phone link may continue for less than five
+seconds with no distance limit while **all** local health checks remain good.
+Manual does not use the exception. Five healthy seconds clear an unexpired
+incident; brief reconnects retain its origin. Latched stops require stopped
+Pause acknowledgement. See December 3 policy above.
 
 The phone E-stop request always wins. It makes the RPi send the zero-output
 E-stop mode, which latches the Teensy software E-stop and grounds the engine
@@ -1153,8 +1175,8 @@ reviewed, and field validated.
   independent from any longer degraded-mode policy. Do not implement degraded
   behavior by extending a watchdog.
 - A bounded degraded incident begins at the first loss. Reconnects cannot reset
-  its time or distance origin; reset requires explicit stopped-Pause operator
-  acknowledgement. Any missing local health input fails closed.
+  its time origin. Five healthy seconds clear an unexpired phone incident;
+  latched stops require stopped-Pause acknowledgement. Missing health fails closed.
 - ntfy is best-effort information only. Server acknowledgement does not prove
   timely phone delivery, and a notification must never grant, reset, or extend
   motion authority.

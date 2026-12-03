@@ -1,0 +1,59 @@
+{
+  "window_start": "2026-12-02T12:24:56.640-05:00",
+  "window_end": "2026-12-02T13:11:35.159-05:00",
+  "minutes": 46.641983330249786,
+  "accepted_commands": 14030,
+  "interval_median_s": 0.20000004768371582,
+  "interval_p95_s": 0.21900010108947754,
+  "interval_p99_s": 0.23599982261657715,
+  "gaps_over_500ms": [
+    {
+      "last_accepted": "2026-12-02T12:25:47.006-05:00",
+      "next_accepted": "2026-12-02T12:25:47.883-05:00",
+      "gap_s": 0.877,
+      "mode_before": "pause",
+      "mode_after": "pause"
+    },
+    {
+      "last_accepted": "2026-12-02T12:28:10.744-05:00",
+      "next_accepted": "2026-12-02T12:28:12.170-05:00",
+      "gap_s": 1.426,
+      "mode_before": "auto",
+      "mode_after": "auto"
+    },
+    {
+      "last_accepted": "2026-12-02T12:59:24.177-05:00",
+      "next_accepted": "2026-12-02T12:59:25.218-05:00",
+      "gap_s": 1.041,
+      "mode_before": "manual",
+      "mode_after": "pause"
+    },
+    {
+      "last_accepted": "2026-12-02T13:06:16.717-05:00",
+      "next_accepted": "2026-12-02T13:06:17.314-05:00",
+      "gap_s": 0.597,
+      "mode_before": "manual",
+      "mode_after": "pause"
+    },
+    {
+      "last_accepted": "2026-12-02T13:08:16.308-05:00",
+      "next_accepted": "2026-12-02T13:08:16.941-05:00",
+      "gap_s": 0.633,
+      "mode_before": "pause",
+      "mode_after": "pause"
+    }
+  ],
+  "gaps_over_400ms": 33,
+  "rtt_median_ms": 27.35,
+  "rtt_p95_ms": 72.6,
+  "timeout_events": [
+    {
+      "time": "2026-12-02T12:28:11.278-05:00",
+      "event": "phone_freshness_expired"
+    },
+    {
+      "time": "2026-12-02T12:59:24.683-05:00",
+      "event": "phone_freshness_expired"
+    }
+  ]
+}

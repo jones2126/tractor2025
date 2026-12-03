@@ -28,82 +28,37 @@ class CommunicationsDegradedGuardTests(unittest.TestCase):
         )
         self.assertEqual(GuardDecision.NORMAL, result.decision)
 
-    def test_loss_enters_bounded_state_and_reconnect_does_not_reset_budget(self):
-        guard = CommunicationsDegradedGuard()
-        first = guard.evaluate(
-            now=10,
-            route_progress_m=100,
-            phone_link_fresh=False,
-            auto_running=True,
-            preauthorized=True,
-            health=healthy(),
-        )
-        recovered = guard.evaluate(
-            now=20,
-            route_progress_m=110,
-            phone_link_fresh=True,
-            auto_running=True,
-            preauthorized=True,
-            health=healthy(),
-        )
-        lost_again = guard.evaluate(
-            now=25,
-            route_progress_m=115,
-            phone_link_fresh=False,
-            auto_running=True,
-            preauthorized=True,
-            health=healthy(),
-        )
-        self.assertEqual(GuardDecision.COMMUNICATIONS_DEGRADED, first.decision)
-        self.assertEqual(10, recovered.elapsed_s)
-        self.assertEqual(first.incident_id, lost_again.incident_id)
-        self.assertEqual(15, lost_again.elapsed_s)
+    def step(self, guard, now, fresh=False, progress=100, **kw):
+        return guard.evaluate(now=now, route_progress_m=progress,
+            phone_link_fresh=fresh, auto_running=True, preauthorized=True,
+            health=healthy(**kw))
 
-    def test_time_and_distance_envelopes_are_independent_hard_limits(self):
-        for now, progress, expected in ((40, 101, "time"), (11, 130, "distance")):
-            with self.subTest(expected=expected):
-                guard = CommunicationsDegradedGuard()
-                guard.evaluate(
-                    now=10,
-                    route_progress_m=100,
-                    phone_link_fresh=False,
-                    auto_running=True,
-                    preauthorized=True,
-                    health=healthy(),
-                )
-                result = guard.evaluate(
-                    now=now,
-                    route_progress_m=progress,
-                    phone_link_fresh=False,
-                    auto_running=True,
-                    preauthorized=True,
-                    health=healthy(),
-                )
-                self.assertEqual(GuardDecision.PAUSE_REQUIRED, result.decision)
-                self.assertIn(expected, result.reason)
+    def test_exact_five_second_boundary_and_no_distance_limit(self):
+        guard=CommunicationsDegradedGuard()
+        self.step(guard,10)
+        self.assertEqual(GuardDecision.COMMUNICATIONS_DEGRADED,
+                         self.step(guard,14.999,progress=1000).decision)
+        expired=self.step(guard,15)
+        self.assertEqual(GuardDecision.PAUSE_REQUIRED,expired.decision)
+        self.assertIsNone(expired.remaining_m)
+        self.assertEqual(GuardDecision.PAUSE_REQUIRED,self.step(guard,16,True).decision)
 
-    def test_local_integrated_travel_cannot_be_hidden_by_route_progress(self):
-        guard = CommunicationsDegradedGuard()
-        guard.evaluate(
-            now=10,
-            route_progress_m=100,
-            local_travel_m=50,
-            phone_link_fresh=False,
-            auto_running=True,
-            preauthorized=True,
-            health=healthy(),
-        )
-        result = guard.evaluate(
-            now=11,
-            route_progress_m=101,
-            local_travel_m=80,
-            phone_link_fresh=False,
-            auto_running=True,
-            preauthorized=True,
-            health=healthy(),
-        )
-        self.assertEqual(GuardDecision.PAUSE_REQUIRED, result.decision)
-        self.assertIn("distance", result.reason)
+    def test_reconnect_churn_does_not_renew_incident(self):
+        guard=CommunicationsDegradedGuard()
+        first=self.step(guard,10)
+        self.step(guard,11,True)
+        lost=self.step(guard,15)
+        self.assertEqual(first.incident_id,lost.incident_id)
+        self.assertEqual(GuardDecision.PAUSE_REQUIRED,lost.decision)
+
+    def test_recovered_phone_does_not_stop_at_old_deadline(self):
+        guard=CommunicationsDegradedGuard()
+        self.step(guard,10)
+        self.step(guard,11,True)
+        self.assertEqual(GuardDecision.COMMUNICATIONS_DEGRADED,self.step(guard,15,True).decision)
+        self.assertEqual(GuardDecision.NORMAL,self.step(guard,16,True).decision)
+        self.assertFalse(guard.incident_active)
+        self.assertEqual(5,self.step(guard,17).remaining_s)
 
     def test_every_local_health_check_fails_closed(self):
         for field in LocalSafetyHealth.__dataclass_fields__:

@@ -37,7 +37,7 @@ class ProductionBridgeTests(unittest.TestCase):
             {
                 "TRACTOR_EXPECTED_ROUTE_SHA256": ROUTE,
                 "TRACTOR_MOTION_AUTHORIZATION": MOTION_GATE,
-                "TRACTOR_COMMUNICATIONS_DEGRADED": "30S_30M",
+                "TRACTOR_COMMUNICATIONS_DEGRADED": "5S_TIME_ONLY",
             },
             clear=True,
         ):

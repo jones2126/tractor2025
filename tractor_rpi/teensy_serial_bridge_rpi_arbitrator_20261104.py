@@ -78,7 +78,7 @@ def require_production_environment() -> tuple[str, bool]:
     )
     if os.environ.get("TRACTOR_MOTION_AUTHORIZATION") != MOTION_GATE:
         raise RuntimeError("motion authorization environment gate is closed")
-    degraded = os.environ.get("TRACTOR_COMMUNICATIONS_DEGRADED") == "30S_30M"
+    degraded = os.environ.get("TRACTOR_COMMUNICATIONS_DEGRADED") == "5S_TIME_ONLY"
     return route_hash, degraded
 
 

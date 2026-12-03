@@ -29,6 +29,8 @@ class FieldToolTests(unittest.TestCase):
             self.assertIn('TRACTOR_LATEST_HEADING_ANCHOR=1',settings)
             self.assertIn('TRACTOR_EKF_OBSERVATION=0',settings)
             self.assertNotIn('TRACTOR_LATEST_HEADING_ANCHOR',bridge)
+            self.assertIn('TRACTOR_COMMUNICATIONS_DEGRADED=5S_TIME_ONLY',bridge)
+            self.assertNotIn('TRACTOR_COMMUNICATIONS_DEGRADED=DISABLED',bridge)
             self.assertFalse(tool.ASSISTED_AUTO_APPROVED)
 
     def test_observation_setting_only_on_producer(self):

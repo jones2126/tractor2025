@@ -131,8 +131,8 @@ AUTO_REQUIRED_HEALTH = ALWAYS_REQUIRED_HEALTH + (
 class RpiSafetySupervisor:
     """Own the sole RPi decision before the generic Teensy adapter."""
 
-    def __init__(self, *, max_seconds: float = 30.0, max_distance_m: float = 30.0):
-        self.guard = CommunicationsDegradedGuard(max_seconds, max_distance_m)
+    def __init__(self, *, max_seconds: float = 5.0):
+        self.guard = CommunicationsDegradedGuard(max_seconds)
         self._pause_latched_reason: str | None = None
 
     @staticmethod

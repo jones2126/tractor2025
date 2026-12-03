@@ -115,15 +115,22 @@ class RpiSafetySupervisorTests(unittest.TestCase):
         result = supervisor.evaluate(inputs(phone_link_fresh=False))
         self.assertEqual(SupervisorState.COMMUNICATIONS_DEGRADED, result.state)
         self.assertEqual(RpiCommandMode.AUTO_MPS, result.mode)
-        self.assertEqual(30.0, result.guard.remaining_s)
-        self.assertEqual(30.0, result.guard.remaining_m)
+        self.assertEqual(5.0, result.guard.remaining_s)
+        self.assertIsNone(result.guard.remaining_m)
+
+    def test_short_outage_recovers_without_operator_pause(self):
+        supervisor = RpiSafetySupervisor()
+        for now, fresh in ((10, False), (11.426, True), (15, True), (16.427, True)):
+            result = supervisor.evaluate(inputs(now_monotonic_s=now, phone_link_fresh=fresh))
+            self.assertEqual(RpiCommandMode.AUTO_MPS, result.mode)
+        self.assertEqual(SupervisorState.AUTO, result.state)
 
     def test_reconnect_churn_does_not_reset_time_or_distance(self):
         supervisor = RpiSafetySupervisor()
         first = supervisor.evaluate(inputs(now_monotonic_s=10, phone_link_fresh=False))
         recovered = supervisor.evaluate(
             inputs(
-                now_monotonic_s=20,
+                now_monotonic_s=11,
                 route_progress_m=110,
                 local_travel_m=60,
                 phone_link_fresh=True,
@@ -131,21 +138,20 @@ class RpiSafetySupervisorTests(unittest.TestCase):
         )
         lost_again = supervisor.evaluate(
             inputs(
-                now_monotonic_s=25,
+                now_monotonic_s=14,
                 route_progress_m=115,
                 local_travel_m=65,
                 phone_link_fresh=False,
             )
         )
         self.assertEqual(first.guard.incident_id, lost_again.guard.incident_id)
-        self.assertEqual(10.0, recovered.guard.elapsed_s)
-        self.assertEqual(15.0, lost_again.guard.elapsed_s)
+        self.assertEqual(1.0, recovered.guard.elapsed_s)
+        self.assertEqual(4.0, lost_again.guard.elapsed_s)
         self.assertEqual(15.0, lost_again.guard.distance_m)
 
-    def test_time_and_distance_limits_each_pause(self):
+    def test_time_limit_pauses(self):
         for later in (
             inputs(now_monotonic_s=40, route_progress_m=101, phone_link_fresh=False),
-            inputs(now_monotonic_s=11, route_progress_m=130, phone_link_fresh=False),
         ):
             with self.subTest(later=later):
                 supervisor = RpiSafetySupervisor()

@@ -141,7 +141,7 @@ def main(argv=None):
                 if service==PRODUCER and args.latest_heading_anchor:
                     settings+='Environment=TRACTOR_LATEST_HEADING_ANCHOR=1\nEnvironment=TRACTOR_EKF_OBSERVATION=0\n'
                 if service==BRIDGE:
-                    settings+=f'Environment=TRACTOR_EXPECTED_ROUTE_SHA256={meta["route_sha256"]}\nEnvironment=TRACTOR_COMMUNICATIONS_DEGRADED=DISABLED\n'
+                    settings+=f'Environment=TRACTOR_EXPECTED_ROUTE_SHA256={meta["route_sha256"]}\nEnvironment=TRACTOR_COMMUNICATIONS_DEGRADED=5S_TIME_ONLY\n'
                 target.write_text(settings)
             elif target.exists():
                 target.unlink()
