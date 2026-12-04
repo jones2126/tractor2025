@@ -13,13 +13,46 @@ healthy seconds clear an unexpired incident. A latched stop requires stopped Pau
 acknowledgement. Manual phone loss still stops. Independent Pure Pursuit and Teensy
 watchdogs are unchanged. No firmware change. Not installed or field validated.
 
-Install the reviewed bridge unit and re-enable the selected field package only
-while parked, engine off, blades off and handheld Pause. Verify effective setting,
+Phone tolerance is normal production startup behavior after the one-time code/unit
+installation; no per-mission activation is required for this policy. The field
+tool also sets the same value so it cannot override production with DISABLED.
+Experimental assisted-pose enablement remains a separate setting.
+Install the reviewed bridge unit only while parked, engine off, blades off and
+handheld Pause. If using a field package, its override must agree. Verify effective setting,
 communications_degraded_preauthorized=true, and preflight. Old installed 30S_30M
 settings fail closed with new code unless overridden by updated field activation.
 Do not use full phase1 disable as a communications rollback: it removes pose settings.
 December 2 cusp findings remain in force; this is not approval to retry that route.
 
+
+## December 4 communication review and operator wording — documentation only
+
+Phone policy implementation is committed/pushed as 68bc570; Tractor01 installation
+and field verification remain pending. Do not describe a Git pull alone as installing
+the service unit. The five-second timer starts at supervisor detection of stale
+phone, after the separate 500 ms freshness threshold. Phone-server session-recovery
+countdown is not the supervisor motion allowance. A disconnected browser cannot
+know current tractor output: never promise it is stopped or continuing from stale
+telemetry. Fresh bridge output is authoritative. Current handheld recovery text can
+mask bridge guidance; current generic stale-phone guidance incorrectly says remain
+stopped even when bounded AUTO continuation is permitted. Al requests proposed
+replacement wording for approval before any message/UI code changes.
+
+December 2 phone review covers 12:24:56.640–13:11:35.159 Eastern: 14,030 accepted
+commands, median/P95/P99 command interval 200/219/236 ms. Five gaps >500 ms:
+0.877 s Pause, 1.426 s AUTO, 1.041 s Manual-to-Pause, 0.597 s Manual-to-Pause,
+0.633 s Pause. Only one began in AUTO. Gaps measure application delivery, not
+proven Wi-Fi disconnection. See analysis/20261202_assisted_boundary_auto/PHONE_LINK_REVIEW.md
+under the Collins site for source details. Root transport cause is unresolved.
+
+Latest executed boundary file: field_testing/sites/62_Collins_multi_boundary_20260915/
+mission_plans/20261201_ASSISTED_POSE_BOUNDARY_DRAFT_UNTESTED/mission.txt.
+It is byte-identical to the September 28 source boundary (SHA256 b47660b4c74d5e26ca5d9448f069fd7193c068cf62e3c0b62d5c083d9aed4d64).
+Waypoint 1908 is file line 1908 (zero-based index 1907); inspect neighboring ordered
+coordinates and the focused geometry replay before changing geometry. A forward
+route review must check direction reversals and continuous feasible connectors,
+not just individual three-point arc radii. Observed antenna circles do not establish
+rear-axle geometry or obstacle/deck clearance. No route changes approved here.
 
 ## December 2 first-corridor geometry finding — review before another run
 
