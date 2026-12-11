@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "site": "62 Collins",
+  "area": "main backyard",
+  "plan_id": "0dda3c55c4b2916d729ce65356c3590c5245045e529878a722c75f5f7c5d9454",
+  "settings": {
+    "ring_count": 3,
+    "angle_deg": 0.0,
+    "spacing_in": 38.0,
+    "grid_shift_m": 0.0
+  },
+  "coordinates": {
+    "frame": "local east/north meters",
+    "origin_longitude_latitude": [
+      -80.332351,
+      40.48559116666667
+    ],
+    "meters_per_longitude_degree": 84666.57066623244,
+    "meters_per_latitude_degree": 110540
+  },
+  "segments": [
+    {
+      "id": "S44.1-north-tail",
+      "source_stripe": "S44.1",
+      "action": "cleanup",
+      "length_m": 2.94100740158926,
+      "centerline_xy_m": [
+        [
+          -1.4422801728803076,
+          -7.6566840433971315
+        ],
+        [
+          -1.4422801728803076,
+          -4.715676641807871
+        ]
+      ],
+      "transition": "S44.1 to S47.1",
+      "turn_option": "raised_buffered"
+    }
+  ]
+}

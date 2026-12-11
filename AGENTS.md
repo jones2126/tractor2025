@@ -1,6 +1,56 @@
 # Codex Context — Tractor Robot Project
 
-## December 3 phone communication policy — prepared, not installed
+## Current mission planning progress - December 4, 2026
+
+The 62 Collins coverage notebook (version 0, untested) opens in Anaconda
+Jupyter on Windows. It shows the proposed obstacle inventory and all 17
+historical segments from the September 15 capture. The next planning step is
+to review the whole yard, group the recorded segments into boundaries, and
+decide where each polygon needs closing before setting entry and exit points.
+
+**Launch the 62 Collins notebook directly from the repo.** Run this one line
+in Windows PowerShell, then leave that window open while using Jupyter. Al
+verified that it opened the notebook in Edge without a manual login.
+
+```powershell
+& 'C:\Users\al532\anaconda3\python.exe' -m notebook --port=8890 --ServerApp.root_dir=C:\Repos\tractor2025 'C:\Repos\tractor2025\field_testing\sites\62_Collins_multi_boundary_20260915\planning\20261207_coverage_inventory_and_segment_review.ipynb'
+```
+
+### 62 Collins mowing boundary and first perimeter pass
+
+For mission planning, use the mowing-area perimeter polygons in
+`field_testing/sites/62_Collins_multi_boundary_20260915/site_inventory/revisions/rev_003_20260926_REVIEW_ONLY/62_Collins_site_inventory_rev003_REVIEW_ONLY.geojson`
+as the outer edge of the intended cut. In the 62 Collins multi-run replay
+HTML tool, these polygons appear under **Map layers** as **Revision 3 candidate areas**.
+
+Generate the first perimeter pass by offsetting the tractor's planned
+centerline inward from that edge by half the 42-inch mower deck width:
+**21 inches (0.5334 m)**. This places the outside edge of the nominal cut
+at the mapped mowing boundary on straight sections, assuming the deck
+is centered on the planned path. Check the area swept by the deck through
+corners and near obstacles before finalizing the route.
+
+Apply the offset when starting from the mowing boundary. An existing
+mission path may already include that offset, so verify it before applying
+another one.
+
+### December 11 mission planning rule for turns next to obstacles
+
+Review significant changes of direction against the mapped obstacles. For a
+reviewed obstacle-adjacent turn, plan **0.30 m/s from 2 m before to 2 m after**
+the change, measured along the route. Merge overlapping slow zones. Pure
+Pursuit reads speed at its lookahead target, so carry the low speed in the
+export past the protected exit by the maximum lookahead, rounded out to an
+exported row, before allowing speed to rise. The slowdown and release use
+projected route progress. Actual speed and swept clearance require review.
+
+For the North mission, apply this rule to the Ring D bends between **D55–D56**
+and **D57–D58** beside **OBS-NEW-006**, with the slow window starting at D53
+and covering D59. The reviewed corners at D27–D28 and D137–D138 keep their
+planned speed. Regenerate the route using the export cell in
+`20261210_backyard_mission_planning.ipynb`.
+
+## December 3 phone communication policy - merged on GitHub, Tractor01 configuration check pending
 
 Al approved five-second time-only AUTO phone-loss tolerance, replacing 30 s/30 m.
 Base bridge unit and field activation select TRACTOR_COMMUNICATIONS_DEGRADED=5S_TIME_ONLY.
@@ -13,23 +63,31 @@ healthy seconds clear an unexpired incident. A latched stop requires stopped Pau
 acknowledgement. Manual phone loss still stops. Independent Pure Pursuit and Teensy
 watchdogs are unchanged. No firmware change. Not installed or field validated.
 
-Phone tolerance is normal production startup behavior after the one-time code/unit
-installation; no per-mission activation is required for this policy. The field
-tool also sets the same value so it cannot override production with DISABLED.
-Experimental assisted-pose enablement remains a separate setting.
-Install the reviewed bridge unit only while parked, engine off, blades off and
-handheld Pause. If using a field package, its override must agree. Verify effective setting,
-communications_degraded_preauthorized=true, and preflight. Old installed 30S_30M
-settings fail closed with new code unless overridden by updated field activation.
-Do not use full phase1 disable as a communications rollback: it removes pose settings.
-December 2 cusp findings remain in force; this is not approval to retry that route.
+The phone tolerance is the intended production startup behavior once
+Tractor01's active systemd configuration selects 5S_TIME_ONLY. There is no
+per-mission phone-tolerance activation. The field tool also selects this value.
+Experimental assisted-pose settings are separate.
+
+A Git pull updates files under /home/al/tractor2025. To check what Tractor01
+actually uses, run `systemctl cat tractor-teensy-bridge.service` to identify
+the active unit and drop-ins, then
+`systemctl show tractor-teensy-bridge.service -p Environment` to see the
+effective settings. If the active unit or drop-ins differ from the reviewed
+configuration, update the relevant systemd files, reload systemd, and restart
+the affected services while parked, engine off, blades off, handheld Pause.
+Verify fresh bridge/phone status, communications_degraded_preauthorized=true,
+and preflight. Old 30S_30M values fail closed with the new code unless the
+approved configuration overrides them. The November/December boundary route
+hash in the reviewed unit is for that boundary package. A new route needs its
+own reviewed launch and route authorization. This policy change requires no
+Teensy firmware flash.
 
 
 ## December 4 communication review and operator wording — documentation only
 
 Phone policy implementation is committed/pushed as 68bc570; Tractor01 installation
-and field verification remain pending. Do not describe a Git pull alone as installing
-the service unit. The five-second timer starts at supervisor detection of stale
+and field verification remain pending. Check the active systemd unit and drop-ins
+after pulling the repository. The five-second timer starts at supervisor detection of stale
 phone, after the separate 500 ms freshness threshold. Phone-server session-recovery
 countdown is not the supervisor motion allowance. A disconnected browser cannot
 know current tractor output: never promise it is stopped or continuing from stale
@@ -162,7 +220,35 @@ Use the permanent checkout for the machine running Codex:
 
 Do not confuse a Codex worktree, temporary cleanup clone, or historical
 `tractor2025-rpi-lease` path with the production checkout. GitHub `main` is the
-source of truth. Tractor01 pulls from GitHub; it is not the development master.
+source of truth. Tractor01 pulls from GitHub. Make changes in the development
+checkout.
+
+### Synchronize the development checkout, GitHub and Tractor01
+
+Al wants all three checkouts on the same published commit, with all intentional
+project changes committed. Start by reviewing modified and untracked files.
+Include the files that belong to the project, along with their source inputs and
+documentation. Keep machine-local databases, caches and notebook checkpoints out
+of the commit. A matching HEAD alone only compares committed snapshots. A
+one-file push is appropriate only for an explicitly scoped delivery.
+
+On Windows, review the working tree, fetch GitHub, stage the intended project
+changes, review the staged diff, commit and push main. If GitHub has commits
+the local branch lacks, reconcile that history before pushing. Preserve local
+edits when doing so. Check HEAD against GitHub main after pushing.
+
+When Tractor01 is powered on, connected and parked with engine and blades off
+and handheld Pause, check its repo-sync boot result and working tree. If a clean
+checkout is behind, use `git pull --ff-only origin main` in
+`/home/al/tractor2025`. If it is dirty or diverged, review its local changes
+before updating. Compare all three full commit hashes and check working-tree
+status. If Tractor01 is offline, call out that its sync remains pending.
+
+Repository sync copies tracked files. A running service needs to reload or
+restart when it must pick up changed code or settings. systemd unit/drop-in
+changes outside the checkout have their own configuration update and verification
+step. For a Teensy firmware change, compile the reviewed revision, upload it to
+the Teensy 4.1, and verify the reported firmware identity.
 
 For any live Tractor01 field work, read
 `field_testing/TRACTOR01_CURRENT_FIELD_CONTEXT.md` before suggesting commands.

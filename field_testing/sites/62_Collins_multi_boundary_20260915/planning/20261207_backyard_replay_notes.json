@@ -1,0 +1,366 @@
+{
+  "review": "62-collins-multi-run-review-20261204",
+  "notes": [
+    {
+      "id": 1,
+      "anchor": {
+        "x": -54.6945,
+        "y": -10.7224,
+        "lat": 40.48565966666667,
+        "lon": -80.33281433333333,
+        "layer": "20261202",
+        "kind": "recorded_sample",
+        "sample": 69353,
+        "fix": "RTK Fixed",
+        "mode": "AUTO_MPS",
+        "time": "2026-12-02T17:33:01.643Z",
+        "source": "20261202_assisted_boundary_auto/replay_20261202_assisted_boundary_auto.html",
+        "caption": "Dec 2 · Boundary run · GPS sample 69353"
+      },
+      "text": "point a, I would like to know the distance between this point and point b",
+      "updated": "2026-12-07T13:21:51.563Z"
+    },
+    {
+      "id": 2,
+      "anchor": {
+        "x": -55.34099869405921,
+        "y": -10.807387768452681,
+        "lat": 40.48565889764397,
+        "lon": -80.33282196952902,
+        "layer": "boundary",
+        "kind": "boundary",
+        "area": "backyard",
+        "part": 1,
+        "ring": 1,
+        "edge": 129,
+        "fraction": 0.2194309031324566,
+        "caption": "Rev 3 backyard · part 1, ring 1, edge 129"
+      },
+      "text": "point b, please calc distance to point a",
+      "updated": "2026-12-07T13:22:31.000Z"
+    },
+    {
+      "id": 3,
+      "anchor": {
+        "x": -17.530106588769645,
+        "y": -12.109301504748773,
+        "lat": 40.48564711988266,
+        "lon": -80.33237538258165,
+        "layer": "boundary",
+        "kind": "boundary",
+        "area": "backyard",
+        "part": 1,
+        "ring": 1,
+        "edge": 226,
+        "fraction": 0.2195583985485561,
+        "caption": "Rev 3 backyard · part 1, ring 1, edge 226"
+      },
+      "text": "backyard, pt 1",
+      "updated": "2026-12-07T15:02:50.453Z"
+    },
+    {
+      "id": 4,
+      "anchor": {
+        "x": -16.33688961820588,
+        "y": -15.625911254138012,
+        "lat": 40.485615306876056,
+        "lon": -80.3323612894171,
+        "layer": "boundary",
+        "kind": "boundary",
+        "area": "backyard",
+        "part": 1,
+        "ring": 1,
+        "edge": 241,
+        "fraction": 0.8772495783774773,
+        "caption": "Rev 3 backyard · part 1, ring 1, edge 241"
+      },
+      "text": "backyard, p2",
+      "updated": "2026-12-07T15:03:12.545Z"
+    },
+    {
+      "id": 5,
+      "anchor": {
+        "x": -15.214596128207429,
+        "y": -19.329495539227818,
+        "lat": 40.4855818024045,
+        "lon": -80.33234803393445,
+        "layer": "boundary",
+        "kind": "boundary",
+        "area": "backyard",
+        "part": 1,
+        "ring": 1,
+        "edge": 3,
+        "fraction": 0.9490983107014862,
+        "caption": "Rev 3 backyard · part 1, ring 1, edge 3"
+      },
+      "text": "backyard, pt 3",
+      "updated": "2026-12-07T15:03:28.907Z"
+    },
+    {
+      "id": 6,
+      "anchor": {
+        "x": -13.908320109684793,
+        "y": -24.569480913186073,
+        "lat": 40.48553439888204,
+        "lon": -80.33233260542201,
+        "layer": "boundary",
+        "kind": "boundary",
+        "area": "backyard",
+        "part": 1,
+        "ring": 1,
+        "edge": 20,
+        "fraction": 0.6239239875970372,
+        "caption": "Rev 3 backyard · part 1, ring 1, edge 20"
+      },
+      "text": "backyard, pt 4",
+      "updated": "2026-12-07T15:04:32.899Z"
+    },
+    {
+      "id": 7,
+      "anchor": {
+        "x": -13.67571094458132,
+        "y": -24.778689980527346,
+        "lat": 40.48553250627241,
+        "lon": -80.33232985805978,
+        "layer": "boundary",
+        "kind": "boundary",
+        "area": "backyard",
+        "part": 1,
+        "ring": 1,
+        "edge": 24,
+        "fraction": 0.033275609321176625,
+        "caption": "Rev 3 backyard · part 1, ring 1, edge 24"
+      },
+      "text": "backyard, pt 7  - I am skipping 'pt 5' and 'pt 6' to synch up the numbering\n\nFrom pt 3 to pt 7 I want to ignore the previous boundary.  I'm making a new backyard boundary.  These points should be connected.  After pt 7 until the next point we can use 62_Collins_site_inventory_rev003_REVIEW_ONLY.geojson points.",
+      "updated": "2026-12-07T15:10:43.501Z"
+    },
+    {
+      "id": 8,
+      "anchor": {
+        "x": -2.8277296648827246,
+        "y": -38.8418468320491,
+        "lat": 40.48540528393795,
+        "lon": -80.33220173183543,
+        "layer": "boundary",
+        "kind": "boundary",
+        "area": "backyard",
+        "part": 1,
+        "ring": 1,
+        "edge": 32,
+        "fraction": 0.3929254633402199,
+        "caption": "Rev 3 backyard · part 1, ring 1, edge 32"
+      },
+      "text": "backyard, pt 8 - at this point I want to draw a straight line to the next point",
+      "updated": "2026-12-07T15:13:01.078Z"
+    },
+    {
+      "id": 9,
+      "anchor": {
+        "x": -4.1695693081258485,
+        "y": -39.887950212185906,
+        "lat": 40.485395820364765,
+        "lon": -80.3322175803922,
+        "layer": "boundary",
+        "kind": "boundary",
+        "area": "backyard",
+        "part": 1,
+        "ring": 2,
+        "edge": 10,
+        "fraction": 0.7589706431000475,
+        "caption": "Rev 3 backyard · part 1, ring 2, edge 10"
+      },
+      "text": "backyard, pt 9 - at this point I want to use the perimeter on the edge of obstacle OBS-NEW-003",
+      "updated": "2026-12-07T15:14:54.562Z"
+    },
+    {
+      "id": 10,
+      "anchor": {
+        "x": -6.171206715049689,
+        "y": -40.4584847316365,
+        "lat": 40.4853906590248,
+        "lon": -80.332241221864,
+        "layer": "boundary",
+        "kind": "boundary",
+        "area": "backyard",
+        "part": 1,
+        "ring": 2,
+        "edge": 19,
+        "fraction": 0.29963602825719604,
+        "caption": "Rev 3 backyard · part 1, ring 2, edge 19"
+      },
+      "text": "backyard, pt 10 - on OBS-NEW-003",
+      "updated": "2026-12-07T15:15:41.817Z"
+    },
+    {
+      "id": 11,
+      "anchor": {
+        "x": -7.852756832527815,
+        "y": -41.4308627965198,
+        "lat": 40.48538186240761,
+        "lon": -80.33226108276364,
+        "layer": "boundary",
+        "kind": "boundary",
+        "area": "backyard",
+        "part": 1,
+        "ring": 2,
+        "edge": 26,
+        "fraction": 0.8387795939235213,
+        "caption": "Rev 3 backyard · part 1, ring 2, edge 26"
+      },
+      "text": "backyard, pt 11 - on OBS-NEW-003",
+      "updated": "2026-12-07T15:16:06.256Z"
+    },
+    {
+      "id": 12,
+      "anchor": {
+        "x": -8.298884063877248,
+        "y": -42.483212854968215,
+        "lat": 40.48537234232385,
+        "lon": -80.33226635200188,
+        "layer": "boundary",
+        "kind": "boundary",
+        "area": "backyard",
+        "part": 1,
+        "ring": 2,
+        "edge": 32,
+        "fraction": 0.856448067495085,
+        "caption": "Rev 3 backyard · part 1, ring 2, edge 32"
+      },
+      "text": "backyard, pt 12 - on OBS-NEW-003 - should follow the original curve of this obstacle",
+      "updated": "2026-12-07T15:16:51.749Z"
+    },
+    {
+      "id": 13,
+      "anchor": {
+        "x": -7.818858578243088,
+        "y": -44.00662276121476,
+        "lat": 40.48535856079765,
+        "lon": -80.33226068238912,
+        "layer": "boundary",
+        "kind": "boundary",
+        "area": "backyard",
+        "part": 1,
+        "ring": 2,
+        "edge": 41,
+        "fraction": 0.4076781945182822,
+        "caption": "Rev 3 backyard · part 1, ring 2, edge 41"
+      },
+      "text": "backyard, pt 13 - on OBS-NEW-003",
+      "updated": "2026-12-07T15:17:18.958Z"
+    },
+    {
+      "id": 14,
+      "anchor": {
+        "x": -5.4612096525543565,
+        "y": -46.89269044920064,
+        "lat": 40.48533245198918,
+        "lon": -80.33223283604173,
+        "layer": "boundary",
+        "kind": "boundary",
+        "area": "backyard",
+        "part": 1,
+        "ring": 2,
+        "edge": 51,
+        "fraction": 0.4117153004842975,
+        "caption": "Rev 3 backyard · part 1, ring 2, edge 51"
+      },
+      "text": "backyard, pt 14 - on OBS-NEW-003, at this point we will leave following the obstacle path and make a straight line to the next point.",
+      "updated": "2026-12-07T15:18:41.943Z"
+    },
+    {
+      "id": 15,
+      "anchor": {
+        "x": -2.8884021270401194,
+        "y": -51.3845422504856,
+        "lat": 40.48529181645633,
+        "lon": -80.33220244844188,
+        "layer": "boundary",
+        "kind": "boundary",
+        "area": "backyard",
+        "part": 1,
+        "ring": 1,
+        "edge": 70,
+        "fraction": 0.810754231335629,
+        "caption": "Rev 3 backyard · part 1, ring 1, edge 70"
+      },
+      "text": "backyard, pt 15 - at this point we will pick back up using 62_Collins_site_inventory_rev003_REVIEW_ONLY.geojson.  I will select another point on the boundary just to confirm the direction of travel.",
+      "updated": "2026-12-07T15:30:48.130Z"
+    },
+    {
+      "id": 16,
+      "anchor": {
+        "x": -5.348094760076645,
+        "y": -53.6221247620101,
+        "lat": 40.485271574168365,
+        "lon": -80.33223150003425,
+        "layer": "boundary",
+        "kind": "boundary",
+        "area": "backyard",
+        "part": 1,
+        "ring": 1,
+        "edge": 71,
+        "fraction": 0.8645174544189862,
+        "caption": "Rev 3 backyard · part 1, ring 1, edge 71"
+      },
+      "text": "backyard pt 16 to confirm direction of travel from pt 15",
+      "updated": "2026-12-07T15:39:53.462Z"
+    },
+    {
+      "id": 17,
+      "anchor": {
+        "x": -50.376811103342035,
+        "y": -19.492387133701094,
+        "lat": 40.48558032880586,
+        "lon": -80.33276333718108,
+        "layer": "boundary",
+        "kind": "boundary",
+        "area": "backyard",
+        "part": 1,
+        "ring": 1,
+        "edge": 123,
+        "fraction": 0.009534005515830833,
+        "caption": "Rev 3 backyard · part 1, ring 1, edge 123"
+      },
+      "text": "backyard pt 17 - we will deviate from 62_Collins_site_inventory_rev003_REVIEW_ONLY.geojson at this point and have a straight line to the next point.",
+      "updated": "2026-12-07T15:41:26.702Z"
+    },
+    {
+      "id": 18,
+      "anchor": {
+        "x": -42.15613553926183,
+        "y": -12.977888008915851,
+        "lat": 40.485639262215706,
+        "lon": -80.33266624223829,
+        "layer": "boundary",
+        "kind": "boundary",
+        "area": "backyard",
+        "part": 1,
+        "ring": 1,
+        "edge": 162,
+        "fraction": 0.9997244705039359,
+        "caption": "Rev 3 backyard · part 1, ring 1, edge 162"
+      },
+      "text": "backyard pt 18 will resume boundary for 62_Collins_site_inventory_rev003_REVIEW_ONLY.geojson at this point",
+      "updated": "2026-12-07T15:44:16.497Z"
+    },
+    {
+      "id": 19,
+      "anchor": {
+        "x": -30.837153193739088,
+        "y": -9.638877168102706,
+        "lat": 40.48566946857396,
+        "lon": -80.33253255298919,
+        "layer": "boundary",
+        "kind": "boundary",
+        "area": "backyard",
+        "part": 1,
+        "ring": 1,
+        "edge": 165,
+        "fraction": 0.9878908107290391,
+        "caption": "Rev 3 backyard · part 1, ring 1, edge 165"
+      },
+      "text": "backyard pt 19 - close the polygon by drawing a straight line to pt 3.  That line will intersect with the circle that goes around OBS-TREE-001.  The obstacle circle between those intersection points should become the boundary.  I'm speaking of the lower (i.e. Southern) part of the circle path.",
+      "updated": "2026-12-07T15:48:19.198Z"
+    }
+  ]
+}
