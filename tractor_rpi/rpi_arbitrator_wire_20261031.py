@@ -90,11 +90,12 @@ def parse_phone_intent(
 
 
 def parse_pure_pursuit_safety(
-    payload: Any, *, received_monotonic_s: float
+    payload: Any, *, received_monotonic_s: float, require_route_hash: bool = True
 ) -> tuple[PurePursuitCommandSample, PurePursuitHealthSample]:
     data = _object(payload, "pure_pursuit_safety")
-    route_hash = str(data.get("route_sha256", "")).lower()
-    if len(route_hash) != 64 or any(c not in "0123456789abcdef" for c in route_hash):
+    # 2026-12-11: dashboard-run callers validate a run ID before parsing.
+    route_hash = str(data.get("route_sha256", "")).lower() if require_route_hash else ""
+    if require_route_hash and (len(route_hash) != 64 or any(c not in "0123456789abcdef" for c in route_hash)):
         raise ValueError("route_sha256 must be 64 hexadecimal characters")
     sequence = _integer(data, "safety_sequence")
     state = str(data.get("controller_state", ""))

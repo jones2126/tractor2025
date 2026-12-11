@@ -48,7 +48,7 @@ def validated_route_hash(value: str) -> str:
 
 
 class ArbitratorFeedReceiver:
-    def __init__(self, expected_route_sha256: str):
+    def __init__(self, expected_route_sha256: str | None):
         self.collector = RpiArbitratorInputCollector(
             expected_route_sha256=expected_route_sha256,
             # This executable is motor-off and therefore never authorizes the
@@ -168,11 +168,11 @@ def make_udp_listener(port: int) -> socket.socket:
 
 
 class TeensySerialBridge(PauseOnlyBridge):
-    def __init__(self):
-        route_hash = validated_route_hash(
-            os.environ.get("TRACTOR_EXPECTED_ROUTE_SHA256", "")
+    def __init__(self, feeds=None):
+        # 2026-12-11: allow the production entry point to supply its run receiver.
+        self.arbitrator_feeds = feeds if feeds is not None else ArbitratorFeedReceiver(
+            validated_route_hash(os.environ.get("TRACTOR_EXPECTED_ROUTE_SHA256", ""))
         )
-        self.arbitrator_feeds = ArbitratorFeedReceiver(route_hash)
         self._phone_intent_sock = make_udp_listener(PHONE_INTENT_PORT)
         self._pursuit_safety_sock = make_udp_listener(PURE_PURSUIT_SAFETY_PORT)
         super().__init__()

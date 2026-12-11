@@ -141,7 +141,7 @@ class PositionAssistanceTests(unittest.TestCase):
         self.assertIn('expired',operator_guidance(i,decision,p))
 
     def test_field_activation_loads_reviewed_calibration_and_both_opt_ins(self):
-        from tractor_rpi.tools.phase1_heading import field_test_20261125 as tool
+        from tractor_rpi.archive.phase1_heading import field_test_20261125 as tool
         with tempfile.TemporaryDirectory() as d,patch.object(tool,'SYSTEMD_RUNTIME',Path(d)), \
              patch.object(tool,'HEADING_MASK_PATH',Path(d)/'no-mask'), \
              patch.object(tool.subprocess,'run',return_value=SimpleNamespace(returncode=0)),contextlib.redirect_stdout(io.StringIO()):

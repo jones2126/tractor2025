@@ -1,3 +1,13 @@
+## December 11 active mission dashboard — prepared, not yet installed
+
+The development checkout prepares a boot dashboard with **Startup** and a
+mission selector for reviewed TXT files in `missions/active/`. The new workflow
+uses manual dashboard preflight and standard GNSS. North is the only initial
+mission. The updated bridge checks dashboard run identity and continues joining
+the existing live safety inputs. See `tractor_rpi/setup/ACTIVE_MISSION_DASHBOARD_20261211.md`
+for deployment and rollback. The older test launcher commands below document
+historical runs. The launcher is archived under `tractor_rpi/archive/phase1_heading/`.
+
 ## December 3 phone communication policy — prepared, not installed
 
 Al approved five-second time-only AUTO phone-loss tolerance, replacing 30 s/30 m.

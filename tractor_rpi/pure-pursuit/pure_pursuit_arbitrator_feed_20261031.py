@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 import runpy
 import socket
@@ -45,12 +46,14 @@ class SafetyDuplicatingSocket:
         *,
         telemetry_port: int,
         safety_port: int,
-        route_sha256: str,
+        route_sha256: str | None,
+        mission_run_id: str | None = None,
     ):
         self._socket = original_socket
         self._telemetry_port = telemetry_port
         self._safety_port = safety_port
         self._route_sha256 = route_sha256
+        self._mission_run_id = mission_run_id
         # The RPi safety supervisor can remain running while Pure Pursuit is
         # restarted.  Use the system monotonic clock as the process's starting
         # sequence so a new producer cannot restart at 1 and be mistaken for a
@@ -85,9 +88,13 @@ class SafetyDuplicatingSocket:
                 payload.update(
                     schema=1,
                     kind="pure_pursuit_safety",
-                    route_sha256=self._route_sha256,
                     safety_sequence=self._sequence,
                 )
+                # 2026-12-11: associate proposals with the dashboard-launched run.
+                if self._mission_run_id is not None:
+                    payload['mission_run_id'] = self._mission_run_id
+                else:
+                    payload['route_sha256'] = self._route_sha256
                 # Non-running rows omit command fields; zero is the only safe
                 # proposal in those states.
                 payload.setdefault("speed_cmd_mps", 0.0)
@@ -131,7 +138,8 @@ def main() -> None:
     if telemetry_port <= 0 or safety_port <= 0 or telemetry_port == safety_port:
         raise SystemExit("dashboard and arbitrator telemetry ports must be distinct")
 
-    route_hash = normalized_lf_sha256(mission_file)
+    run_id = os.environ.get('TRACTOR_MISSION_RUN_ID')
+    route_hash = None if run_id is not None else normalized_lf_sha256(mission_file)
     original_socket_class = socket.socket
 
     def socket_factory(*args, **kwargs):
@@ -140,6 +148,7 @@ def main() -> None:
             telemetry_port=telemetry_port,
             safety_port=safety_port,
             route_sha256=route_hash,
+            mission_run_id=run_id,
         )
 
     socket.socket = socket_factory

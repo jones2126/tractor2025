@@ -352,9 +352,10 @@ def send_udp(port, payload, repeats=1):
     sock.close()
 
 
-def process_output(state, process):
+def process_output(state, process, transcript_path=None):
     assert process.stdout is not None
-    transcript = None
+    # 2026-12-11: the active dashboard already knows the run's log directory.
+    transcript = transcript_path.open('a', encoding='utf-8', buffering=1) if transcript_path else None
     try:
         for line in process.stdout:
             clean_line = line.rstrip()

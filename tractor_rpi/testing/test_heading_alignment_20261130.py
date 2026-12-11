@@ -58,7 +58,7 @@ class AlignmentTests(unittest.TestCase):
         self.assertAlmostEqual(c._last_yt,-.5-.3*math.cos(math.pi/6))
 
     def test_boundary_package_preserves_full_previously_driven_route(self):
-        from tractor_rpi.tools.phase1_heading import field_test_20261125 as tool
+        from tractor_rpi.archive.phase1_heading import field_test_20261125 as tool
         data=tool.verify(tool.BOUNDARY_PACKAGE)
         self.assertEqual(data['route_sha256'],data['source_sha256'])
         self.assertEqual(data['assisted_limit_s'],5.)
@@ -71,7 +71,7 @@ class AlignmentTests(unittest.TestCase):
         import io
         from unittest.mock import patch
         from types import SimpleNamespace
-        from tractor_rpi.tools.phase1_heading import field_test_20261125 as tool
+        from tractor_rpi.archive.phase1_heading import field_test_20261125 as tool
         with tempfile.TemporaryDirectory() as d,patch.object(tool,'SYSTEMD_RUNTIME',Path(d)), \
              patch.object(tool,'HEADING_MASK_PATH',Path(d)/'no-mask'), \
              patch.object(tool.subprocess,'run',return_value=SimpleNamespace(returncode=0)), \
@@ -85,7 +85,7 @@ class AlignmentTests(unittest.TestCase):
 
     def test_boundary_run_rejects_old_contract(self):
         from unittest.mock import patch
-        from tractor_rpi.tools.phase1_heading import field_test_20261125 as tool
+        from tractor_rpi.archive.phase1_heading import field_test_20261125 as tool
         with patch.object(tool,'read_navigation',return_value={'supported':True}):
             with self.assertRaisesRegex(SystemExit,'Old producer'):
                 tool.entrypoint(['run','--boundary-auto'])
@@ -95,7 +95,7 @@ class AlignmentTests(unittest.TestCase):
         import datetime as dt
         from unittest.mock import patch
         from types import SimpleNamespace
-        from tractor_rpi.tools.phase1_heading import field_test_20261125 as tool
+        from tractor_rpi.archive.phase1_heading import field_test_20261125 as tool
         nav=dict(supported=True,heading_confirmed=True,assisted_limit_s=5.,heading_alignment='SOURCE_TIME_GYRO_ALIGNED')
         with tempfile.TemporaryDirectory() as d,patch.object(tool,'read_navigation',return_value=nav), \
              patch.object(tool,'require_boundary_runtime'),patch.object(tool,'run') as commands, \

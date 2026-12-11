@@ -1,5 +1,30 @@
 # Codex Context — Tractor Robot Project
 
+## December 11 active mission dashboard — prepared, deployment pending
+
+Place reviewed route TXT files directly in `missions/active/` and push to
+GitHub. North is the sole initial mission. The new workflow uses the committed
+files from the last verified boot sync and starts the dashboard after the sync
+attempt. Startup shows a failed sync so it can be corrected before Start Mission.
+The dashboard writes `/run/tractor-mission-dashboard/dashboard-url.txt` and
+sends the URL through ntfy. The URL carries the dashboard operator key.
+
+From **Open Startup**, confirm parked, engine off, blades off and handheld Pause,
+then select **Run Preflight**. Use the dashboard result from the current boot and
+synced commit. Select and visually review the mission. **Start Mission** saves
+the previewed bytes and commit into the daily log folder and starts Pure Pursuit
+with that file. Enter AUTO through the handheld after readiness. **End Mission**
+ends the controller run. Standard GNSS is used for these missions. The existing
+phone policy and physical safety procedures apply.
+
+The RPi supervisor joins current proposals for the dashboard-launched run.
+Boot sync verifies the checked-out commit. The dashboard owns file preview and
+the handoff to Pure Pursuit. The bridge no longer selects a configured route hash
+under the active dashboard workflow. See the
+[deployment and rollback procedure](tractor_rpi/setup/ACTIVE_MISSION_DASHBOARD_20261211.md).
+Older dated launch instructions below document historical field runs. The old
+field tool and boundary dashboard moved to `tractor_rpi/archive/phase1_heading/`.
+
 ## Current mission planning progress - December 4, 2026
 
 The 62 Collins coverage notebook (version 0, untested) opens in Anaconda
@@ -451,7 +476,8 @@ yet have pulled the newest `main` commit.
 | Service | Repository source | Role |
 |---|---|---|
 | `calc-publish-position.service` | `tractor_rpi/setup/calc-publish-position.service`; `tractor_rpi/calc_publish_position.py` | Owns both F9Ps, IMU and encoder acquisition; forwards external RTCM; publishes four unchanged raw GNSS copies and records experimental pose via IPC. Alias `rtcm-server.service` refers to this same unit. |
-| `tractor-teensy-bridge.service` | `tractor_rpi/setup/tractor-teensy-bridge.service`; `tractor_rpi/teensy_serial_bridge_rpi_arbitrator_20261104.py` | Sole `/dev/teensy` owner at 460800 baud; unchanged bridge plus RPi safety-selection logic. Alias `tractor-rpi-arbitrator.service` is the same unit. |
+| `tractor-teensy-bridge.service` | `tractor_rpi/setup/tractor-teensy-bridge.service`; installed checkpoint `tractor_rpi/teensy_serial_bridge_rpi_arbitrator_20261104.py`; prepared entry point `tractor_rpi/teensy_serial_bridge_rpi_arbitrator_20261211.py` | Sole `/dev/teensy` owner at 460800 baud and RPi safety selection. Alias `tractor-rpi-arbitrator.service` is the same unit. |
+| `tractor-mission-dashboard.service` | `tractor_rpi/setup/tractor-mission-dashboard.service`; `tractor_rpi/pure-pursuit/mission_dashboard_20261211.py` | Prepared boot dashboard, Startup page, and operator launch of reviewed active missions. |
 | `tractor-phone-arbitrator.service` | Frozen November 4 package unit; `tractor_rpi/testing/webrtc/wifi_rpi_arbitrator_control_20261104.py` | Local authenticated TLS phone control, accepted-command logs, UDP 6014 intent and best-effort ntfy notices. Depends on bridge through its alias. |
 | `tractor-telemetry-recorder.service` | `tractor_rpi/setup/tractor-telemetry-recorder.service`; `tractor_rpi/telemetry_recorder.py` | Independent continuous boot recorder; owns UDP 6009, listens to status 6003 and router TCP 6005, accepts sensor/event/pose IPC. |
 | `tractor-startup-preflight.service` | `tractor_rpi/setup/tractor-startup-preflight-consolidated.service`; `tractor_rpi/tractor_preflight.py --startup` | One-shot readiness wait, full checks, dated local report and best-effort notices. Does not grant motion or automatically retry a completed failure. |
@@ -500,10 +526,14 @@ flowchart TD
     Position -->|Raw GNSS UDP 6009| Recorder[Continuous telemetry recorder]
     Position -->|Raw GNSS UDP 6010| PP[Pure Pursuit proposal controller]
     Position -->|Raw GNSS UDP 6013| Dashboard[Mission dashboard]
+    Sync[Boot Git sync] -->|Current boot result| Dashboard
+    MissionFile[Reviewed mission TXT files] -->|Selected preview| Dashboard
+    Dashboard -->|Start Mission| RunFile[Saved preview bytes and run identity]
+    RunFile -->|Ordered route at launch| PP
     Position -->|IMU encoders shadow pose events via Unix IPC| Recorder
     Router[GL router telemetry] -->|TCP 6005| Recorder
     Phone[Local TLS phone control] -->|UDP 6014 intent| Bridge
-    PP -->|UDP 6015 proposal and health| Bridge
+    PP -->|UDP 6015 proposal, health and run identity| Bridge
     PP -->|UDP 6012| Dashboard
     Dashboard -->|UDP 6011 Pause or resume request| PP
     Bridge -->|CRC RPICMD session sequence and lease| Teensy[Tractor Teensy 4.1]
@@ -522,6 +552,20 @@ flowchart TD
     PoseFile -->|Direct pose status to internal safety supervisor| Bridge
     Phase2[Phase 2 candidate - explicit opt-in - shared 5 s and 0.5 m/s - field pending] -.-> Position
 ```
+
+The historical December 2 boundary launcher passes both files to Pure Pursuit and configures
+the dashboard to read the same pair. The mission TXT supplies coordinates,
+heading, lookahead and speed in route order. The audit CSV supplies one phase
+label per waypoint for display and same-phase reacquisition. Pure Pursuit accepts
+the audit as an optional input. The existing boundary launcher and dashboard
+expect it for their boundary packages. The prepared December 11 active dashboard
+uses only the selected route TXT. Pure Pursuit retains its heading, distance and
+forward-progress reacquisition limits.
+
+`field_testing/tools/build_62_collins_perimeter_field_test_20260928.py` is the
+offline builder that generated the September 28 route and audit reused by the
+December 2 package. The field launcher uses those saved outputs. The North
+mission TXT is exported by `20261210_backyard_mission_planning.ipynb`.
 
 ### November 25 agreed ownership and Phase 1 candidate
 

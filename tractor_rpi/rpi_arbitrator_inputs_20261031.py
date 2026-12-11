@@ -103,13 +103,15 @@ class RpiArbitratorInputCollector:
     def __init__(
         self,
         *,
-        expected_route_sha256: str,
+        expected_route_sha256: str | None,
         degraded_preauthorized: bool,
         phone_replaces_nrf_mode_switch: bool = False,
         thresholds: ArbitratorThresholds | None = None,
     ):
-        route_hash = expected_route_sha256.strip().lower()
-        if len(route_hash) != 64 or any(c not in "0123456789abcdef" for c in route_hash):
+        route_hash = None if expected_route_sha256 is None else expected_route_sha256.strip().lower()
+        if route_hash is not None and (
+            len(route_hash) != 64 or any(c not in "0123456789abcdef" for c in route_hash)
+        ):
             raise ValueError("expected route SHA-256 must be 64 lowercase hex characters")
         self.expected_route_sha256 = route_hash
         self.degraded_preauthorized = bool(degraded_preauthorized)
@@ -192,6 +194,18 @@ class RpiArbitratorInputCollector:
             return
         self.teensy = sample
 
+    def reset_pursuit_samples(self) -> None:
+        """2026-12-11: invalidate proposals when a dashboard run changes."""
+        self.pure_pursuit_command = None
+        self.pure_pursuit_health = None
+        self._last_pp_command_at = None
+        self._last_pp_sequence = None
+
+    def pursuit_authorized(self, command, health) -> bool:
+        return bool(command and health and self.expected_route_sha256
+                    and command.route_sha256.lower() == self.expected_route_sha256
+                    and health.route_sha256.lower() == self.expected_route_sha256)
+
     @staticmethod
     def _fresh(now: float, received: float | None, limit: float) -> bool:
         return received is not None and 0.0 <= now - received <= limit
@@ -226,12 +240,7 @@ class RpiArbitratorInputCollector:
             t.teensy_status_fresh_s,
         )
 
-        route_defined = bool(
-            command
-            and pp
-            and command.route_sha256.lower() == self.expected_route_sha256
-            and pp.route_sha256.lower() == self.expected_route_sha256
-        )
+        route_defined = self.pursuit_authorized(command, pp)
         # In the production phone architecture, the phone mode replaces the
         # retired NRF MANUAL/AUTO/PAUSE switch. The compatibility field names
         # are retained because they are part of the tested guard schema. The

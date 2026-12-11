@@ -170,12 +170,14 @@ def main(argv=None,*,logroot=Path('/home/al/field_logs'),archive_home=Path('/hom
     capture(['git','-c','safe.directory='+str(ROOT),'log','-1','--format=fuller'],evidence/'git_commit.txt')
     capture(['ip','address'],evidence/'ip_address.txt')
     capture(['ip','route','show','table','all'],evidence/'ip_routes.txt')
-    # Save current route/audit identities and bytes used by this day's package.
-    from tractor_rpi.tools.phase1_heading.field_test_20261125 import BOUNDARY_PACKAGE,verify as verify_package
-    manifest=verify_package(BOUNDARY_PACKAGE)
-    mission=evidence/'mission';mission.mkdir()
-    for p in (BOUNDARY_PACKAGE/'manifest.json',BOUNDARY_PACKAGE/'mission.txt',ROOT/manifest['audit_source']):
-        shutil.copy2(p,mission/p.name)
+    # 2026-12-11: the active dashboard writes its actual route and commit into
+    # the daily folder. Only legacy field-tool runs need the package copied.
+    if list(daydir.glob('phase1_pursuit_*.csv')) or list(daydir.glob('phase1_dashboard_*.txt')):
+        from tractor_rpi.archive.phase1_heading.field_test_20261125 import BOUNDARY_PACKAGE,verify as verify_package
+        manifest=verify_package(BOUNDARY_PACKAGE)
+        mission=evidence/'mission';mission.mkdir()
+        for p in (BOUNDARY_PACKAGE/'manifest.json',BOUNDARY_PACKAGE/'mission.txt',ROOT/manifest['audit_source']):
+            shutil.copy2(p,mission/p.name)
     for p in evidence.glob('*.txt'):
         if p.read_text().splitlines()[0]!='exit_status=0':warnings.append('Diagnostic/stop command failed: '+p.name)
     report=dict(date=day,captured_utc=stamp,services_stopped=True,phone_copies=copied,

@@ -94,15 +94,17 @@ class ProductionFeedReceiver(ArbitratorFeedReceiver):
 
 
 class TeensySerialBridge(MotorOffBridge):
-    def __init__(self):
-        route_hash, degraded = require_production_environment()
-        super().__init__()
-        self.arbitrator_feeds = ProductionFeedReceiver(route_hash, degraded=degraded)
+    def __init__(self, feeds=None):
+        # 2026-12-11: the legacy entry point retains its exact-route gate.
+        if feeds is None:
+            route_hash, degraded = require_production_environment()
+            feeds = ProductionFeedReceiver(route_hash, degraded=degraded)
+        super().__init__(feeds=feeds)
         self.runtime = RpiCommandLeaseRuntime(
             self.adapter,
             supervisor=self.arbitrator_feeds.supervisor,
         )
-        self.degraded_preauthorized = degraded
+        self.degraded_preauthorized = feeds.collector.degraded_preauthorized
         self._decision_lock = threading.Lock()
         self._latest_result = None
         self._pause_reset_armed = True

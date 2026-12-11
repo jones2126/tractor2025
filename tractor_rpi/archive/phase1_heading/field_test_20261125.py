@@ -119,7 +119,7 @@ def main(argv=None):
         print(json.dumps(meta,indent=2));return
     if args.action=='dashboard':
         if not args.boundary_auto:parser.error('dashboard requires --boundary-auto')
-        from tractor_rpi.tools.phase1_heading.boundary_dashboard_20261201 import main as dashboard_main
+        from tractor_rpi.archive.phase1_heading.boundary_dashboard_20261201 import main as dashboard_main
         dashboard_main(position_assisted=args.position_assisted);return
     if args.action in ('enable','disable'):
         if not args.stationary_engine_off_pause:

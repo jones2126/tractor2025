@@ -7,7 +7,7 @@ import importlib.util
 import subprocess
 import sys
 import threading
-from tractor_rpi.tools.phase1_heading import field_test_20261125 as field
+from tractor_rpi.archive.phase1_heading import field_test_20261125 as field
 from tractor_rpi.position_model import read_navigation
 
 
@@ -20,7 +20,7 @@ def configure(position_assisted=False):
     manifest=field.verify(package)
     dashboard.MISSION=package/'mission.txt'
     dashboard.AUDIT=field.ROOT/manifest['audit_source']
-    dashboard.LAUNCHER=field.ROOT/'tractor_rpi/tools/phase1_heading/field_test_20261125.py'
+    dashboard.LAUNCHER=field.ROOT/'tractor_rpi/archive/phase1_heading/field_test_20261125.py'
 
     def safe_to_start(state):
         ok,reason=production.legacy_safe_to_start(state)
@@ -48,7 +48,7 @@ def configure(position_assisted=False):
             state.controller={};state.controller_time=0.;state.output.clear()
             state.process_state='STARTING'
             process=subprocess.Popen([sys.executable,'-u','-m',
-                'tractor_rpi.tools.phase1_heading.field_test_20261125','run','--boundary-auto','--dashboard']+(['--position-assisted'] if position_assisted else []),
+                'tractor_rpi.archive.phase1_heading.field_test_20261125','run','--boundary-auto','--dashboard']+(['--position-assisted'] if position_assisted else []),
                 cwd=str(field.ROOT),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
                 text=True,bufsize=1,start_new_session=True)
             state.process=process

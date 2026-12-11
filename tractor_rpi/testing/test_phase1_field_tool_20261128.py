@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from tractor_rpi.tools.phase1_heading import field_test_20261125 as tool
+from tractor_rpi.archive.phase1_heading import field_test_20261125 as tool
 from tractor_rpi import calc_publish_position as producer
 from tractor_rpi.testing.test_calc_publish_position_20261117 import MemoryRecorder
 import json

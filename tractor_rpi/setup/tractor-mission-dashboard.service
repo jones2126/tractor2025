@@ -1,0 +1,18 @@
+[Unit]
+Description=Tractor01 active mission dashboard
+Wants=repo-sync.service network-online.target
+After=repo-sync.service network-online.target
+
+[Service]
+User=al
+SupplementaryGroups=systemd-journal
+WorkingDirectory=/home/al/tractor2025
+RuntimeDirectory=tractor-mission-dashboard
+RuntimeDirectoryMode=0700
+ExecStart=/usr/bin/python3 -u /home/al/tractor2025/tractor_rpi/pure-pursuit/mission_dashboard_20261211.py
+Restart=on-failure
+KillSignal=SIGINT
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target
