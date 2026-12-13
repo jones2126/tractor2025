@@ -361,9 +361,8 @@ def main():
             (RUNTIME / name).unlink(missing_ok=True)
         for port, kind in ((6012, 'controller'), (6003, 'bridge'), (6013, 'gps')):
             threading.Thread(target=dashboard.udp_listener, args=(state, port, kind), daemon=True).start()
-        addresses = dashboard.discover_lan_addresses()
-        address = addresses[0] if addresses else dashboard.TRACTOR_ZEROTIER_IP
-        url = f'http://{address}:{server.server_port}/?key={token}'
+        # 2026-12-13: the field laptop reaches Tractor01 over ZeroTier.
+        url = f'http://{dashboard.TRACTOR_ZEROTIER_IP}:{server.server_port}/?key={token}'
         write_runtime('dashboard-url.txt', url)
         threading.Thread(target=dashboard.notify_dashboard_url, args=(url,), daemon=True).start()
         try:

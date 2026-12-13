@@ -7,8 +7,8 @@ five-second phone-loss policy. The earlier assisted-position launcher is archive
 ## Operator workflow
 
 1. Push reviewed mission TXT files directly under `missions/active/`.
-2. Power up Tractor01 while parked. Open the dashboard link from ntfy or read
-   `/run/tractor-mission-dashboard/dashboard-url.txt` on the Pi. Treat the link
+2. Power up Tractor01 while parked. Open the ZeroTier dashboard link from ntfy or
+   read `/run/tractor-mission-dashboard/dashboard-url.txt` on the Pi. Treat the link
    as an operator credential. A sync failure still allows the Startup page.
 3. Open **Startup**. Check sync status and select **Run Preflight** after confirming
    engine off, blades off and handheld Pause. A failed sync blocks Start Mission.

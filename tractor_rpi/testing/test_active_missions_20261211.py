@@ -18,6 +18,26 @@ ROUTE = b'40 -80 0 1.5 0.3\n40.00001 -80 0 1.5 0.3\n'
 
 
 class ActiveMissionsTests(unittest.TestCase):
+    def test_dashboard_advertises_zerotier_even_when_lan_is_available(self):
+        with tempfile.TemporaryDirectory() as temp:
+            runtime = Path(temp)
+            server = Mock(server_port=8088)
+            server_context = unittest.mock.MagicMock()
+            server_context.__enter__.return_value = server
+            with (patch.object(APP, 'RUNTIME', runtime),
+                  patch.object(APP, 'install_view'),
+                  patch.object(APP.sys, 'argv', [str(SOURCE)]),
+                  patch.object(APP.secrets, 'token_urlsafe', return_value='test-key'),
+                  patch.object(APP.dashboard, 'ThreadingHTTPServer', return_value=server_context),
+                  patch.object(APP.dashboard, 'discover_lan_addresses', return_value=['192.168.8.20']),
+                  patch.object(APP.threading, 'Thread') as thread):
+                server.serve_forever.side_effect = lambda: self.assertEqual(
+                    (runtime / 'dashboard-url.txt').read_text().strip(),
+                    'http://192.168.193.76:8088/?key=test-key')
+                APP.main()
+                self.assertEqual(thread.call_args.kwargs['args'],
+                                 ('http://192.168.193.76:8088/?key=test-key',))
+
     def test_invalid_row_blocks_the_whole_preview(self):
         with self.assertRaisesRegex(ValueError, 'row 2'):
             APP.route_payload(ROUTE.splitlines()[0] + b'\n40 -80 nan 1.5 0.3\n' + ROUTE)
