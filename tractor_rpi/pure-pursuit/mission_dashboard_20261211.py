@@ -224,10 +224,13 @@ class ActiveMissions:
 STARTUP_HTML = '''<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Tractor01 Startup</title>
 <style>body{color-scheme:dark;background:#101418;color:#e8edf2;font:16px system-ui;margin:24px}
-pre{white-space:pre-wrap}button{padding:10px}section{max-width:90ch}</style>
+pre{white-space:pre-wrap}button{padding:10px}section{max-width:90ch}textarea{width:100%;min-height:10em}</style>
 <main><h1>Tractor01 Startup</h1><section><h2>GitHub sync</h2><pre id="sync"></pre>
 <h2>Preflight</h2><label><input id="parked" type="checkbox"> Parked, engine off, blades off, handheld Pause</label>
-<button id="run">Run Preflight</button><pre id="preflight" aria-live="polite"></pre><pre id="output"></pre>
+<button id="run">Run Preflight</button> <button id="copy">Copy Output</button>
+<span id="copyStatus" role="status"></span>
+<textarea id="copyText" aria-label="Startup output to copy" readonly hidden></textarea>
+<pre id="preflight" aria-live="polite"></pre><pre id="output"></pre>
 </section></main><script>
 const headers={'X-Operator-Key':new URLSearchParams(location.search).get('key')||'', 'Content-Type':'application/json'};
 const get=id=>document.getElementById(id); let state='';
@@ -238,6 +241,18 @@ get('run').disabled=state==='RUNNING'||!get('parked').checked;}
 get('parked').onchange=refresh;get('run').onclick=async()=>{get('run').disabled=true;
 try{const r=await fetch('/api/preflight',{method:'POST',headers,body:JSON.stringify({parked:get('parked').checked})});
 if(!r.ok)throw Error((await r.json()).error);get('parked').checked=false;await refresh();}catch(e){alert(e.message);}};
+// 2026-12-13: support clipboard copying on the dashboard's HTTP address.
+get('copy').onclick=()=>{
+  const field=get('copyText');
+  field.value=['Tractor01 Startup', 'GitHub sync', get('sync').textContent,
+    'Preflight: '+get('preflight').textContent, get('output').textContent].join('\\n');
+  field.hidden=false;
+  field.select();
+  let copied=false;
+  try{copied=document.execCommand('copy');}catch(e){}
+  if(copied){field.hidden=true;get('copy').focus();}
+  get('copyStatus').textContent=copied?'Startup output copied.':'Press Ctrl+C to copy the selected output.';
+};
 refresh();setInterval(refresh,1000);</script></html>'''
 
 
