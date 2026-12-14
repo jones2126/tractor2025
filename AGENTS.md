@@ -14,8 +14,13 @@ then select **Run Preflight**. Use the dashboard result from the current boot an
 synced commit. Select and visually review the mission. **Start Mission** saves
 the previewed bytes and commit into the daily log folder and starts Pure Pursuit
 with that file. Enter AUTO through the handheld after readiness. **End Mission**
-ends the controller run. Standard GNSS is used for these missions. The existing
-phone policy and physical safety procedures apply.
+ends the controller run. The December 14 North configuration requires
+IMU-assisted heading and reviewed wheel-encoder position assistance for
+`20261211_backyard_mission_North_UNTESTED.txt`. Other active missions use
+standard GNSS. North starts with confirmed GNSS heading and position and both
+assistance sources ready. A degradation can use one shared five-second
+allowance at up to 0.5 m/s. Existing Pause, corridor, and reacquisition checks
+still apply. See the [December 14 setup](tractor_rpi/setup/NORTH_POST_MISSION_20261214.md).
 
 The RPi supervisor joins current proposals for the dashboard-launched run.
 Boot sync verifies the checked-out commit. The dashboard owns file preview and
@@ -1281,6 +1286,38 @@ is the current example of these outputs and explains their different duration
 semantics. Replay sample numbers and route waypoint numbers are not the same.
 Overlapping condition-loss episodes must not be summed as independent stopped
 time.
+
+### Standard post-mission replay and analysis
+
+Use [tractor-sensor-replay-template-20261214.html](field_testing/tools/tractor-sensor-replay-template-20261214.html)
+for new post-mission replays. It preserves the December 2 sensor layout and
+adds left-button drag panning. Reuse the shared sensor replay builder and
+adapt its inputs to the actual run's logs. The dated December 2 builder is
+the reference for the sensor and navigation overlays. Generate self-contained
+HTML with the archived mission path, actual GNSS track, recorded sensor
+charts, searchable operator actions and safety stops, and source SHA-256
+hashes. Only show an assisted position or heading as used for control when
+the run logged that source. Verify the daily archive and segment manifests,
+and test map panning, zoom, playback and event jumps offline.
+
+Copy this prompt for a new field day:
+
+> Analyze the Tractor01 field day for YYYY-MM-DD using the verified archive,
+> its SHA-256 sidecar, and the exact mission copy in the run evidence.
+> Build the standard offline post-mission replay defined in AGENTS.md. Include
+> the mission overlay, recorded AUTO, PAUSE and MANUAL modes, and searchable
+> safety stops, handheld actions and actual AUTO resumptions. Summarize each
+> degradation that interrupted AUTO in the table below. Use timestamped
+> controller or sensor evidence for A and B, and bridge output for D. For
+> intermittent recovery, give the first good reading separately if useful.
+> B is the first good reading after the last failure in that incident before
+> recovery. C is B minus A without adding the configured stability wait.
+> Mark unavailable recoveries with the end of observed evidence. Count blocked
+> AUTO requests separately. Report the likely handheld wording and the source
+> of that inference. Identify source files and hashes and label any gaps.
+>
+> | First failed check | A · Degradation began | B · Sensors recovered | C · Duration | D · Actual AUTO resumed |
+> | --- | ---: | ---: | ---: | ---: |
 
 Shared replay support lives in
 [`build_tractor_mission_replays_20260919.py`](field_testing/tools/build_tractor_mission_replays_20260919.py),

@@ -11,19 +11,26 @@ import signal
 import subprocess
 import sys
 import threading
+import time
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 from zoneinfo import ZoneInfo
 
-
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT))
+from tractor_rpi.post_mission_20261214 import PostMission, POST_MISSION_HTML
+from tractor_rpi.position_model import ASSISTED_LIMIT_S, ASSISTED_SPEED_MPS, read_navigation
+
 ACTIVE = 'missions/active/'
 RUNTIME = Path('/run/tractor-mission-dashboard')
 SYNC_STATUS = Path('/run/tractor-repo-sync/status')
 FIELD_LOGS = Path('/home/al/field_logs')
 FIRMWARE = 'teensy_main_20261110_rpi_command_lease_v5'
+ASSISTED_MISSION = '20261211_backyard_mission_North_UNTESTED.txt'
+ENCODER_CALIBRATION = (ROOT / 'field_testing/sites/62_Collins_multi_boundary_20260915/mission_plans'
+                       / '20261201_ASSISTED_POSE_BOUNDARY_DRAFT_UNTESTED/encoder_calibration.json')
 SOURCE = (ROOT / 'field_testing/sites/62_Collins_multi_boundary_20260915/mission_plans'
           / '20261104_PHONE_ARBITRATOR_OUTER_PERIMETER_DRAFT_UNTESTED/mission_dashboard_production_20261109.py')
 spec = importlib.util.spec_from_file_location('tractor_dashboard_view', SOURCE)
@@ -100,6 +107,21 @@ def write_runtime(name, value):
         temporary.unlink(missing_ok=True)
 
 
+def require_north_assistance(arb):
+    from tractor_rpi.calc_publish_position import load_scales
+    _, calibration_id = load_scales(ENCODER_CALIBRATION)
+    nav = read_navigation(time.monotonic())
+    if (not arb.get('north_assistance_configured') or not nav
+            or any(nav.get(flag) is not True for flag in
+                   ('supported', 'position_confirmed', 'heading_confirmed',
+                    'position_assistance_enabled', 'position_assistance_ready'))
+            or nav.get('encoder_calibration_id') != calibration_id
+            or nav.get('assisted_limit_s') != ASSISTED_LIMIT_S
+            or nav.get('speed_mps') != ASSISTED_SPEED_MPS
+            or nav.get('heading_alignment') != 'SOURCE_TIME_GYRO_ALIGNED'):
+        raise RuntimeError('North requires confirmed GNSS, IMU heading and calibrated wheel assistance. Check Startup and the North service settings.')
+
+
 class ActiveMissions:
     def __init__(self, state):
         self.state = state
@@ -109,6 +131,7 @@ class ActiveMissions:
         self.preflight = 'NOT RUN'
         self.preflight_commit = None
         self.preflight_output = ''
+        self.post_mission = PostMission(self)
 
     def startup(self):
         with self.lock:
@@ -126,13 +149,13 @@ class ActiveMissions:
                 return prior[2]
             source = git('show', f'{commit}:{ACTIVE}{name}')
             payload = route_payload(source)
-            payload.update(name=name, preview=secrets.token_hex(16))
+            payload.update(name=name, preview=secrets.token_hex(16), assisted=name == ASSISTED_MISSION)
             self.previews[name] = (commit, source, payload)
             return payload
 
     def run_preflight(self):
         with self.lock:
-            if self.active_preview is not None or self.preflight == 'RUNNING':
+            if self.active_preview is not None or self.preflight == 'RUNNING' or self.post_mission.busy:
                 raise RuntimeError('Finish the active mission or preflight first.')
             self.preflight = 'RUNNING'
             self.preflight_output = ''
@@ -157,7 +180,7 @@ class ActiveMissions:
 
     def start(self, name, preview):
         with self.lock:
-            if self.active_preview is not None:
+            if self.active_preview is not None or self.post_mission.busy:
                 raise RuntimeError('A mission is already active.')
             commit = synced_commit()
             if self.preflight != 'PASS' or self.preflight_commit != commit:
@@ -171,19 +194,25 @@ class ActiveMissions:
             arb = self.state.snapshot()['bridge'].get('rpi_arbitrator', {})
             if arb.get('mission_authority') != 'dashboard_run':
                 raise RuntimeError('The dashboard-run safety arbitrator is not ready.')
+            assisted = name == ASSISTED_MISSION
+            if assisted:
+                require_north_assistance(arb)
             now = datetime.now(ZoneInfo('America/New_York'))
             directory = FIELD_LOGS / now.date().isoformat() / now.strftime('mission_%H%M%S_%f')
             directory.mkdir(parents=True)
             route = directory / name
             route.write_bytes(selected[1])
             (directory / 'manifest.json').write_text(
-                json.dumps(dict(mission=name, commit=commit), indent=2) + '\n', encoding='utf-8')
+                json.dumps(dict(mission=name, commit=commit, navigation='imu_heading_encoder_position'
+                                if assisted else 'standard_gnss'), indent=2) + '\n', encoding='utf-8')
             run_id = secrets.token_hex(16)
             args = [sys.executable, '-u', str(HERE / 'pure_pursuit_arbitrator_feed_20261031.py'), str(route),
                     '--mode', 'live', '--gps-port', '6010', '--arbitrator-proposal-only', '--port', '16004',
                     '--max-speed', '1.0', '--tracking-window', '6', '--reacquire-max-advance', '2',
                     '--resume-stable-seconds', '5', '--control-port', '6011', '--telemetry-port', '6012',
                     '--pursuit-log', str(directory / 'pursuit.csv')]
+            if assisted:
+                args.append('--phase1-supported-pose')
             with self.state.lock:
                 self.state.controller = {}
                 self.state.controller_time = 0.0
@@ -193,8 +222,11 @@ class ActiveMissions:
                                            text=True, bufsize=1, start_new_session=True,
                                            env={**os.environ, 'TRACTOR_MISSION_RUN_ID': run_id})
                 try:
+                    if assisted:
+                        write_runtime('active-assisted-run', run_id)
                     write_runtime('active-run', run_id)
                 except OSError:
+                    (RUNTIME / 'active-assisted-run').unlink(missing_ok=True)
                     process.terminate()
                     process.wait(timeout=5)
                     process.stdout.close()
@@ -210,6 +242,7 @@ class ActiveMissions:
         process.wait()
         with self.lock:
             (RUNTIME / 'active-run').unlink(missing_ok=True)
+            (RUNTIME / 'active-assisted-run').unlink(missing_ok=True)
             dashboard.process_waiter(self.state, process)
             self.active_preview = None
 
@@ -218,6 +251,7 @@ class ActiveMissions:
             if self.state.process is None:
                 return
             (RUNTIME / 'active-run').unlink(missing_ok=True)
+            (RUNTIME / 'active-assisted-run').unlink(missing_ok=True)
             os.killpg(self.state.process.pid, signal.SIGINT)
 
 
@@ -262,11 +296,12 @@ def install_view():
                         'Select a mission and review its route. Run preflight from Startup.')
     view = view.replace('<button id="messages"', '<label for="missionSelect">Mission</label><select id="missionSelect"></select>'
                         '<button id="startup" class="button messages">OPEN STARTUP</button>'
+                        '<button id="postMission" class="button messages">OPEN POST MISSION</button>'
                         '<button id="end" class="button pause" disabled>END MISSION</button><button id="messages"')
     first = view.index('async function command(name)')
     last = view.index('startBtn.onclick=', first)
     view = view[:first] + '''async function command(name){try{
-    if(name==='start'&&(!DATA||!confirm('Start '+DATA.name+'? Confirm blades off, handheld Pause and transmission disengaged.')))return;
+    if(name==='start'&&(!DATA||!confirm('Start '+DATA.name+(DATA.assisted?' with IMU heading and encoder position assistance':'')+'? Confirm blades off, handheld Pause and transmission disengaged.')))return;
     await api('/api/'+name,'POST',name==='start'?{name:DATA.name,preview:DATA.preview}:{});
     }catch(e){alert(e.message)}}
     ''' + view[last:]
@@ -279,6 +314,7 @@ def install_view():
     last = view.index('</script>', first)
     view = view[:first] + '''const missionSelect=document.getElementById('missionSelect');
     document.getElementById('startup').onclick=()=>window.open('/startup?key='+encodeURIComponent(key),'_blank');
+    document.getElementById('postMission').onclick=()=>window.open('/post-mission?key='+encodeURIComponent(key),'_blank');
     document.getElementById('end').onclick=()=>command('end');
     async function previewMission(){const name=missionSelect.value;DATA=null;startBtn.disabled=true;
       svg.replaceChildren();trailPoints=[];
@@ -299,23 +335,28 @@ def handler(missions, token):
     class Handler(dashboard.handler_factory(missions.state, token, None)):
         def do_GET(self):
             url = urlparse(self.path)
-            if url.path == '/startup':
+            if url.path in ('/startup', '/post-mission'):
                 if not self.authorized():
                     return self.send_json({'error': 'Invalid operator key'}, 403)
-                body = STARTUP_HTML.encode('utf-8')
+                body = (STARTUP_HTML if url.path == '/startup' else POST_MISSION_HTML).encode('utf-8')
                 self.send_response(200)
                 self.send_header('Content-Type', 'text/html; charset=utf-8')
                 self.send_header('Cache-Control', 'no-store')
                 self.end_headers()
                 self.wfile.write(body)
                 return
-            if url.path not in ('/api/startup', '/api/missions', '/api/mission', '/api/state'):
+            if url.path not in ('/api/startup', '/api/missions', '/api/mission', '/api/state',
+                                '/api/post-mission', '/api/post-mission/archive', '/api/post-mission/checksum'):
                 return super().do_GET()
             if not self.authorized():
                 return self.send_json({'error': 'Invalid operator key'}, 403)
             try:
                 if url.path == '/api/startup':
                     return self.send_json(missions.startup())
+                if url.path == '/api/post-mission':
+                    return self.send_json(missions.post_mission.snapshot())
+                if url.path.startswith('/api/post-mission/'):
+                    return missions.post_mission.download(self, checksum=url.path.endswith('/checksum'))
                 if url.path == '/api/missions':
                     with missions.lock:
                         active = missions.active_preview
@@ -333,7 +374,8 @@ def handler(missions, token):
 
         def do_POST(self):
             path = urlparse(self.path).path
-            if path not in ('/api/start', '/api/preflight', '/api/end'):
+            if path not in ('/api/start', '/api/preflight', '/api/end',
+                            '/api/post-mission/build', '/api/post-mission/resume'):
                 return super().do_POST()
             if not self.authorized():
                 return self.send_json({'error': 'Invalid operator key'}, 403)
@@ -350,6 +392,10 @@ def handler(missions, token):
                     missions.run_preflight()
                 elif path == '/api/end':
                     missions.stop()
+                elif path.startswith('/api/post-mission/'):
+                    if payload.get('parked') is not True:
+                        raise ValueError('Confirm stationary, engine off, blades off, and handheld Pause.')
+                    missions.post_mission.start(path.rsplit('/', 1)[1])
                 else:
                     if not all(isinstance(payload.get(key), str) for key in ('name', 'preview')):
                         raise ValueError('Select and preview a mission first.')
@@ -372,7 +418,8 @@ def main():
     missions = ActiveMissions(state)
     with dashboard.ThreadingHTTPServer((args.host, args.port), handler(missions, token)) as server:
         # Claim the listening socket before touching another instance's runtime files.
-        for name in ('active-run', 'dashboard-url.txt', '.active-run', '.dashboard-url.txt'):
+        for name in ('active-run', 'active-assisted-run', 'dashboard-url.txt',
+                     '.active-run', '.active-assisted-run', '.dashboard-url.txt'):
             (RUNTIME / name).unlink(missing_ok=True)
         for port, kind in ((6012, 'controller'), (6003, 'bridge'), (6013, 'gps')):
             threading.Thread(target=dashboard.udp_listener, args=(state, port, kind), daemon=True).start()

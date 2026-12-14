@@ -210,6 +210,10 @@ class RpiArbitratorInputCollector:
     def _fresh(now: float, received: float | None, limit: float) -> bool:
         return received is not None and 0.0 <= now - received <= limit
 
+    def assisted_pose_modes(self):
+        return (os.environ.get('TRACTOR_PHASE1_SUPPORTED_POSE') == '1',
+                os.environ.get('TRACTOR_POSITION_ASSISTANCE') == '1')
+
     def build(self, *, now_monotonic_s: float) -> SupervisorInputs:
         if not math.isfinite(now_monotonic_s):
             raise ValueError("now_monotonic_s must be finite")
@@ -296,8 +300,7 @@ class RpiArbitratorInputCollector:
             additional_faults.append("transmission_control_healthy")
 
         requested_mode = phone.requested_mode if phone else RpiCommandMode.PAUSE
-        phase1 = os.environ.get('TRACTOR_PHASE1_SUPPORTED_POSE') == '1'
-        position_assistance = os.environ.get('TRACTOR_POSITION_ASSISTANCE') == '1'
+        phase1, position_assistance = self.assisted_pose_modes()
         navigation = read_navigation(now_monotonic_s) if phase1 else None
         if phase1:
             supported = bool(navigation and navigation.get('supported') is True)

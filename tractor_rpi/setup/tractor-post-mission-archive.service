@@ -1,0 +1,11 @@
+[Unit]
+Description=Seal and verify current Tractor01 field day from handheld Pause
+
+[Service]
+Type=oneshot
+User=al
+SupplementaryGroups=systemd-journal
+UMask=0077
+WorkingDirectory=/home/al/tractor2025
+ExecStart=/usr/bin/python3 -u -m tractor_rpi.tools.collect_field_day_20261201 --dashboard --parked-engine-off-pause
+TimeoutStartSec=15min

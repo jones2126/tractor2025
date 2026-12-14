@@ -102,10 +102,12 @@ def main(argv=None,*,logroot=Path('/home/al/field_logs'),archive_home=Path('/hom
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--parked-engine-off-pause',action='store_true')
     parser.add_argument('--resume',action='store_true',help='Finish an interrupted collection with acquisition already stopped')
+    parser.add_argument('--dashboard', action='store_true', help='Use the installed dashboard permissions for stopping acquisition')
     parser.add_argument('--date',default=dt.datetime.now(ZoneInfo('America/New_York')).date().isoformat())
     args=parser.parse_args(argv)
     if not args.parked_engine_off_pause:parser.error('Park, engine OFF, handheld Pause, close dashboard; supply --parked-engine-off-pause')
-    if os.geteuid()!=0:parser.error('Use sudo to preserve service diagnostics and all daily logs')
+    if os.geteuid()!=0 and not args.dashboard:
+        parser.error('Use sudo for command-line collection, or the installed Post Mission service')
     day=dt.date.fromisoformat(args.date).isoformat()
     daydir=logroot/day
     if not daydir.is_dir():raise RuntimeError('No daily field folder: '+str(daydir))
@@ -127,9 +129,11 @@ def main(argv=None,*,logroot=Path('/home/al/field_logs'),archive_home=Path('/hom
     # Phone has KillSignal=SIGINT: accepted-command and flight-recorder logs flush.
     stop=['tractor-startup-preflight.service','pilog.timer','pilog.service',
           'tractor-phone-arbitrator.service','calc-publish-position.service']
-    if capture(['systemctl','stop',*stop],evidence/'stop_sources.txt',timeout=120):
+    stop_command = (['/usr/bin/sudo', '-n', '/usr/bin/systemctl'] if args.dashboard and os.geteuid()!=0
+                    else ['systemctl'])
+    if capture([*stop_command,'stop',*stop],evidence/'stop_sources.txt',timeout=120):
         warnings.append('One or more acquisition services did not stop cleanly; see stop_sources.txt')
-    if capture(['systemctl','stop','tractor-telemetry-recorder.service'],evidence/'stop_recorder.txt',timeout=120):
+    if capture([*stop_command,'stop','tractor-telemetry-recorder.service'],evidence/'stop_recorder.txt',timeout=120):
         warnings.append('Recorder stop reported failure; inspect manifests')
     # Services must truly be stopped before claiming a stable daily snapshot.
     assert_quiet()
@@ -198,7 +202,10 @@ def main(argv=None,*,logroot=Path('/home/al/field_logs'),archive_home=Path('/hom
     sidecar.write_text(checksum+'  '+target.name+'\n')
     import pwd
     account=pwd.getpwnam('al')
-    for p in (target,sidecar):os.chown(p,account.pw_uid,account.pw_gid);p.chmod(0o600)
+    for p in (target,sidecar):
+        if os.geteuid()==0:
+            os.chown(p,account.pw_uid,account.pw_gid)
+        p.chmod(0o600)
     print(json.dumps(dict(archive=str(target),sidecar=str(sidecar),bytes=target.stat().st_size,
         sha256=checksum,files_verified=len(sums),phone_logs=len(all_phone),warnings=warnings),indent=2),flush=True)
     print('COPY BOTH FILES OFF PI AND VERIFY SHA256 BEFORE SHUTDOWN. Originals retained.',flush=True)

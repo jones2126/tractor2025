@@ -1,6 +1,7 @@
 """2026-12-11 regression tests for the preview handoff and proposal lifetime."""
 
 import importlib.util
+import os
 import subprocess
 import tempfile
 import unittest
@@ -8,6 +9,8 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 from tractor_rpi.teensy_serial_bridge_rpi_arbitrator_20261211 import DashboardRunReceiver
+from tractor_rpi.rpi_safety_supervisor_20261031 import navigation_advisory
+from tractor_rpi import post_mission_20261214
 
 
 SOURCE = Path(__file__).resolve().parents[1] / 'pure-pursuit/mission_dashboard_20261211.py'
@@ -18,6 +21,76 @@ ROUTE = b'40 -80 0 1.5 0.3\n40.00001 -80 0 1.5 0.3\n'
 
 
 class ActiveMissionsTests(unittest.TestCase):
+    def test_north_requires_reviewed_fresh_confirmed_pose(self):
+        from tractor_rpi.calc_publish_position import load_scales
+        _, calibration_id = load_scales(APP.ENCODER_CALIBRATION)
+        nav = dict(supported=True, position_confirmed=True, heading_confirmed=True,
+                   position_assistance_enabled=True, position_assistance_ready=True,
+                   encoder_calibration_id=calibration_id, assisted_limit_s=5.0,
+                   speed_mps=0.5, heading_alignment='SOURCE_TIME_GYRO_ALIGNED')
+        with patch.object(APP, 'read_navigation', return_value=nav):
+            with self.assertRaisesRegex(RuntimeError, 'North requires'):
+                APP.require_north_assistance({})
+            APP.require_north_assistance({'north_assistance_configured': True})
+            nav['position_assistance_ready'] = False
+            with self.assertRaisesRegex(RuntimeError, 'North requires'):
+                APP.require_north_assistance({'north_assistance_configured': True})
+
+    def test_bridge_scopes_assistance_to_marked_run_and_diagnostic_grants_nothing(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {
+                'TRACTOR_PHASE1_SUPPORTED_POSE': '1', 'TRACTOR_POSITION_ASSISTANCE': '1'}):
+            path = Path(temp) / 'active-run'
+            receiver = DashboardRunReceiver(path, degraded=False)
+            path.write_text('1'*32, encoding='ascii')
+            receiver.collector.refresh_run()
+            self.assertEqual(receiver.collector.assisted_pose_modes(), (False, False))
+            path.with_name('active-assisted-run').write_text('2'*32, encoding='ascii')
+            path.write_text('2'*32, encoding='ascii')
+            receiver.ingest(dict(kind='pure_pursuit_diagnostic', mission_run_id='2'*32,
+                                 wait_reason='heading carrier=none'), now_monotonic_s=1)
+            self.assertEqual(receiver.collector.assisted_pose_modes(), (True, True))
+            self.assertIsNone(receiver.collector.pure_pursuit_command)
+            self.assertEqual(receiver.collector.diagnostic, (1, 'heading carrier=none'))
+            path.unlink()
+            receiver.collector.refresh_run()
+            self.assertIsNone(receiver.collector.diagnostic)
+            self.assertEqual(receiver.collector.assisted_pose_modes(), (False, False))
+
+    def test_handheld_distinguishes_heading_and_position_without_masking_other_faults(self):
+        hold = 'local safety check failed: pure_pursuit_command_fresh'
+        self.assertIn('GPS fix degraded', navigation_advisory("fix_quality='DGPS'", hold))
+        self.assertIn('GNSS heading degraded', navigation_advisory("heading carrier='none'", hold))
+        other = 'local safety check failed: transmission_control_healthy'
+        self.assertEqual(navigation_advisory("heading carrier='none'", other), other)
+
+    def test_post_mission_refuses_active_controller_and_invalidates_preflight(self):
+        missions = APP.ActiveMissions(APP.dashboard.MissionState())
+        missions.active_preview = {'name': 'North.txt'}
+        with self.assertRaisesRegex(RuntimeError, 'End Mission'):
+            missions.post_mission.start('build')
+        missions.active_preview = None
+        missions.preflight = 'PASS'
+        with patch.object(post_mission_20261214.threading, 'Thread') as thread:
+            missions.post_mission.start('build')
+        self.assertEqual(missions.preflight, 'NOT RUN')
+        self.assertTrue(missions.post_mission.snapshot()['busy'])
+        self.assertEqual(thread.call_args.kwargs['args'],
+                         ('build', 'tractor-post-mission-archive.service'))
+
+    def test_post_mission_only_exposes_pair_created_by_successful_service(self):
+        missions = APP.ActiveMissions(APP.dashboard.MissionState())
+        archive = 'field_day_20261214_20261214T150000_000000Z.tgz'
+        with tempfile.TemporaryDirectory() as temp, patch.object(
+                post_mission_20261214, 'ARCHIVE_DIRECTORY', Path(temp)):
+            def collect(*args, **kwargs):
+                (Path(temp) / archive).touch()
+                (Path(temp) / (archive + '.sha256')).touch()
+            with patch.object(post_mission_20261214.subprocess, 'run', side_effect=collect):
+                missions.post_mission.run('build', 'tractor-post-mission-archive.service')
+            self.assertEqual(missions.post_mission.snapshot()['archive'], archive)
+            with self.assertRaises(ValueError):
+                missions.post_mission.archive_paths('../secret')
+
     def test_dashboard_advertises_zerotier_even_when_lan_is_available(self):
         with tempfile.TemporaryDirectory() as temp:
             runtime = Path(temp)

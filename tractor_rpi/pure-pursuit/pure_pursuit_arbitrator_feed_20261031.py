@@ -83,6 +83,12 @@ class SafetyDuplicatingSocket:
                     field not in payload or payload[field] in (None, "")
                     for field in required_health
                 ):
+                    if self._mission_run_id and payload.get('wait_reason'):
+                        diagnostic = dict(kind='pure_pursuit_diagnostic',
+                                          mission_run_id=self._mission_run_id,
+                                          wait_reason=payload['wait_reason'])
+                        self._socket.sendto(json.dumps(diagnostic).encode('utf-8'),
+                                            ('127.0.0.1', self._safety_port))
                     return result
                 self._sequence += 1
                 payload.update(

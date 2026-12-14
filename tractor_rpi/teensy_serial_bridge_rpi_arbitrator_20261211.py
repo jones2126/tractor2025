@@ -5,6 +5,7 @@ from pathlib import Path
 
 from tractor_rpi.rpi_arbitrator_inputs_20261031 import RpiArbitratorInputCollector
 from tractor_rpi.rpi_arbitrator_wire_20261031 import parse_pure_pursuit_safety
+from tractor_rpi.rpi_safety_supervisor_20261031 import navigation_advisory
 from tractor_rpi.teensy_serial_bridge_rpi_arbitrator_20261104 import TeensySerialBridge
 from tractor_rpi.teensy_serial_bridge_rpi_arbitrator_motor_off_20261031 import (
     ArbitratorFeedReceiver,
@@ -21,6 +22,8 @@ class DashboardRunCollector(RpiArbitratorInputCollector):
                          phone_replaces_nrf_mode_switch=True)
         self.active_run = active_run
         self.run_id = None
+        self.assisted_run = False
+        self.diagnostic = None
 
     def refresh_run(self):
         try:
@@ -31,7 +34,19 @@ class DashboardRunCollector(RpiArbitratorInputCollector):
             run_id = None
         if run_id != self.run_id:
             self.reset_pursuit_samples()
+            self.diagnostic = None
             self.run_id = run_id
+            self.assisted_run = False
+            if run_id is not None:
+                try:
+                    self.assisted_run = self.active_run.with_name('active-assisted-run').read_text(
+                        encoding='ascii').strip() == run_id
+                except (OSError, UnicodeError):
+                    pass
+
+    def assisted_pose_modes(self):
+        phase1, position = super().assisted_pose_modes()
+        return self.assisted_run and phase1, self.assisted_run and position
 
     def build(self, *, now_monotonic_s):
         self.refresh_run()
@@ -39,7 +54,8 @@ class DashboardRunCollector(RpiArbitratorInputCollector):
 
     def pursuit_authorized(self, command, health):
         # Only this run's samples can reach the collector through the receiver.
-        return bool(self.run_id and command and health)
+        return bool(self.run_id and command and health
+                    and (not self.assisted_run or all(self.assisted_pose_modes())))
 
 
 class DashboardRunReceiver(ArbitratorFeedReceiver):
@@ -48,6 +64,14 @@ class DashboardRunReceiver(ArbitratorFeedReceiver):
         self.collector = DashboardRunCollector(active_run, degraded=degraded)
 
     def ingest(self, payload, *, now_monotonic_s):
+        if isinstance(payload, dict) and payload.get('kind') == 'pure_pursuit_diagnostic':
+            with self._lock:
+                self.collector.refresh_run()
+                reason = payload.get('wait_reason')
+                if (self.collector.run_id and payload.get('mission_run_id') == self.collector.run_id
+                        and isinstance(reason, str)):
+                    self.collector.diagnostic = (now_monotonic_s, reason[:240])
+            return
         if not isinstance(payload, dict) or payload.get('kind') != 'pure_pursuit_safety':
             return super().ingest(payload, now_monotonic_s=now_monotonic_s)
         with self._lock:
@@ -60,6 +84,7 @@ class DashboardRunReceiver(ArbitratorFeedReceiver):
                     payload, received_monotonic_s=now_monotonic_s, require_route_hash=False)
                 self.collector.ingest_pure_pursuit_command(command)
                 self.collector.ingest_pure_pursuit_health(health)
+                self.collector.diagnostic = None
                 self.accepted_pursuit += 1
                 self.last_pursuit_at = now_monotonic_s
             except (TypeError, ValueError) as exc:
@@ -70,7 +95,14 @@ class DashboardRunReceiver(ArbitratorFeedReceiver):
 class DashboardRunBridge(TeensySerialBridge):
     def _arbitrator_snapshot(self, now):
         snapshot = super()._arbitrator_snapshot(now)
+        with self.arbitrator_feeds._lock:
+            diagnostic = self.arbitrator_feeds.collector.diagnostic
+        if diagnostic and 0 <= now - diagnostic[0] <= .5 and snapshot.get('requested_mode') == 'AUTO_MPS':
+            snapshot['operator_guidance'] = navigation_advisory(diagnostic[1], snapshot['operator_guidance'])
         snapshot['mission_authority'] = 'dashboard_run'
+        snapshot['north_assistance_configured'] = (
+            os.environ.get('TRACTOR_PHASE1_SUPPORTED_POSE') == '1'
+            and os.environ.get('TRACTOR_POSITION_ASSISTANCE') == '1')
         return snapshot
 
 

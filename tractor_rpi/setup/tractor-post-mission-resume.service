@@ -1,0 +1,8 @@
+[Unit]
+Description=Restart Tractor01 telemetry and handheld control after field collection
+After=tractor-post-mission-archive.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl start tractor-telemetry-recorder.service calc-publish-position.service tractor-phone-arbitrator.service pilog.timer
+TimeoutStartSec=2min

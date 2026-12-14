@@ -68,12 +68,16 @@ class SupervisorDecision:
 def operator_guidance(inputs, decision, pursuit=None):
     """2026-12-01 action-first advisory; never changes an output decision."""
     if decision.mode==RpiCommandMode.ESTOP: return decision.reason
-    if not inputs.phase1_enabled: return decision.reason
+    if not inputs.phase1_enabled:
+        if inputs.requested_mode == RpiCommandMode.AUTO_MPS and pursuit:
+            return navigation_advisory(pursuit.wait_reason, decision.reason)
+        return decision.reason
     if not inputs.phone_link_fresh: return 'Phone link stale. Remain stopped; restore connection.'
     # Preserve actionable actuator/lease/other failures instead of hiding them
     # behind a navigation advisory.
     non_pose=[k for k,v in asdict(inputs.health).items() if not v and k not in
-              ('gps_fresh','rtk_fixed','heading_valid_fixed','inside_route_corridor')]
+              ('gps_fresh','rtk_fixed','heading_valid_fixed','inside_route_corridor',
+               'pure_pursuit_command_fresh','controller_telemetry_fresh')]
     if inputs.additional_local_faults or non_pose:
         return decision.reason
     nav=inputs.navigation
@@ -85,9 +89,10 @@ def operator_guidance(inputs, decision, pursuit=None):
             return 'MANUAL control. Stop and select PAUSE; check AUTO readiness before resuming.'
     if nav is None: return 'Remain in PAUSE. No fresh position-service statement.'
     if not nav.get('supported'):
+        degradation = degraded_sources(nav)
         if nav.get('reason')=='assistance_expired':
-            return 'Remain in PAUSE. Position/heading assistance expired; waiting for confirmed GNSS.'
-        return 'Select PAUSE. Waiting for supported position/heading ('+str(nav.get('position_fix_quality','unknown'))+').'
+            return f'{degradation} Assistance expired. Remain in PAUSE.'
+        return f'{degradation} Remain in PAUSE until navigation recovers.'
     if pursuit and pursuit.reacquire_state=='BLOCKED':
         g=pursuit.resume_guidance
         if g:
@@ -101,12 +106,38 @@ def operator_guidance(inputs, decision, pursuit=None):
         source='/'.join(s for s,k in (('encoder position','position_assisted'),('IMU heading','heading_assisted')) if nav.get(k))
         elapsed=nav.get('assisted_elapsed_s') or 0.
         if decision.mode==RpiCommandMode.AUTO_MPS:
-            return f'AUTO assisted: {source}, {elapsed:.1f}/5 s; speed cap 0.5 m/s.'
+            return f'AUTO assisted: {degraded_sources(nav)} Using {source}, {elapsed:.1f}/5 s.'
         return f'Remain in PAUSE. {source}, {elapsed:.1f}/5 s; wait for confirmed GNSS to resume.'
     if inputs.auto_running and inputs.health.inside_route_corridor:
         if decision.mode==RpiCommandMode.AUTO_MPS:return 'AUTO running; position and heading confirmed.'
         return 'Ready to resume. Select PAUSE, then AUTO; inspect path first.'
     return 'Remain in PAUSE. Waiting for mission readiness. '+(pursuit.wait_reason if pursuit else '')
+
+
+def degraded_sources(nav):
+    if nav.get('heading_confirmed') is False and nav.get('position_confirmed') is False:
+        return 'GNSS heading and GPS fix degraded.'
+    if nav.get('heading_confirmed') is False:
+        return 'GNSS heading degraded.'
+    if nav.get('position_confirmed') is False:
+        return 'GPS fix degraded.'
+    return 'Navigation unavailable.'
+
+
+def navigation_advisory(wait_reason, fallback):
+    if not fallback.startswith(('local safety check failed: pure_pursuit_command_fresh',
+                                'local safety check failed: gps_fresh',
+                                'local safety check failed: rtk_fixed',
+                                'local safety check failed: heading_valid_fixed',
+                                'Auto requested while mission is not running')):
+        return fallback
+    if wait_reason.startswith('fix_quality='):
+        return 'GPS fix degraded. Remain in PAUSE until it recovers.'
+    if wait_reason.startswith(('headValid=False', 'heading carrier', 'heading accuracy', 'heading baseline')):
+        return 'GNSS heading degraded. Remain in PAUSE until it recovers.'
+    if wait_reason.startswith('stale or no GPS'):
+        return 'GPS feed unavailable. Remain in PAUSE until it recovers.'
+    return fallback
 
 
 ALWAYS_REQUIRED_HEALTH = (

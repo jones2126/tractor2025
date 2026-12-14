@@ -3,6 +3,8 @@
 Prepared in the development checkout. Raspberry Pi deployment and parked
 validation are pending. This workflow uses standard GNSS and the existing
 five-second phone-loss policy. The earlier assisted-position launcher is archived.
+For the next North test and Post Mission page, use the
+[December 14 setup](NORTH_POST_MISSION_20261214.md).
 
 ## Operator workflow
 
