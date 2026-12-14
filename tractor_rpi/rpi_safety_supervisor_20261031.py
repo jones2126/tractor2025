@@ -19,7 +19,7 @@ from tractor_rpi.communications_degraded_guard_20261029 import (
     LocalSafetyHealth,
 )
 from tractor_rpi.rpi_command_lease_adapter_20261031 import RpiCommandLeaseAdapter
-from tractor_rpi.position_model import ASSISTED_LIMIT_S, ASSISTED_SPEED_MPS
+from tractor_rpi.position_model import ASSISTED_LIMIT_S, ASSISTED_SPEED_MPS, position_heading_valid
 from tractor_rpi.rpi_command_lease_protocol_20261031 import (
     MAX_AUTO_SPEED_MPS,
     RpiCommandMode,
@@ -92,6 +92,8 @@ def operator_guidance(inputs, decision, pursuit=None):
         degradation = degraded_sources(nav)
         if nav.get('reason')=='assistance_expired':
             return f'{degradation} Assistance expired. Remain in PAUSE.'
+        if nav.get('reason')=='position_heading_unavailable':
+            return 'Position-derived heading unavailable. Remain in PAUSE until F9P heading recovers.'
         return f'{degradation} Remain in PAUSE until navigation recovers.'
     if pursuit and pursuit.reacquire_state=='BLOCKED':
         g=pursuit.resume_guidance
@@ -103,6 +105,8 @@ def operator_guidance(inputs, decision, pursuit=None):
         return 'Remain in PAUSE. Sensors recovered; checking stability. '+pursuit.wait_reason
     assisted=nav.get('position_assisted') or nav.get('heading_assisted')
     if assisted:
+        if nav.get('heading_source') == 'LAT_LON_DERIVED' and decision.mode == RpiCommandMode.AUTO_MPS:
+            return 'AUTO assisted: Position-derived heading. Speed capped at 0.5 m/s.'
         source='/'.join(s for s,k in (('encoder position','position_assisted'),('IMU heading','heading_assisted')) if nav.get(k))
         elapsed=nav.get('assisted_elapsed_s') or 0.
         if decision.mode==RpiCommandMode.AUTO_MPS:
@@ -162,9 +166,12 @@ AUTO_REQUIRED_HEALTH = ALWAYS_REQUIRED_HEALTH + (
 class RpiSafetySupervisor:
     """Own the sole RPi decision before the generic Teensy adapter."""
 
-    def __init__(self, *, max_seconds: float = 5.0):
+    def __init__(self, *, max_seconds: float = 5.0, position_heading_handoff: bool = False):
         self.guard = CommunicationsDegradedGuard(max_seconds)
         self._pause_latched_reason: str | None = None
+        self.position_heading_handoff = position_heading_handoff
+        self._position_heading_requires_recovery = False
+        self._position_heading_in_use = False
 
     @staticmethod
     def _pause(
@@ -222,6 +229,15 @@ class RpiSafetySupervisor:
                 "guarded E-stop reset; remain in Pause",
                 None,
             )
+        nav = inputs.navigation
+        if (inputs.phase1_enabled and nav and nav.get('heading_confirmed') is True
+                and isinstance(nav.get('monotonic_s'), (int, float))
+                and 0 <= inputs.now_monotonic_s - nav['monotonic_s'] <= .25):
+            self._position_heading_requires_recovery = False
+            self._position_heading_in_use = False
+        if (inputs.phase1_enabled and self._position_heading_in_use
+                and (not nav or not position_heading_valid(nav, inputs.now_monotonic_s))):
+            self._position_heading_requires_recovery = True
         if self._pause_latched_reason:
             return self._pause(
                 SupervisorState.PAUSE_LATCHED,
@@ -246,7 +262,6 @@ class RpiSafetySupervisor:
             return self._pause(SupervisorState.PAUSE, "operator requested Pause")
 
         if inputs.phase1_enabled and inputs.requested_mode == RpiCommandMode.AUTO_MPS:
-            nav = inputs.navigation
             valid = bool(nav and nav.get('supported') is True
                          and ((nav.get('position_confirmed') is True and nav.get('position_assisted') is False)
                               or (inputs.position_assistance_enabled
@@ -257,9 +272,26 @@ class RpiSafetySupervisor:
                          and 0 <= inputs.now_monotonic_s-nav['monotonic_s'] <= .25)
             if valid and (nav.get('heading_assisted') or nav.get('position_assisted')):
                 since = nav.get('assisted_since')
+                handoff = self.position_heading_handoff and nav.get('position_heading_enabled') is True
+                if handoff and not nav.get('position_assisted'):
+                    since = nav.get('heading_loss_since')
                 valid = (isinstance(since, (int, float)) and not isinstance(since, bool)
                          and math.isfinite(since)
-                         and 0 <= inputs.now_monotonic_s-since < ASSISTED_LIMIT_S)
+                         and 0 <= inputs.now_monotonic_s-since)
+                if valid and nav.get('heading_source') == 'LAT_LON_DERIVED':
+                    valid = (handoff
+                             and inputs.now_monotonic_s-since >= ASSISTED_LIMIT_S
+                             and nav.get('position_heading_requires_recovery') is False
+                             and position_heading_valid(nav, inputs.now_monotonic_s)
+                             and nav.get('heading_deg') == nav['position_heading']['heading_deg'])
+                elif valid:
+                    valid = inputs.now_monotonic_s-since < ASSISTED_LIMIT_S
+            if (self.position_heading_handoff and nav and nav.get('position_heading_enabled') is True
+                    and nav.get('reason') == 'position_heading_unavailable'):
+                self._position_heading_requires_recovery = True
+            if self._position_heading_requires_recovery:
+                self._pause_latched_reason = 'Position-derived heading unavailable. Wait for F9P heading to recover.'
+                return self._pause(SupervisorState.PAUSE_LATCHED, self._pause_latched_reason)
             if not valid:
                 self._pause_latched_reason = 'Pose unavailable: '+str(nav.get('reason','stale statement') if nav else 'missing/stale statement')
                 return self._pause(SupervisorState.PAUSE_LATCHED, self._pause_latched_reason)
@@ -321,6 +353,8 @@ class RpiSafetySupervisor:
             if guard.decision == GuardDecision.COMMUNICATIONS_DEGRADED
             else SupervisorState.AUTO
         )
+        self._position_heading_in_use = bool(inputs.phase1_enabled and inputs.navigation
+                                             and inputs.navigation.get('heading_source') == 'LAT_LON_DERIVED')
         return SupervisorDecision(
             state=state,
             mode=RpiCommandMode.AUTO_MPS,

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from tractor_rpi.rpi_arbitrator_inputs_20261031 import RpiArbitratorInputCollector
 from tractor_rpi.rpi_arbitrator_wire_20261031 import parse_pure_pursuit_safety
-from tractor_rpi.rpi_safety_supervisor_20261031 import navigation_advisory
+from tractor_rpi.rpi_safety_supervisor_20261031 import RpiSafetySupervisor, navigation_advisory
 from tractor_rpi.teensy_serial_bridge_rpi_arbitrator_20261104 import TeensySerialBridge
 from tractor_rpi.teensy_serial_bridge_rpi_arbitrator_motor_off_20261031 import (
     ArbitratorFeedReceiver,
@@ -62,6 +62,8 @@ class DashboardRunReceiver(ArbitratorFeedReceiver):
     def __init__(self, active_run, *, degraded):
         super().__init__(None)
         self.collector = DashboardRunCollector(active_run, degraded=degraded)
+        self.supervisor = RpiSafetySupervisor(position_heading_handoff=(
+            os.environ.get('TRACTOR_POSITION_HEADING_HANDOFF') == '1'))
 
     def ingest(self, payload, *, now_monotonic_s):
         if isinstance(payload, dict) and payload.get('kind') == 'pure_pursuit_diagnostic':

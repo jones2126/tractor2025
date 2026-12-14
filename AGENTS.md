@@ -18,9 +18,15 @@ ends the controller run. The December 14 North configuration requires
 IMU-assisted heading and reviewed wheel-encoder position assistance for
 `20261211_backyard_mission_North_UNTESTED.txt`. Other active missions use
 standard GNSS. North starts with confirmed GNSS heading and position and both
-assistance sources ready. A degradation can use one shared five-second
-allowance at up to 0.5 m/s. Existing Pause, corridor, and reacquisition checks
-still apply. See the [December 14 setup](tractor_rpi/setup/NORTH_POST_MISSION_20261214.md).
+assistance sources ready. The December 14 installer enables a position-derived
+heading handoff at five seconds of degraded F9P heading. It requires fresh
+RTK Fixed positions, a nominal 0.4 s bearing window with at least 0.10 m
+displacement, and signed calibrated wheel travel averaging at least 0.10 m/s
+forward over that interval. The 0.5 m/s assisted speed cap remains in force.
+If the bearing is unavailable at or after the deadline, AUTO stays in Pause
+until F9P heading recovers and the normal resume checks pass. The five-second
+encoder-assisted position limit remains in effect. See the
+[December 14 setup](tractor_rpi/setup/NORTH_POST_MISSION_20261214.md).
 
 The RPi supervisor joins current proposals for the dashboard-launched run.
 Boot sync verifies the checked-out commit. The dashboard owns file preview and

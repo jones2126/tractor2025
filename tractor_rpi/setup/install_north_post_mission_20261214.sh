@@ -11,6 +11,7 @@ for service in calc-publish-position tractor-teensy-bridge; do
     sudo install -d "/etc/systemd/system/$service.service.d"
     {
         printf '[Service]\nEnvironment=TRACTOR_PHASE1_SUPPORTED_POSE=1\nEnvironment=TRACTOR_POSITION_ASSISTANCE=1\n'
+        printf 'Environment=TRACTOR_POSITION_HEADING_HANDOFF=1\n'
         if [[ $service == calc-publish-position ]]; then
             printf 'Environment=TRACTOR_ENCODER_CALIBRATION=%s\n' "$calibration"
         fi

@@ -106,6 +106,9 @@ class PositionApp:
         self.udp_sent = {port: 0 for port in PORTS}
         self.phase1 = os.environ.get('TRACTOR_PHASE1_SUPPORTED_POSE') == '1'
         self.model.position_assistance_enabled = os.environ.get('TRACTOR_POSITION_ASSISTANCE') == '1'
+        self.model.position_heading_enabled = (
+            self.phase1 and self.model.position_assistance_enabled
+            and os.environ.get('TRACTOR_POSITION_HEADING_HANDOFF') == '1')
         self.boot_id = boot_identity() if self.phase1 else None
         # 2026-11-29: optional comparison only; never substitutes navigation.
         self.heading_observation = (HeadingObservationCandidates()

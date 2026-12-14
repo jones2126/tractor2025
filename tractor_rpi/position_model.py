@@ -4,8 +4,9 @@
 Internal module of calc_publish_position.py, not another process. The opt-in
 same-boot navigation statement supplies Pure Pursuit and the bridge with the
 best supported pose. Phase 2 integrates signed, reviewed wheel distances with
-source-time gyro-aligned heading from the last Fixed position. One shared
-5-second allowance and 0.5 m/s cap apply when either source is assisted.
+source-time gyro-aligned heading from the last Fixed position. The shared
+5-second allowance covers gyro-only heading and encoder-assisted position.
+The opt-in position-bearing handoff retains the 0.5 m/s assisted speed cap.
 The bridge alone grants motion; sensor continuity/freshness can stop assistance
 earlier. Both confirmed sources for 5 s reset the incident, not brief recovery.
 Raw GNSS UDP copies and historical shadow snapshots remain distinct. Wheel
@@ -24,6 +25,11 @@ NAVIGATION_PATH = Path('/run/tractor-position/navigation.json')
 HEADING_MASK_PATH = Path('/run/tractor-position/heading-mask.json')
 ASSISTED_SPEED_MPS = 0.5
 ASSISTED_LIMIT_S = 5.0  # Al's revised field policy, 2026-11-30.
+POSITION_HEADING_WINDOW_S = .4
+POSITION_HEADING_WINDOW_TOLERANCE_S = .15
+POSITION_HEADING_MAX_AGE_S = .4
+POSITION_HEADING_MIN_DISTANCE_M = .10
+POSITION_HEADING_MIN_FORWARD_MPS = .10
 
 
 class HeadingEKFObservation:
@@ -261,6 +267,46 @@ def boot_identity():
     return Path('/proc/sys/kernel/random/boot_id').read_text().strip()
 
 
+def position_heading_valid(nav, now):
+    bearing = nav.get('position_heading')
+    if (nav.get('position_heading_enabled') is not True
+            or nav.get('position_confirmed') is not True
+            or nav.get('position_assisted') is not False
+            or nav.get('position_fix_quality') != 'RTK Fixed'
+            or nav.get('heading_confirmed') is not False
+            or nav.get('heading_assisted') is not True
+            or not isinstance(bearing, dict)):
+        return False
+    values = [bearing.get(key) for key in
+              ('heading_deg', 'fix_end_mono', 'forward_mps', 'distance_m', 'window_s')]
+    if not all(finite(value) for value in values):
+        return False
+    heading, sample_time, forward, distance, window = values
+    return (0 <= heading < 360 and 0 <= now - sample_time <= POSITION_HEADING_MAX_AGE_S
+            and forward >= POSITION_HEADING_MIN_FORWARD_MPS
+            and distance >= POSITION_HEADING_MIN_DISTANCE_M
+            and abs(window - POSITION_HEADING_WINDOW_S) <= POSITION_HEADING_WINDOW_TOLERANCE_S)
+
+
+def select_position_heading(nav, now):
+    """Apply the deadline on the producer and consumer clocks.
+
+    A current pose snapshot may straddle the deadline between producer writes.
+    Each consumer can select its measured bearing at that instant, while the
+    same freshness and assistance rules still apply.
+    """
+    since = nav.get('heading_loss_since')
+    if (nav.get('position_heading_enabled') is True and nav.get('heading_assisted') is True
+            and finite(since) and now - since >= ASSISTED_LIMIT_S):
+        if nav.get('position_heading_requires_recovery') is False and position_heading_valid(nav, now):
+            nav.update(heading_deg=nav['position_heading']['heading_deg'],
+                       heading_source='LAT_LON_DERIVED', supported=True, reason='supported')
+        else:
+            nav.update(heading_source='UNAVAILABLE', supported=False,
+                       reason='position_heading_unavailable')
+    return nav
+
+
 def read_navigation(now, path=NAVIGATION_PATH):
     """Read one atomic, same-boot producer statement; never reuse stale data."""
     try:
@@ -288,7 +334,7 @@ def read_navigation(now, path=NAVIGATION_PATH):
                     or len(data['encoder_calibration_id'])!=64
                     or not finite(data.get('odometry_age_s')) or not 0<=data['odometry_age_s']<=.25):
                 return None
-        return data
+        return select_position_heading(data, now)
     except (OSError, ValueError, KeyError, TypeError):
         return None
 
@@ -397,6 +443,8 @@ class PoseModel:
         self.heading_masked = False
         # 2026-12-01: explicit Phase 2 opt-in; never changes raw GNSS copies.
         self.position_assistance_enabled = False
+        self.position_heading_enabled = False
+        self.position_heading_fixes = deque()
         self.position_masked = False
         self.position_odometry = {s: deque() for s in ('L', 'R')}
         self.odometry_path = deque()
@@ -405,6 +453,8 @@ class PoseModel:
         self.odometry_reset_time = -math.inf
         self.assisted_since = None
         self.heading_healthy_since = None
+        self.heading_loss_since = None
+        self.position_heading_requires_recovery = False
         self.wheels={side:dict(last=None,device_ms=None,valid=False,continuous=False,
                               pending=0.,provisional_total_m=0.,samples=0,discontinuities=0,
                               last_ticks=None,last_interval_ms=None,suppress_next=False,pending_samples=0,error_mono=-math.inf) for side in ("L","R")}
@@ -437,6 +487,8 @@ class PoseModel:
             if kind=="gga":
                 self.gps["timestamp"]=utc
                 if "lat" in data:self.gps_times["position"]=mono
+                if self.position_heading_enabled:
+                    self.record_position_heading_fix(mono, data)
             else:
                 self.gps["speed_timestamp"]=utc; self.gps["speed_update_count"]+=1
         elif kind=="heading":
@@ -684,6 +736,55 @@ class PoseModel:
                     lon=lon+(e-ae)/(111320*math.cos(math.radians(lat))),
                     measurement_age_s=now-t,anchor_age_s=now-at)
 
+    def record_position_heading_fix(self, now, data):
+        fixes = self.position_heading_fixes
+        lat, lon = data.get('lat'), data.get('lon')
+        if (data.get('fix_quality') != 'RTK Fixed' or not finite(lat) or not finite(lon)
+                or self.gps.get('fatal_error') or self.position_masked):
+            fixes.clear()
+            return
+        if fixes and not 0 < now - fixes[-1][0] <= POSITION_HEADING_MAX_AGE_S:
+            fixes.clear()
+        fixes.append((now, lat, lon))
+        keep_s = POSITION_HEADING_WINDOW_S + POSITION_HEADING_WINDOW_TOLERANCE_S + POSITION_HEADING_MAX_AGE_S
+        while now - fixes[0][0] > keep_s:
+            fixes.popleft()
+
+    def estimate_position_heading(self, now, quality):
+        if not quality['position_healthy']:
+            return None, 'position_not_fixed'
+        if not all(w['fresh'] and w['valid'] and w['continuous'] and w['scale_calibrated']
+                   for w in quality['encoders'].values()):
+            return None, 'wheel_data_unavailable'
+        histories = tuple(self.position_odometry.values())
+        if not all(histories):
+            return None, 'wheel_history_unavailable'
+        wheel_start = max(history[0][0] for history in histories)
+        wheel_end = min(history[-1][0] for history in histories)
+        fixes = [fix for fix in self.position_heading_fixes if wheel_start <= fix[0] <= wheel_end]
+        if not fixes or not 0 <= now - fixes[-1][0] <= POSITION_HEADING_MAX_AGE_S:
+            return None, 'no_recent_synchronized_fix'
+        end, lat, lon = fixes[-1]
+        begin, start_lat, start_lon = min(
+            fixes, key=lambda fix: abs(end - fix[0] - POSITION_HEADING_WINDOW_S))
+        window = end - begin
+        if abs(window - POSITION_HEADING_WINDOW_S) > POSITION_HEADING_WINDOW_TOLERANCE_S:
+            return None, 'insufficient_continuous_history'
+        signed_distance = sum(self.interpolate(history, end)[0] - self.interpolate(history, begin)[0]
+                              for history in histories) / 2
+        forward = signed_distance / window
+        if forward < POSITION_HEADING_MIN_FORWARD_MPS:
+            return None, 'forward_speed_below_minimum'
+        north = (lat - start_lat) * 110540.
+        east = ((lon - start_lon + 180) % 360 - 180) * 111320. * math.cos(
+            math.radians((lat + start_lat) / 2))
+        distance = math.hypot(north, east)
+        if distance < POSITION_HEADING_MIN_DISTANCE_M:
+            return None, 'fix_displacement_below_minimum'
+        return dict(heading_deg=math.degrees(math.atan2(east, north)) % 360,
+                    fix_end_mono=end, forward_mps=forward, distance_m=distance,
+                    window_s=window), 'qualified'
+
     def quality(self, now):
         return dict(**self.gps_quality(now),imu_fresh=self.last_imu is not None and 0<=now-self.last_imu<=.1,
                     imu_calibrated=self.bias is not None,
@@ -731,21 +832,32 @@ class PoseModel:
                 self.assisted_since = now
         assisted = not q['heading_healthy']
         position_assisted = self.position_assistance_enabled and not q['position_healthy']
+        if q['heading_healthy']:
+            self.position_heading_requires_recovery = False
+            if self.assisted_since is None:
+                self.heading_loss_since = None
+        elif self.heading_loss_since is None and self.heading_anchor is not None:
+            self.heading_loss_since = now
         gyro_ok = (q['imu_fresh'] and q['imu_calibrated']
                    and self.heading_anchor is not None and finite(self.heading))
         heading = self.heading if assisted else self.gps['heading_deg']
         elapsed = None if self.assisted_since is None else now-self.assisted_since
+        heading_elapsed = elapsed
+        if self.position_heading_enabled and assisted and self.heading_loss_since is not None:
+            heading_elapsed = now - self.heading_loss_since
         estimate = self.assisted_position(now) if self.position_assistance_enabled else None
         supported = bool((q['position_healthy'] or (position_assisted and estimate is not None)) and
-                         (q['heading_healthy'] or (gyro_ok and elapsed < ASSISTED_LIMIT_S)))
+                         (q['heading_healthy'] or (gyro_ok and heading_elapsed < ASSISTED_LIMIT_S)))
         if position_assisted and (elapsed is None or elapsed >= ASSISTED_LIMIT_S): supported = False
         lat,lon = self.gps['lat'],self.gps['lon']
         if position_assisted and estimate is not None: lat,lon = estimate['lat'],estimate['lon']
-        reason = ('assistance_expired' if (assisted or position_assisted) and elapsed is not None and elapsed>=ASSISTED_LIMIT_S
+        expired = ((assisted and heading_elapsed >= ASSISTED_LIMIT_S)
+                   or (position_assisted and elapsed is not None and elapsed >= ASSISTED_LIMIT_S))
+        reason = ('assistance_expired' if expired
                   else 'position_unsupported' if not q['position_healthy'] and not (position_assisted and estimate)
                   else 'heading_unsupported' if not (q['heading_healthy'] or gyro_ok)
                   else 'supported')
-        return dict(schema=1, kind='phase1_navigation', monotonic_s=now,
+        nav = dict(schema=1, kind='phase1_navigation', monotonic_s=now,
                     lat=lat, lon=lon, heading_deg=heading,
                     position_confirmed=q['position_healthy'], position_assisted=position_assisted,
                     heading_confirmed=q['heading_healthy'], heading_assisted=assisted,
@@ -762,4 +874,18 @@ class PoseModel:
                     position_anchor_age_s=None if estimate is None else estimate['anchor_age_s'],
                     odometry_age_s=None if estimate is None else estimate['measurement_age_s'],
                     encoder_calibration_id=self.calibration_id,
-                    reason=reason)
+                    reason=reason,
+                    heading_source='IMU_ASSISTED' if assisted and supported else
+                    'UNAVAILABLE' if assisted else 'GNSS')
+        if self.position_heading_enabled:
+            bearing, bearing_reason = self.estimate_position_heading(now, q)
+            nav.update(position_heading_enabled=True, position_heading=bearing,
+                       position_heading_reason=bearing_reason,
+                       heading_loss_since=self.heading_loss_since,
+                       position_heading_requires_recovery=self.position_heading_requires_recovery,
+                       imu_heading_deg=self.heading if gyro_ok else None)
+            select_position_heading(nav, now)
+            if nav['reason'] == 'position_heading_unavailable':
+                self.position_heading_requires_recovery = True
+                nav['position_heading_requires_recovery'] = True
+        return nav

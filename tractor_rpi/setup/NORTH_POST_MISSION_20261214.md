@@ -21,9 +21,29 @@ On the dashboard, run Startup preflight with the engine off. Check that
 both encoder checks pass. The North start confirmation states that both
 assistance sources are enabled. Start Mission also checks for fresh confirmed
 GNSS and the exact reviewed encoder calibration before arming the controller.
-The bridge and controller enforce the existing five-second shared assistance
-allowance and 0.5 m/s assisted speed cap. Other missions continue to use
-standard GNSS. Live parked and field validation are required on Tractor01.
+The installer enables `TRACTOR_POSITION_HEADING_HANDOFF=1` in both the pose
+producer and dashboard bridge service. Rerun the installer after pulling the
+handoff update, even if the post-mission buttons are already installed.
+Other active missions continue to use standard GNSS. To check the installed
+setting after reboot:
+
+```bash
+systemctl show calc-publish-position.service tractor-teensy-bridge.service -p Environment
+```
+
+North uses F9P heading while healthy and starts an IMU-only window when
+heading degrades. At five seconds, AUTO can use a fresh position bearing if
+position remains RTK Fixed, the nominal 0.4 s window spans at least 0.10 m,
+and signed calibrated wheel travel confirms at least 0.10 m/s forward over
+that same window. The assisted speed cap remains 0.5 m/s. If any condition
+fails at or after the deadline, wait in Pause for F9P heading recovery and
+follow the normal resume checks. Encoder-assisted position still has the
+existing five-second allowance. Parked and field validation are required.
+
+The recorded pose stream carries `navigation.heading_source`, the parallel
+IMU-only estimate, position bearing, wheel speed, and qualification reason.
+Use the pose stream for source attribution. The older pursuit CSV labels all
+assisted heading as IMU-assisted.
 
 After the run, end the mission and manually park before sealing the field day
 if possible. Choose **Open Post Mission**, confirm engine off, blades off and
