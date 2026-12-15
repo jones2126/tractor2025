@@ -25,10 +25,9 @@ from pathlib import Path
 from typing import Any
 
 from tractor_rpi.telemetry_ipc import request
+from tractor_rpi.gps_usb_mapping import inspect_gps_mapping
 
 SERVICES = ('calc-publish-position.service', 'tractor-teensy-bridge.service', 'tractor-phone-arbitrator.service')
-
-DEVICES = ('/dev/gps-base-link', '/dev/gps-heading', '/dev/teensy')
 
 RTCM_RATE_RE = re.compile('Forwarded\\s+(\\d+)\\s+bytes\\s+\\(~(\\d+)\\s+B/s\\)')
 
@@ -69,7 +68,10 @@ def service_checks() -> list[Check]:
     return checks + [heading_startup_configuration_check()] + network_path_checks()
 
 def device_checks() -> list[Check]:
-    return [Check(device, Path(device).exists(), 'present' if Path(device).exists() else 'missing') for device in DEVICES]
+    mapped, detail, _ = inspect_gps_mapping()
+    teensy_present = Path('/dev/teensy').exists()
+    return [Check('GPS receiver port mapping', mapped, detail),
+            Check('/dev/teensy', teensy_present, 'present' if teensy_present else 'missing')]
 
 def rtcm_journal_check(seconds: int) -> Check:
     code, journal = command_output(['journalctl', '-u', 'calc-publish-position.service', '--since', f'{seconds} seconds ago', '--no-pager', '-o', 'cat'], timeout=8.0)
@@ -386,7 +388,13 @@ def run_checks(argv=None) -> int:
         notify('Tractor01 full preflight starting', 'Readiness wait completed; running local checks. Notification delivery is best effort.')
     checks = []
     checks.extend(service_checks())
-    checks.extend(device_checks())
+    mapping, teensy = device_checks()
+    checks.extend([mapping, teensy])
+    if not mapping.passed:
+        print_checks(checks)
+        print('\nGPS, IMU, and encoder sampling is waiting for the position service to start.')
+        print('MISSION PREFLIGHT FAIL - do not select Auto.')
+        return 1
     checks.append(rtcm_journal_check(args.journal_seconds))
     print(f'Waiting up to {args.heading_wait_seconds:.0f}s for a stable {args.sample_seconds:.1f}s GPS/heading window on UDP 6009...')
     gps_samples, gps_results = collect_gps_until_ready(args.sample_seconds, args.heading_wait_seconds, args.max_diff_age, args.max_heading_error, args.min_baseline, args.max_baseline, args.max_stationary_speed)

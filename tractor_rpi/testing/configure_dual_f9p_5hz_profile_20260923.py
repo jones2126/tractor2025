@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import struct
+import sys
 import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -291,13 +292,26 @@ def main() -> int:
             parser.error("--device-wait-seconds must not be negative")
         deadline = time.monotonic() + args.device_wait_seconds
         heading_path = Path(args.heading_port)
-        while not heading_path.exists() and time.monotonic() < deadline:
+        if (args.base_port, args.heading_port) == ("/dev/gps-base-link", "/dev/gps-heading"):
+            sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+            from tractor_rpi.gps_usb_mapping import inspect_gps_mapping
+
+            def device_ready():
+                ok, detail, _ = inspect_gps_mapping()
+                return ok, detail
+        else:
+            def device_ready():
+                return heading_path.exists(), f"missing {heading_path}"
+
+        ready, detail = device_ready()
+        while not ready and time.monotonic() < deadline:
             time.sleep(0.25)
-        if not heading_path.exists():
+            ready, detail = device_ready()
+        if not ready:
             raise RuntimeError(
-                f"heading device did not appear within "
-                f"{args.device_wait_seconds:.1f}s: {args.heading_port}"
+                f"GPS receiver mapping unavailable after {args.device_wait_seconds:.1f}s: {detail}"
             )
+        print(f"GPS receiver mapping verified: {detail}", flush=True)
         heading_target = target_values(HEADING_SETTINGS)
         print(
             "HEADING STARTUP RECOVERY: writing the tractor01 5 Hz moving-base "

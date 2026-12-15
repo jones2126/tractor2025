@@ -101,37 +101,32 @@ git pull origin main
 
 Stable `/dev/` symlinks so port assignments don't change on reboot or reconnect.
 
-Create the rules file:
+For the two direct-connected F9P receivers on Tractor01, install the
+controller-and-port rules while the tractor is parked with its engine off,
+blades off and handheld in Pause:
 
 ```bash
-sudo nano /etc/udev/rules.d/99-tractor-rpi5-devices.rules
+cd /home/al/tractor2025
+bash tractor_rpi/setup/install_tractor01_gps_usb_20261215.sh
 ```
 
-Paste:
+The installer preserves the Teensy rule and other local rules. It backs up
+the installed rule file, reloads udev for the two F9Ps, verifies both links
+and restarts the position service. The controller's hardware address
+`1f00300000.usb` identifies the controller even if Linux assigns a different
+USB bus number. On that controller, port 1 is base-link and port 2 is heading.
+Run `python3 -m tractor_rpi.gps_usb_mapping` from the checkout to inspect both
+assignments. Preflight reports a failed mapping before waiting for GPS samples.
 
-```
-# UDEV rules for Tractor RPi 5
-# /etc/udev/rules.d/99-tractor-rpi5-devices.rules
+On a fresh Pi, add the Teensy rule to
+`/etc/udev/rules.d/99-tractor-rpi5-devices.rules` before running the installer:
 
-# Teensy 4.1 — pinned by USB serial number
+```udev
 SUBSYSTEM=="tty", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="0483", ATTRS{serial}=="16883800", SYMLINK+="teensy", GROUP="dialout", MODE="0664"
-
-# ZED-F9P for heading — pinned to USB port 4-2
-SUBSYSTEM=="tty", ENV{ID_VENDOR_ID}=="1546", ENV{ID_MODEL_ID}=="01a9", DEVPATH=="*4-2:1.0*", SYMLINK+="gps-heading", GROUP="dialout", MODE="0664"
-
-# ZED-F9P for base-link (RTCM corrections in) — pinned to USB port 4-1
-SUBSYSTEM=="tty", ENV{ID_VENDOR_ID}=="1546", ENV{ID_MODEL_ID}=="01a9", DEVPATH=="*4-1:1.0*", SYMLINK+="gps-base-link", GROUP="dialout", MODE="0664"
 ```
 
-Reload and verify:
-
-```bash
-sudo udevadm control --reload-rules
-sudo udevadm trigger
-ls -la /dev/teensy /dev/gps-heading /dev/gps-base-link
-```
-
-> **Note:** Port-based GPS rules (`4-1`, `4-2`) depend on which physical USB port is used. If you plug into a different port, the symlink won't appear. Use `udevadm info -a -n /dev/ttyACM0 | grep -E "idVendor|idProduct|serial"` to confirm after plugging in.
+Keep each F9P in its assigned physical port. To apply the Teensy rule on a
+fresh setup, reload the udev rules and reconnect the Teensy in Pause.
 
 Quick serial test for Teensy:
 
