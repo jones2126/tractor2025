@@ -72,6 +72,29 @@ class PositionHeadingHandoffTests(TestCase):
             self.assertEqual(decision.mode, RpiCommandMode.AUTO_MPS)
             self.assertEqual(decision.drive, .5)
 
+    def test_pose_published_during_control_tick_is_validated_at_file_read(self):
+        with TemporaryDirectory() as directory, patch('tractor_rpi.position_model.boot_identity',
+                                                     return_value='test'):
+            path = Path(directory) / 'navigation.json'
+            path.write_text(json.dumps(dict(prior_pose(), monotonic_s=10.001)))
+            self.assertIsNone(read_navigation(10., path))
+
+            with patch.object(Path, 'read_text', wraps=path.read_text) as read_file:
+                def clock_after_read():
+                    read_file.assert_called_once()
+                    return 10.002
+
+                with patch('tractor_rpi.position_model.time.monotonic', side_effect=clock_after_read):
+                    nav = read_navigation(path=path)
+
+            decision = RpiSafetySupervisor(position_heading_handoff=True).evaluate(
+                inputs(phase1_enabled=True, navigation=nav, pure_pursuit_speed_mps=1.))
+            self.assertEqual(decision.mode, RpiCommandMode.AUTO_MPS)
+            self.assertEqual(decision.drive, .5)
+
+            with patch('tractor_rpi.position_model.time.monotonic', return_value=10.252):
+                self.assertIsNone(read_navigation(path=path))
+
     def test_expiry_conditions_and_explicit_bridge_opt_in(self):
         for patch_fields in (
             {'position_confirmed': False},

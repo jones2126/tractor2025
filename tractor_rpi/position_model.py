@@ -17,6 +17,7 @@ from __future__ import annotations
 import math
 import statistics
 import json
+import time
 from pathlib import Path
 from collections import deque
 
@@ -307,10 +308,13 @@ def select_position_heading(nav, now):
     return nav
 
 
-def read_navigation(now, path=NAVIGATION_PATH):
+def read_navigation(now=None, path=NAVIGATION_PATH):
     """Read one atomic, same-boot producer statement; never reuse stale data."""
     try:
-        data = json.loads(Path(path).read_text())
+        raw = Path(path).read_text()
+        # The producer can publish a new statement after the control tick starts.
+        now = time.monotonic() if now is None else now
+        data = json.loads(raw)
         if (data['schema'] != 1 or data['kind'] != 'phase1_navigation'
                 or data['boot_id'] != boot_identity()
                 or not 0 <= now-data['monotonic_s'] <= .25):
@@ -334,7 +338,9 @@ def read_navigation(now, path=NAVIGATION_PATH):
                     or len(data['encoder_calibration_id'])!=64
                     or not finite(data.get('odometry_age_s')) or not 0<=data['odometry_age_s']<=.25):
                 return None
-        return select_position_heading(data, now)
+        nav = select_position_heading(data, now)
+        nav['pose_read_monotonic_s'] = now
+        return nav
     except (OSError, ValueError, KeyError, TypeError):
         return None
 

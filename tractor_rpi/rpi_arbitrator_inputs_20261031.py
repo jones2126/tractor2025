@@ -301,7 +301,7 @@ class RpiArbitratorInputCollector:
 
         requested_mode = phone.requested_mode if phone else RpiCommandMode.PAUSE
         phase1, position_assistance = self.assisted_pose_modes()
-        navigation = read_navigation(now_monotonic_s) if phase1 else None
+        navigation = read_navigation() if phase1 else None
         if phase1:
             supported = bool(navigation and navigation.get('supported') is True)
             health = replace(health, gps_fresh=supported,

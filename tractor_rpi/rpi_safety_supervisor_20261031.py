@@ -230,13 +230,14 @@ class RpiSafetySupervisor:
                 None,
             )
         nav = inputs.navigation
+        pose_now = nav.get('pose_read_monotonic_s', inputs.now_monotonic_s) if nav else inputs.now_monotonic_s
         if (inputs.phase1_enabled and nav and nav.get('heading_confirmed') is True
                 and isinstance(nav.get('monotonic_s'), (int, float))
-                and 0 <= inputs.now_monotonic_s - nav['monotonic_s'] <= .25):
+                and 0 <= pose_now - nav['monotonic_s'] <= .25):
             self._position_heading_requires_recovery = False
             self._position_heading_in_use = False
         if (inputs.phase1_enabled and self._position_heading_in_use
-                and (not nav or not position_heading_valid(nav, inputs.now_monotonic_s))):
+                and (not nav or not position_heading_valid(nav, pose_now))):
             self._position_heading_requires_recovery = True
         if self._pause_latched_reason:
             return self._pause(
@@ -269,7 +270,7 @@ class RpiSafetySupervisor:
                                   and nav.get('position_assisted') is True
                                   and nav.get('position_confirmed') is False))
                          and isinstance(nav.get('monotonic_s'), (int, float))
-                         and 0 <= inputs.now_monotonic_s-nav['monotonic_s'] <= .25)
+                         and 0 <= pose_now-nav['monotonic_s'] <= .25)
             if valid and (nav.get('heading_assisted') or nav.get('position_assisted')):
                 since = nav.get('assisted_since')
                 handoff = self.position_heading_handoff and nav.get('position_heading_enabled') is True
@@ -277,15 +278,15 @@ class RpiSafetySupervisor:
                     since = nav.get('heading_loss_since')
                 valid = (isinstance(since, (int, float)) and not isinstance(since, bool)
                          and math.isfinite(since)
-                         and 0 <= inputs.now_monotonic_s-since)
+                         and 0 <= pose_now-since)
                 if valid and nav.get('heading_source') == 'LAT_LON_DERIVED':
                     valid = (handoff
-                             and inputs.now_monotonic_s-since >= ASSISTED_LIMIT_S
+                             and pose_now-since >= ASSISTED_LIMIT_S
                              and nav.get('position_heading_requires_recovery') is False
-                             and position_heading_valid(nav, inputs.now_monotonic_s)
+                             and position_heading_valid(nav, pose_now)
                              and nav.get('heading_deg') == nav['position_heading']['heading_deg'])
                 elif valid:
-                    valid = inputs.now_monotonic_s-since < ASSISTED_LIMIT_S
+                    valid = pose_now-since < ASSISTED_LIMIT_S
             if (self.position_heading_handoff and nav and nav.get('position_heading_enabled') is True
                     and nav.get('reason') == 'position_heading_unavailable'):
                 self._position_heading_requires_recovery = True
