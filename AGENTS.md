@@ -1,6 +1,16 @@
 # Codex Context — Tractor Robot Project
 
-## December 11 active mission dashboard — prepared, deployment pending
+## Active mission dashboard and North heading handoff
+
+The active mission dashboard ran on Tractor01 on December 13. The
+position-derived heading handoff is on GitHub `main` in commit `7baab40`.
+On December 14, the Windows checkout was verified at the same commit with no
+tracked differences from `origin/main`. Tractor01 ran the assisted North
+configuration on December 15. Preflight passed after restoring the GPS device
+links and moving out from cover. The short field run ended early because the
+ground was too wet. The IMU carried two heading degradations during AUTO.
+The run did not exercise the five-second handoff to position-derived heading.
+See the [December 15 field analysis](field_testing/sites/62_Collins_multi_boundary_20260915/analysis/20261215_north_replay/REPORT.md).
 
 Place reviewed route TXT files directly in `missions/active/` and push to
 GitHub. North is the sole initial mission. The new workflow uses the committed
@@ -14,7 +24,8 @@ then select **Run Preflight**. Use the dashboard result from the current boot an
 synced commit. Select and visually review the mission. **Start Mission** saves
 the previewed bytes and commit into the daily log folder and starts Pure Pursuit
 with that file. Enter AUTO through the handheld after readiness. **End Mission**
-ends the controller run. The December 14 North configuration requires
+ends the controller run and sits immediately to the left of **Open Post Mission**
+in the dashboard controls. The December 14 North configuration requires
 IMU-assisted heading and reviewed wheel-encoder position assistance for
 `20261211_backyard_mission_North_UNTESTED.txt`. Other active missions use
 standard GNSS. North starts with confirmed GNSS heading and position and both
@@ -35,6 +46,28 @@ under the active dashboard workflow. See the
 [deployment and rollback procedure](tractor_rpi/setup/ACTIVE_MISSION_DASHBOARD_20261211.md).
 Older dated launch instructions below document historical field runs. The old
 field tool and boundary dashboard moved to `tractor_rpi/archive/phase1_heading/`.
+
+### Stable USB device names on Tractor01
+
+Use a verified hardware serial number for UDEV rules when it uniquely
+identifies the device. For the two direct-connected F9Ps, use the USB
+controller hardware address and physical port. On Tractor01, controller
+`1f00300000.usb` port 1 is `/dev/gps-base-link` and port 2 is
+`/dev/gps-heading`. Use the `ttyACM` nodes only as the resolved targets of
+those names. Linux assigns USB bus numbers, USB device numbers, and
+`ttyACM` numbers at enumeration. Keep those numbers out of role assignments.
+The two F9Ps share a USB vendor and product ID. Verify the physical mapping
+before changing a rule or moving a cable.
+
+After the December 15 reboot, both F9Ps were visible on USB bus 3, while
+the installed rules expected bus 4. The missing links blocked the position
+service before GPS, IMU, and encoder sampling began. Commit `1914894`
+installs the controller-and-port rules through
+[`install_tractor01_gps_usb_20261215.sh`](tractor_rpi/setup/install_tractor01_gps_usb_20261215.sh).
+On December 15 the installer verified both receiver links and the position
+service reported active. Startup verifies the mapping before configuring
+the heading F9P. Preflight reports a mapping failure before waiting for GPS
+packets. See the [Tractor01 USB setup](tractor_rpi/setup/tractor01_rpi_setup.md).
 
 ## Current mission planning progress - December 4, 2026
 
@@ -558,10 +591,10 @@ flowchart TD
     Phone -->|Local-control URL notice| Ntfy
     Logs --> Replay[Verified offline replay and analysis]
     PoseFile[Opt-in Phase 1 navigation.json in RAM - same boot - age at most 250 ms]
-    Position -->|GNSS or opt-in encoder position; GNSS or IMU heading| PoseFile
+    Position -->|GNSS or encoder position; F9P, IMU or position-derived heading| PoseFile
     PoseFile -->|Opt-in supported pose| PP
     PoseFile -->|Direct pose status to internal safety supervisor| Bridge
-    Phase2[Phase 2 candidate - explicit opt-in - shared 5 s and 0.5 m/s - field pending] -.-> Position
+    North[North handoff - 5 s IMU window and 0.5 m/s assisted cap] -.-> Position
 ```
 
 The historical December 2 boundary launcher passes both files to Pure Pursuit and configures
@@ -569,9 +602,15 @@ the dashboard to read the same pair. The mission TXT supplies coordinates,
 heading, lookahead and speed in route order. The audit CSV supplies one phase
 label per waypoint for display and same-phase reacquisition. Pure Pursuit accepts
 the audit as an optional input. The existing boundary launcher and dashboard
-expect it for their boundary packages. The prepared December 11 active dashboard
+expect it for their boundary packages. The active mission dashboard
 uses only the selected route TXT. Pure Pursuit retains its heading, distance and
 forward-progress reacquisition limits.
+
+Use `navigation.heading_source` in the recorded pose stream to identify the
+selected heading on North. The legacy pursuit CSV labels both assisted heading
+sources as `IMU_ASSISTED`. The
+[steering prediction and retained-heading proposal](obsidian_vault/05-future-ideas/20261214-steering-aided-heading-and-pause-resume.md)
+captures future work for a later field test.
 
 `field_testing/tools/build_62_collins_perimeter_field_test_20260928.py` is the
 offline builder that generated the September 28 route and audit reused by the

@@ -296,8 +296,8 @@ def install_view():
                         'Select a mission and review its route. Run preflight from Startup.')
     view = view.replace('<button id="messages"', '<label for="missionSelect">Mission</label><select id="missionSelect"></select>'
                         '<button id="startup" class="button messages">OPEN STARTUP</button>'
-                        '<button id="postMission" class="button messages">OPEN POST MISSION</button>'
-                        '<button id="end" class="button pause" disabled>END MISSION</button><button id="messages"')
+                        '<button id="end" class="button pause" disabled>END MISSION</button>'
+                        '<button id="postMission" class="button messages">OPEN POST MISSION</button><button id="messages"')
     first = view.index('async function command(name)')
     last = view.index('startBtn.onclick=', first)
     view = view[:first] + '''async function command(name){try{

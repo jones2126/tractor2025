@@ -1,0 +1,34 @@
+{
+  "files_verified": 98,
+  "pursuit_sessions": 1,
+  "pursuit_rows": 36475,
+  "start": "15:23:22.464",
+  "end": "15:53:49.140",
+  "duration": 1827,
+  "safety_stops": 12,
+  "safety_triggers": {
+    "Position fix dropped": 2,
+    "Heading validity lost": 2,
+    "Heading carrier lost Fixed": 6,
+    "Heading accuracy limit": 2
+  },
+  "handheld_pauses": {
+    "Operator selected PAUSE from AUTO": 1,
+    "Acknowledged prior safety stop": 12,
+    "Returned to PAUSE after blocked AUTO request": 10,
+    "Operator selected PAUSE from MANUAL": 3
+  },
+  "auto_requests": 24,
+  "auto_granted": 13,
+  "mode_seconds": {
+    "PAUSE": 704.0,
+    "AUTO_MPS": 394.9,
+    "MANUAL_PERCENT": 727.4
+  },
+  "status_gaps_over_250ms": [
+    0.379
+  ],
+  "max_progress_m": 300.273,
+  "max_progress_section": "Ring C (second ring)",
+  "longest_safety_ack_s": 23.74
+}

@@ -63,3 +63,7 @@ field_testing/sites/*/tmp/
 # Field-test log/recovery archive bundles copied off the robot (keep local, not in git).
 /field_testing/*.tgz
 /field_testing/*.tar.gz
+
+# Local Anaconda and Jupyter files
+/anaconda_projects/
+.ipynb_checkpoints/

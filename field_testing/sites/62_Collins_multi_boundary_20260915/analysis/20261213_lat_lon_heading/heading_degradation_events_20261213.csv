@@ -1,0 +1,37 @@
+event,start_est,cause_at_start,recovery_est,degraded_s,f9p_before_deg,course_before_deg,fix_before,fixes_in_pre_loss_course_window,last_sample_before_recovery_est,pre_recovery_speed_mps,pre_recovery_position_fix,recovered_f9p_deg,imu_before_recovery_deg,imu_minus_recovered_f9p_deg,course_0_4s_before_recovery_deg,fixes_in_pre_recovery_course_window,course_0_4s_minus_recovered_f9p_deg,gyro_aligned_0_4s_before_recovery_deg,gyro_aligned_0_4s_minus_recovered_f9p_deg,course_1_2s_before_recovery_deg,course_1_2s_minus_recovered_f9p_deg,gyro_aligned_1_2s_before_recovery_deg,gyro_aligned_1_2s_minus_recovered_f9p_deg
+1,15:24:51.235,reference freshness gap,15:24:51.335,0.1,241.732,241.282,RTK Fixed,RTK Fixed,15:24:51.285,0.517,RTK Fixed,242.567,242.241,-0.326,241.282,RTK Fixed,-1.285,241.867,-0.7,241.284,-1.282,241.968,-0.599
+2,15:25:06.435,reference freshness gap,15:25:06.535,0.1,245.959,,RTK Fixed,,15:25:06.485,0.011,RTK Fixed,245.963,246.019,0.056,,,,,,,,,
+3,15:25:22.035,reference freshness gap,15:25:24.735,2.7,237.299,243.174,DGPS,RTK Fixed/DGPS,15:25:24.685,0.025,DGPS,232.235,231.333,-0.902,,,,,,,,,
+4,15:25:30.635,reference freshness gap,15:25:33.535,2.9,236.561,,DGPS,,15:25:33.485,0.015,RTK Fixed,232.332,231.907,-0.426,,,,,,,,,
+5,15:25:45.334,carrier float,15:25:46.334,1.0,232.987,,RTK Float,,15:25:46.285,0.055,RTK Fixed,231.718,232.742,1.024,,,,,,,,,
+6,15:25:49.435,reference freshness gap,15:25:52.735,3.299,231.856,,DGPS,,15:25:52.684,0.031,RTK Float,231.614,231.7,0.087,,,,,,,,,
+7,15:25:53.035,reference freshness gap,15:25:53.935,0.9,231.614,,DGPS,,15:25:53.884,0.01,DGPS,231.55,231.728,0.178,,,,,,,,,
+8,15:25:55.635,reference freshness gap,15:25:58.534,2.899,231.476,,DGPS,,15:25:58.485,0.028,RTK Float,231.499,231.647,0.148,,,,,,,,,
+9,15:26:19.040,reference freshness gap,15:26:19.135,0.095,197.747,198.677,RTK Fixed,RTK Fixed,15:26:19.085,0.45,RTK Fixed,193.016,187.456,-5.56,198.677,RTK Fixed,5.661,190.341,-2.675,210.331,17.314,193.687,0.671
+10,15:26:25.135,heading validity,15:26:25.935,0.801,162.334,165.775,RTK Fixed,RTK Fixed,15:26:25.885,0.551,RTK Fixed,160.588,163.888,3.3,162.416,RTK Fixed,1.828,161.981,1.393,163.079,2.491,162.485,1.897
+11,15:26:31.835,reference freshness gap,15:26:31.935,0.1,161.186,,RTK Fixed,,15:26:31.885,0.005,RTK Fixed,161.267,161.224,-0.043,,,,,,,,,
+12,15:26:46.335,carrier none,15:26:48.135,1.8,163.138,157.096,RTK Fixed,RTK Fixed,15:26:48.086,0.099,RTK Fixed,164.742,163.753,-0.989,,,,,,,,,
+13,15:26:48.635,reference freshness gap,15:26:51.135,2.5,164.877,,DGPS,,15:26:51.084,0.009,RTK Fixed,164.132,163.747,-0.385,,,,,,,,,
+14,15:26:51.835,reference freshness gap,15:26:52.735,0.9,164.25,,DGPS,,15:26:52.684,0.008,DGPS,165.228,164.099,-1.129,,,,,,,,,
+15,15:27:32.135,carrier none,15:27:33.535,1.4,164.631,163.079,RTK Fixed,RTK Fixed,15:27:33.485,0.331,RTK Fixed,162.56,165.158,2.598,164.08,RTK Fixed,1.52,164.229,1.669,165.774,3.215,166.002,3.442
+16,15:27:51.635,reference freshness gap,15:27:53.935,2.301,163.077,,DGPS,,15:27:53.885,0.007,RTK Fixed,163.733,163.921,0.187,,,,,,,,,
+17,15:27:54.635,reference freshness gap,15:27:55.735,1.1,163.765,,DGPS,,15:27:55.686,0.015,RTK Fixed,163.73,163.916,0.186,,,,,,,,,
+18,15:28:16.435,reference freshness gap,15:28:16.535,0.1,121.557,116.826,RTK Fixed,RTK Fixed,15:28:16.485,0.504,RTK Fixed,122.06,122.232,0.172,127.488,RTK Fixed,5.428,127.834,5.773,121.251,-0.81,123.037,0.977
+19,15:28:33.835,reference freshness gap,15:28:33.935,0.1,145.884,142.743,RTK Fixed,RTK Fixed,15:28:33.885,0.502,RTK Fixed,145.703,145.882,0.179,145.607,RTK Fixed,-0.097,145.194,-0.51,145.711,0.007,144.779,-0.924
+20,15:29:03.935,accuracy,15:29:04.335,0.4,137.059,135.641,RTK Fixed,RTK Fixed,15:29:04.285,0.523,RTK Fixed,134.415,134.706,0.291,139.8,RTK Fixed,5.384,138.226,3.811,139.575,5.16,135.914,1.499
+21,15:29:04.535,accuracy,15:29:04.735,0.2,134.415,129.919,RTK Fixed,RTK Fixed,15:29:04.684,0.514,RTK Fixed,131.788,132.869,1.081,129.919,RTK Fixed,-1.868,128.192,-3.596,135.229,3.441,131.62,-0.167
+22,15:29:06.635,reference freshness gap,15:29:06.735,0.101,131.079,,RTK Fixed,,15:29:06.686,0.003,RTK Fixed,131.042,131.196,0.154,,,,,,,,,
+23,15:29:19.835,reference freshness gap,15:29:19.935,0.1,133.637,125.645,RTK Fixed,RTK Fixed,15:29:19.885,0.493,RTK Fixed,135.274,137.185,1.911,125.645,RTK Fixed,-9.629,128.337,-6.938,,,,
+24,15:29:20.435,reference freshness gap,15:29:20.535,0.1,138.168,142.745,RTK Fixed,RTK Fixed,15:29:20.485,0.505,RTK Fixed,140.162,142.23,2.067,142.745,RTK Fixed,2.583,145.868,5.706,,,,
+25,15:29:36.635,reference freshness gap,15:29:36.735,0.1,192.424,193.171,RTK Fixed,RTK Fixed,15:29:36.685,0.623,RTK Fixed,190.838,189.266,-1.572,193.171,RTK Fixed,2.332,190.079,-0.76,197.136,6.298,191.645,0.807
+26,15:30:17.735,carrier float,15:30:19.535,1.8,253.097,251.805,RTK Fixed,RTK Fixed,15:30:19.485,0.173,RTK Fixed,248.135,244.814,-3.321,249.414,RTK Fixed,1.279,249.307,1.172,247.091,-1.044,246.67,-1.465
+27,15:30:27.435,reference freshness gap,15:30:27.535,0.1,247.02,,RTK Fixed,,15:30:27.485,0.005,RTK Fixed,247.048,247.293,0.244,,,,,,,,,
+28,15:31:32.435,reference freshness gap,15:31:33.535,1.1,5.288,8.649,RTK Fixed,RTK Fixed,15:31:33.485,0.751,RTK Fixed,347.274,344.77,-2.504,347.392,RTK Fixed,0.118,344.442,-2.832,0.001,12.727,349.428,2.154
+29,15:31:56.286,reference freshness gap,15:32:01.535,5.25,85.485,70.274,RTK Fixed,RTK Fixed,15:32:01.485,0.003,RTK Fixed,81.332,80.274,-1.058,,,,,,,,,
+30,15:32:35.335,carrier none,15:32:35.535,0.2,49.758,51.218,RTK Fixed,RTK Fixed,15:32:35.485,0.892,RTK Fixed,51.073,50.99,-0.084,52.721,RTK Fixed,1.648,53.472,2.398,50.896,-0.177,51.973,0.9
+31,15:32:47.535,carrier none,15:32:51.335,3.8,50.387,,RTK Fixed,,15:32:51.285,0.154,RTK Fixed,50.178,50.207,0.03,,,,,,228.764,178.586,228.863,178.685
+32,15:32:55.235,reference freshness gap,15:32:55.335,0.1,50.059,,RTK Fixed,,15:32:55.285,0.017,RTK Fixed,49.968,50.17,0.202,,,,,,,,,
+33,15:33:37.636,reference freshness gap,15:33:37.735,0.099,163.634,159.179,RTK Fixed,RTK Fixed,15:33:37.685,0.998,RTK Fixed,164.12,162.387,-1.733,159.179,RTK Fixed,-4.94,158.982,-5.138,160.153,-3.967,161.836,-2.283
+34,15:33:49.735,carrier none,15:34:01.935,12.2,125.307,118.715,RTK Fixed,RTK Fixed,15:34:01.884,0.004,RTK Fixed,153.746,156.452,2.706,,,,,,,,,
+35,15:34:47.035,reference freshness gap,15:34:47.135,0.1,200.819,202.907,RTK Fixed,RTK Fixed,15:34:47.085,0.915,RTK Fixed,196.633,193.241,-3.392,202.907,RTK Fixed,6.275,193.581,-3.052,203.766,7.133,188.726,-7.907
+36,15:35:11.735,accuracy,,23.25,251.844,251.804,RTK Fixed,RTK Fixed,,,,,,,,,,,,,,,

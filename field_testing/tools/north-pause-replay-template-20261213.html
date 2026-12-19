@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>62 Collins North | PAUSE replay</title>
+<style>
+:root{font:16px system-ui;color:#152534;background:#f0f4f7}*{box-sizing:border-box}
+body{margin:0 auto;padding:22px;max-width:1420px}h1{margin:0 0 5px}p{margin:4px 0 14px}
+main{display:grid;grid-template-columns:minmax(420px,1fr) minmax(420px,1fr);gap:16px}
+section{background:#fff;border:1px solid #cdd9e2;border-radius:8px;padding:13px;min-width:0}
+.toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:4px 0 10px}
+button,select{font:inherit;padding:5px 8px;color:#162b3a}button{cursor:pointer}
+canvas{width:100%;height:510px;border:1px solid #d2dbe2;background:#f9fbfc;display:block}
+input[type=range]{width:100%}.legend{font-size:13px}.legend b{margin-right:12px}
+.auto{color:#056773}.pause{color:#a6430d}.manual{color:#2755ac}.stop{color:#a52531}
+.details{min-height:80px;white-space:pre-wrap}.scroll{max-height:600px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #e4ebf0;padding:7px;text-align:left;vertical-align:top}
+th{position:sticky;top:0;background:#eaf0f5}td:first-child{white-space:nowrap}tr.selected{background:#e4effa}
+.muted{color:#485c6a;font-size:14px}.event-link{white-space:nowrap;font-size:13px}
+@media(max-width:920px){main{grid-template-columns:1fr}canvas{height:430px}.scroll{max-height:480px}}
+</style>
+</head>
+<body>
+<header><h1>62 Collins North · PAUSE replay</h1><p id="summary" class="muted"></p></header>
+<main>
+<section aria-label="Route and tractor position">
+<div class="toolbar"><button id="play">Play</button><label>Speed <select id="speed"><option>1</option><option selected>5</option><option>20</option></select>×</label>
+<button id="fit">Fit driven area</button><button id="route">Fit full route</button></div>
+<canvas id="map" aria-label="Map of planned route and recorded tractor track"></canvas>
+<input id="seek" type="range" min="0" value="0" step="0.05" aria-label="Replay elapsed seconds">
+<p id="clock"></p><p class="legend"><b>Gray · Planned</b><b class="auto">Teal · AUTO</b><b class="pause">Orange · PAUSE</b><b class="manual">Blue · MANUAL</b><b class="stop">Red dots · Safety stops</b></p>
+<p id="detail" class="details" aria-live="polite">Select a timeline row for details.</p>
+</section>
+<section aria-label="Intervention timeline">
+<div class="toolbar"><label>Show <select id="filter"><option>All events</option><option>Safety stop</option><option>Handheld PAUSE</option><option>AUTO request</option><option>Manual</option><option>Manual safety stop</option><option>Phone event</option></select></label>
+<span id="count" class="muted"></span></div>
+<div class="scroll"><table><thead><tr><th>Eastern time</th><th>Event</th><th>Route progress</th></tr></thead><tbody id="events"></tbody></table></div>
+</section>
+</main>
+<script type="application/json" id="replay-data">__REPLAY_DATA__</script>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const data = JSON.parse(get('replay-data').textContent);
+const cvs = get('map'), ctx = cvs.getContext('2d');
+const modeColors = {AUTO_MPS:'#08747f', PAUSE:'#ba561e', MANUAL_PERCENT:'#315fc2'};
+const modeName = {AUTO_MPS:'AUTO', PAUSE:'PAUSE', MANUAL_PERCENT:'MANUAL'};
+const summary = data.summary;
+get('summary').textContent = `December 13, 2026 · Eastern time · ${summary.safety_stops} automatic AUTO stops · ${summary.auto_granted} of ${summary.auto_requests} AUTO requests granted`;
+const seek = get('seek');
+seek.max = data.trace.at(-1)[0];
+let full = false, picked = null, running = false, previous = null, limit = 0;
+const fmt = n => n == null ? '—' : `${Number(n).toFixed(1)} m`;
+function draw() {
+  const width = cvs.clientWidth, height = cvs.clientHeight, ratio = window.devicePixelRatio || 1;
+  cvs.width = Math.round(width*ratio); cvs.height = Math.round(height*ratio);
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  const bounds = full ? data.route : data.trace.map(p => [p[1],p[2]]);
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  for(const [x,y] of bounds){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
+  const scale = Math.min((width-40)/(maxX-minX+4),(height-40)/(maxY-minY+4));
+  const point = (x,y) => [width/2+(x-(maxX+minX)/2)*scale,height/2-(y-(maxY+minY)/2)*scale];
+  function line(a,b,color){ctx.beginPath();ctx.moveTo(...point(...a));ctx.lineTo(...point(...b));ctx.strokeStyle=color;ctx.stroke();}
+  function dot(p,r,color){ctx.beginPath();ctx.arc(...point(...p),r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}
+  ctx.beginPath();ctx.moveTo(...point(...data.route[0]));
+  for(const p of data.route)ctx.lineTo(...point(...p));
+  ctx.strokeStyle='#8a98a4';ctx.lineWidth=1.4;ctx.stroke();ctx.lineWidth=2.5;
+  let current = data.trace[0];
+  for(let i=1;i<data.trace.length;i++){
+    const now=data.trace[i], prior=data.trace[i-1];
+    if(now[0]<=limit)current=now;
+    if(now[0]-prior[0]<1)line(prior.slice(1,3),now.slice(1,3),now[0]<=limit?(modeColors[now[3]]||'#6a7885'):'#c9d9e1');
+  }
+  for(const e of data.events)if(e.kind==='Safety stop'&&e.xy)dot(e.xy,3.5,'#a52531');
+  if(picked?.xy)dot(picked.xy,7,'#a52531');
+  dot(current.slice(1,3),4.5,modeColors[current[3]]||'#293b48');
+  const elapsed=Math.floor(limit), startSeconds=summary.start.split(':').reduce((n,x)=>n*60+Number(x),0);
+  const time=Math.floor(startSeconds+limit), pad=n=>String(n).padStart(2,'0');
+  get('clock').textContent=`${pad(Math.floor(time/3600))}:${pad(Math.floor(time/60)%60)}:${pad(time%60)} EST · +${Math.floor(elapsed/60)}:${pad(elapsed%60)} · ${modeName[current[3]]||'mode unavailable'} · ${fmt(current[4])} along route`;
+}
+function show(e) {
+  picked=e;limit=e.t;seek.value=limit;
+  const address=e.lat==null?'':`\nGPS ${e.lat.toFixed(7)}, ${e.lon.toFixed(7)}`;
+  const link=e.related?` · Related event ${e.related}`:'';
+  get('detail').textContent=`${e.time} · ${e.label}${link}\n${e.section||'Unknown section'} · ${fmt(e.s)} along route${address}\n${e.notes}${e.bridge_reason?'\nBridge: '+e.bridge_reason:''}`;
+  for(const item of get('events').children)item.classList.toggle('selected',item.dataset.time===String(e.t));
+  draw();
+}
+function populate() {
+  const filter=get('filter').value, body=get('events');body.replaceChildren();
+  const visible=data.events.filter(e=>filter==='All events'||e.kind===filter);
+  for(const e of visible){
+    const tr=body.insertRow();tr.dataset.time=e.t;
+    const button=document.createElement('button');button.className='event-link';button.textContent=e.time;
+    button.onclick=()=>show(e);tr.insertCell().append(button);
+    tr.insertCell().textContent=e.label;tr.insertCell().textContent=`${fmt(e.s)} · ${e.section||'—'}`;
+  }
+  get('count').textContent=`${visible.length} events`;
+}
+function animate(now){
+  if(!running)return;
+  if(previous!==null)limit=Math.min(Number(seek.max),limit+(now-previous)/1000*Number(get('speed').value));
+  previous=now;seek.value=limit;draw();
+  if(limit<Number(seek.max))requestAnimationFrame(animate);
+  else{running=false;get('play').textContent='Play';}
+}
+get('play').onclick=()=>{running=!running;previous=null;get('play').textContent=running?'Pause':'Play';if(running)requestAnimationFrame(animate);};
+seek.oninput=()=>{limit=Number(seek.value);picked=null;draw();};
+get('filter').onchange=populate;
+get('fit').onclick=()=>{full=false;draw();};get('route').onclick=()=>{full=true;draw();};
+new ResizeObserver(draw).observe(cvs);
+populate();draw();
+</script>
+</body>
+</html>
